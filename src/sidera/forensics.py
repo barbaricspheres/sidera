@@ -1,25 +1,27 @@
 """Manuscript horoscope forensic solver.
 
-Automates the four recurring computational diagnostics faced by translators and
+Automates the five recurring computational diagnostics faced by translators and
 historians editing Greek, Arabic, and Latin astrological manuscripts:
 
   1. Backwards latitude & Ptolemy 7-Clime / medieval city fitting from (ASC, MC).
   2. Exact date/time reconstruction from manuscript Moon + planetary longitudes
-     across tropical and Sasanian sidereal zodiacs, with automated Abjad scribal-slip
-     checks on any outlier planet.
-  3. Multi-chart excess-of-revolution chain auditing (OA vs. RAMC advancement across
-     Sasanian, Abu Ma'shar, Masha'allah, and tropical year lengths), automatically
-     detecting single corrupted middle entries that cause anti-correlated pairwise
-     anomalies (such as Musa b. Nawbakht's 940-941-942 Ascendant sequence).
-  4. Stated solar-hour vs. drawn-Ascendant verification for historical ingresses.
+     (globally scanning all lunar passes in the year so an approximate day guess
+     can never snap to the wrong sidereal month).
+  3. Multi-century dating of completely undated manuscript horoscopes (`date_horoscope`)
+     from planetary longitudes alone across tropical and/or Sasanian sidereal zodiacs.
+  4. Multi-chart excess-of-revolution chain auditing (OA advancement across Sasanian,
+     Abu Ma'shar, Masha'allah, and tropical year lengths) with automated Abjad
+     emendation suggestions on anti-correlated intermediate outliers.
+  5. Stated solar-hour vs. drawn-Ascendant verification for historical ingresses.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .abjad import AbjadNeighbor, explain_degree_discrepancy
+from .abjad import AbjadNeighbor, abjad_neighbors, explain_degree_discrepancy
 from .core import (
     LatitudeSolution,
     asc_from_oa,
@@ -34,7 +36,6 @@ from .core import (
 )
 from .ephem import all_planets, angles_at, format_jd, julday, planet_state
 
-# Historical reference latitudes: Ptolemy's 7 Climes + key centers of astral science
 CLIMES_AND_CITIES: tuple[tuple[str, float, Optional[float]], ...] = (
     ("Equator (Middle of the Earth)", 0.00, None),
     ("Clime I (Meroe, 13h longest day)", 16.45, None),
@@ -63,8 +64,8 @@ EXCESS_YEAR_MODELS: dict[str, float] = {
     "julian": 365.25000,
     "sasanian_zij_al_shah": 365.2584375,
     "abu_mashar": 365.25900,
-    "mashaallah_93d15m": 365.0 + 93.25 / 360.0,  # 365.25902778
-    "musa_ch7_derived": 131493630.0 / 360000.0,  # 365.26008333
+    "mashaallah_93d15m": 365.0 + 93.25 / 360.0,
+    "musa_ch7_derived": 131493630.0 / 360000.0,
 }
 
 
@@ -82,12 +83,7 @@ def solve_chart_geometry(
     eps_deg: Optional[float] = None,
     check_abjad_if_unusual: bool = True,
 ) -> GeometryAudit:
-    """Solve implied latitude from manuscript (ASC, MC) and rank nearest historical climes/cities.
-
-    If the implied latitude is impossible or lies outside classical Middle Eastern/Mediterranean
-    climes (< 15° or > 52° N), automatically checks whether a 1-step Arabic Abjad slip in the
-    Ascendant degree produces a clean classical latitude.
-    """
+    """Solve implied latitude from manuscript (ASC, MC) and rank nearest historical climes/cities."""
     eps = eps_deg if eps_deg is not None else mean_obliquity(year)
     sol = solve_latitude_from_asc_mc(asc_deg, mc_deg, eps_deg=eps)
 
@@ -105,8 +101,6 @@ def solve_chart_geometry(
         deg_in_sign = norm360(asc_deg) - sign_base
         deg_int = int(deg_in_sign)
         deg_frac = deg_in_sign - deg_int
-        from .abjad import abjad_neighbors
-
         for nb in abjad_neighbors(deg_int, max_val=29, include_tens_verbal=True):
             cand_asc = norm360(sign_base + nb.candidate + deg_frac)
             csol = solve_latitude_from_asc_mc(cand_asc, mc_deg, eps_deg=eps)
@@ -131,42 +125,41 @@ class ChartReconstruction:
     date_ut: str
     zodiac: str
     sun_deg: float
+    rms_residual_deg: float
     residuals: list[PlanetResidual]
     asc_by_city: dict[str, float]
 
 
-def reconstruct_chart_from_moon(
-    year: int,
-    moon_lon_deg: float,
-    stated_planets: dict[str, float],
-    approx_month: int = 3,
-    approx_day: int = 20,
-    zodiac: str = "sassanian",
-    calendar: str = "historical",
-    ref_lon_deg: float = 44.37,
-) -> ChartReconstruction:
-    """Pin an undated medieval chart to the exact instant matching its stated Moon longitude.
-
-    Recomputes all classical planets at that instant, measures residuals (computed − stated),
-    checks Arabic Abjad / scribal explanations on any planet deviating by > 2°, and reports
-    the computed Ascendant across key latitudes (Equator, Mecca, Baghdad, 36° N).
-    """
-    jd = julday(year, approx_month, approx_day, 0.0, calendar=calendar)
-    for _ in range(60):
+def _refine_moon_jd(seed_jd: float, moon_lon_deg: float, zodiac: str) -> float:
+    jd = seed_jd
+    for _ in range(50):
         m = planet_state(jd, "Moon", zodiac=zodiac)
         diff = signed_diff(m.lon, moon_lon_deg)
         jd -= diff / max(m.speed, 11.5)
         if abs(diff) < 1e-6:
             break
+    return jd
 
+
+def _build_reconstruction(
+    jd: float,
+    stated_planets: dict[str, float],
+    zodiac: str,
+    calendar: str,
+    ref_lon_deg: float,
+) -> ChartReconstruction:
     computed = all_planets(jd, zodiac=zodiac, include_nodes=True)
     residuals: list[PlanetResidual] = []
+    sq_sum = 0.0
+    n_sc = 0
     for name, stated in stated_planets.items():
         key = "MeanNode" if name.lower() in ("node", "meannode", "head", "rahu") else name
         if key not in computed:
             continue
         comp_lon = computed[key].lon
         diff = signed_diff(comp_lon, stated)
+        sq_sum += diff * diff
+        n_sc += 1
         explanations: list[AbjadNeighbor] = []
         if abs(diff) > 2.0 and int(norm360(comp_lon) // 30) == int(norm360(stated) // 30):
             explanations = explain_degree_discrepancy(stated % 30.0, comp_lon % 30.0, tolerance_deg=2.0)
@@ -190,14 +183,154 @@ def reconstruct_chart_from_moon(
         asc_deg, _ = angles_at(jd, clat, clon, zodiac=zodiac)
         asc_cities[cname] = asc_deg
 
+    rms = math.sqrt(sq_sum / n_sc) if n_sc > 0 else 0.0
     return ChartReconstruction(
         jd_ut=jd,
         date_ut=format_jd(jd, calendar=calendar),
         zodiac=zodiac,
         sun_deg=computed["Sun"].lon,
+        rms_residual_deg=rms,
         residuals=residuals,
         asc_by_city=asc_cities,
     )
+
+
+def reconstruct_chart_from_moon(
+    year: int,
+    moon_lon_deg: float,
+    stated_planets: dict[str, float],
+    approx_month: Optional[int] = 3,
+    approx_day: Optional[int] = 20,
+    zodiac: str = "sassanian",
+    calendar: str = "historical",
+    ref_lon_deg: float = 44.37,
+) -> ChartReconstruction:
+    """Pin a medieval chart in a known year to the exact instant matching its Moon longitude.
+
+    Evaluates every sidereal lunar return to `moon_lon_deg` across the year and selects
+    the pass that minimizes planetary residuals (with mild tie-breaking toward approx_month/day
+    when fast inner planets or the Sun are not stated), preventing a rough date guess from
+    snapping to an adjacent lunar month.
+    """
+    jd_jan1 = julday(year, 1, 1, 0.0, calendar=calendar)
+    jd_hint = (
+        julday(year, approx_month, approx_day, 12.0, calendar=calendar)
+        if approx_month is not None and approx_day is not None
+        else None
+    )
+
+    # Generate all ~14 candidate lunar passes across the calendar year
+    seen_jds: list[float] = []
+    for k in range(16):
+        seed = jd_jan1 - 10.0 + k * 27.32166
+        cand_jd = _refine_moon_jd(seed, moon_lon_deg, zodiac)
+        if jd_jan1 - 15.0 <= cand_jd <= jd_jan1 + 380.0:
+            if not any(abs(cand_jd - prev) < 5.0 for prev in seen_jds):
+                seen_jds.append(cand_jd)
+
+    has_fast_anchor = any(k in stated_planets for k in ("Sun", "Mercury", "Venus", "Mars"))
+    best_rec: Optional[ChartReconstruction] = None
+    best_score = float("inf")
+
+    for cjd in seen_jds:
+        rec = _build_reconstruction(cjd, stated_planets, zodiac=zodiac, calendar=calendar, ref_lon_deg=ref_lon_deg)
+        if has_fast_anchor or not stated_planets:
+            # Score primarily by planetary RMS, with tiny tie-breaker to hint date if no fast anchor
+            hint_pen = (abs(cjd - jd_hint) * 0.001) if (jd_hint is not None and not has_fast_anchor) else 0.0
+            score = rec.rms_residual_deg + hint_pen
+        else:
+            # Only outer planets stated (Jupiter/Saturn move <3°/mo): use hint date if given, else RMS
+            score = abs(cjd - jd_hint) if jd_hint is not None else rec.rms_residual_deg
+        if score < best_score:
+            best_score = score
+            best_rec = rec
+
+    assert best_rec is not None
+    return best_rec
+
+
+def date_horoscope(
+    stated_planets: dict[str, float],
+    start_year: int = 500,
+    end_year: int = 1100,
+    zodiac: str = "auto",
+    max_results: int = 5,
+    calendar: str = "historical",
+) -> list[ChartReconstruction]:
+    """Date an undated manuscript horoscope from planetary longitudes alone across centuries.
+
+    Uses a coarse-to-fine astronomical sieve:
+      1. Coarse 15-day scan filtering on Saturn and Jupiter (within 18° to allow medieval
+         zīj/copyist errors);
+      2. 2-day refinement on Mars and Sun (if stated);
+      3. Exact hour/minute pin on Moon (if stated) or Sun/fastest planet otherwise.
+    When `zodiac='auto'`, searches both `sassanian` sidereal and `tropical` and ranks
+    all candidates globally by lowest planetary RMS residual.
+    """
+    if len(stated_planets) < 2:
+        raise ValueError("Provide at least two planetary longitudes to date an undated horoscope.")
+
+    zodiacs = ("sassanian", "tropical") if zodiac.lower() == "auto" else (zodiac.lower(),)
+    jd_start = julday(start_year, 1, 1, 0.0, calendar=calendar)
+    jd_end = julday(end_year, 12, 31, 23.0, calendar=calendar)
+
+    candidates: list[ChartReconstruction] = []
+    for z in zodiacs:
+        # Step 1: 15-day scan on slow planets (Saturn, Jupiter) or Mars/Sun if outers absent
+        t = jd_start
+        windows: list[float] = []
+        while t <= jd_end:
+            ok = True
+            if "Saturn" in stated_planets:
+                if abs(signed_diff(planet_state(t, "Saturn", z).lon, stated_planets["Saturn"])) > 18.0:
+                    ok = False
+            if ok and "Jupiter" in stated_planets:
+                if abs(signed_diff(planet_state(t, "Jupiter", z).lon, stated_planets["Jupiter"])) > 20.0:
+                    ok = False
+            if ok and "Sun" in stated_planets:
+                if abs(signed_diff(planet_state(t, "Sun", z).lon, stated_planets["Sun"])) > 22.0:
+                    ok = False
+            if ok:
+                windows.append(t)
+            t += 15.0
+
+        # Step 2: Refine candidate windows to exact lunar/solar instants
+        refined_jds: list[float] = []
+        moon_target = stated_planets.get("Moon")
+        sun_target = stated_planets.get("Sun")
+        other_planets = {k: v for k, v in stated_planets.items() if k != "Moon"}
+
+        for w in windows:
+            if moon_target is not None:
+                for offset in (-14.0, 0.0, 14.0):
+                    cjd = _refine_moon_jd(w + offset, moon_target, z)
+                    if jd_start - 5.0 <= cjd <= jd_end + 5.0:
+                        if sun_target is not None and abs(signed_diff(planet_state(cjd, "Sun", z).lon, sun_target)) > 15.0:
+                            continue
+                        if not any(abs(cjd - prev) < 3.0 for prev in refined_jds):
+                            refined_jds.append(cjd)
+            elif sun_target is not None:
+                cjd = w
+                for _ in range(25):
+                    s = planet_state(cjd, "Sun", z)
+                    d = signed_diff(s.lon, sun_target)
+                    cjd -= d / max(s.speed, 0.90)
+                    if abs(d) < 1e-4:
+                        break
+                if not any(abs(cjd - prev) < 3.0 for prev in refined_jds):
+                    refined_jds.append(cjd)
+            else:
+                if not any(abs(w - prev) < 10.0 for prev in refined_jds):
+                    refined_jds.append(w)
+
+        score_planets = other_planets if (moon_target is not None and other_planets) else stated_planets
+        for cjd in refined_jds:
+            rec = _build_reconstruction(cjd, score_planets, zodiac=z, calendar=calendar, ref_lon_deg=44.37)
+            if rec.rms_residual_deg <= 15.0:
+                candidates.append(rec)
+
+    candidates.sort(key=lambda r: r.rms_residual_deg)
+    return candidates[:max_results]
 
 
 @dataclass(frozen=True)
@@ -232,7 +365,7 @@ class ChainAudit:
     end_to_end_oa_per_year_deg: float
     end_to_end_residual_deg: float
     emendations: list[EmendationSuggestion]
-    predictions_from_root: dict[int, tuple[float, float]]  # year -> (predicted_deg, pred - stated)
+    predictions_from_root: dict[int, tuple[float, float]]
 
 
 def audit_excess_chain(
@@ -241,16 +374,7 @@ def audit_excess_chain(
     year_model: str = "sasanian_zij_al_shah",
     eps_deg: Optional[float] = None,
 ) -> ChainAudit:
-    """Audit a multi-year sequence of (year, ascendant_deg) charts for excess of revolution.
-
-    Computes:
-      1. Pairwise consecutive OA jumps (and per-year OA advance vs. expected excess);
-      2. End-to-end multi-year average advance (revealing anti-correlated canceling errors);
-      3. Direct forward projection from the first chart to every subsequent chart;
-      4. Automated single-chart paleographic emendations (Arabic Abjad & tens-digit slips)
-         for any anomalous intermediate chart whose correction brings all adjacent steps
-         within 5° of the expected annual excess.
-    """
+    """Audit a multi-year sequence of (year, ascendant_deg) charts for excess of revolution."""
     if len(entries) < 2:
         raise ValueError("Need at least two (year, asc_deg) entries to audit a chain.")
     ordered = sorted(entries, key=lambda x: x[0])
@@ -271,7 +395,6 @@ def audit_excess_chain(
         if dt <= 0:
             raise ValueError(f"Years must be strictly increasing: {y0} -> {y1}")
         raw_jump = norm360(oas[i + 1] - oas[i])
-        # Unwrap against expected multi-year advance
         expected_total = dt * expected_ex
         turns = round((expected_total - raw_jump) / 360.0)
         unwrapped = raw_jump + 360.0 * turns
@@ -288,14 +411,12 @@ def audit_excess_chain(
             )
         )
 
-    # End-to-end span
     total_dt = ordered[-1][0] - ordered[0][0]
     total_raw = norm360(oas[-1] - oas[0])
     total_expected = total_dt * expected_ex
     total_turns = round((total_expected - total_raw) / 360.0)
     end_to_end_per_yr = (total_raw + 360.0 * total_turns) / total_dt
 
-    # Root projection
     y_root, _ = ordered[0]
     oa_root = oas[0]
     preds: dict[int, tuple[float, float]] = {}
@@ -305,10 +426,7 @@ def audit_excess_chain(
         pred_asc = asc_from_oa(pred_oa, latitude_deg, eps)
         preds[y] = (pred_asc, signed_diff(pred_asc, stated))
 
-    # Emendation search for any intermediate entry sitting between two anomalous steps
     emendations: list[EmendationSuggestion] = []
-    from .abjad import abjad_neighbors
-
     for idx in range(1, len(ordered) - 1):
         left_res = pairwise[idx - 1].residual_deg
         right_res = pairwise[idx].residual_deg
@@ -369,11 +487,7 @@ def verify_equinox_hour(
     latitudes: tuple[float, ...] = (21.42, 23.18, 33.31, 36.00),
     eps_deg: float = 23.61,
 ) -> dict[str, object]:
-    """Compute MC and Ascendant across latitudes for a stated equal-hour offset from sunrise at 0° Aries.
-
-    Useful for checking medieval textual hour statements (e.g., Abu Ma'shar's 571 '2nd hour of night',
-    749 'end of 12th hour of day / sunset', 809 '7.5 hours of day') directly against drawn wheels.
-    """
+    """Compute MC and Ascendant across latitudes for a stated equal-hour offset from sunrise at 0° Aries."""
     ramc = norm360((hours_from_sunrise - 6.0) * 15.0)
     mc = mc_from_ramc(ramc, eps_deg)
     ascs = {f"{lat:.2f}°N": asc_from_ramc(ramc, lat, eps_deg) for lat in latitudes}

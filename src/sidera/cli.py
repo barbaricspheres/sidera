@@ -3,22 +3,17 @@
 from __future__ import annotations
 
 import argparse
-import sys
 
 from .abjad import abjad_neighbors, to_abjad
-from .conjunctions import (
-    compare_mean_series,
-    find_saturn_mars_cancer,
-    meeus_mean_series,
-    persian_mundane_stack,
-)
-from .core import format_lon, parse_lon
+from .conjunctions import compare_mean_series, persian_mundane_stack
+from .core import format_hist_year, format_lon, parse_lon
 from .forensics import (
     audit_excess_chain,
+    date_horoscope,
     reconstruct_chart_from_moon,
     solve_chart_geometry,
 )
-from .geography import ingress_capital_band, longitude_strip_for_signs
+from .geography import ingress_capital_band
 
 
 def _cmd_geometry(args: argparse.Namespace) -> int:
@@ -77,6 +72,56 @@ def _cmd_chain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_date(args: argparse.Namespace) -> int:
+    stated: dict[str, float] = {}
+    for pname, raw in (
+        ("Sun", args.sun),
+        ("Moon", args.moon),
+        ("Mercury", args.mercury),
+        ("Venus", args.venus),
+        ("Mars", args.mars),
+        ("Jupiter", args.jupiter),
+        ("Saturn", args.saturn),
+        ("MeanNode", args.node),
+    ):
+        if raw:
+            stated[pname] = parse_lon(raw)
+    y0_s, y1_s = args.years.split(":", 1)
+    hits = date_horoscope(stated, start_year=int(y0_s), end_year=int(y1_s), zodiac=args.zodiac, max_results=args.top)
+    if not hits:
+        print("No matching historical date found within 15° RMS residual.")
+        return 1
+    print(f"Top {len(hits)} historical date candidate(s) across {y0_s}..{y1_s} (zodiac={args.zodiac}):")
+    for idx, rec in enumerate(hits, 1):
+        print(f"\n  [{idx}] {rec.date_ut} | zodiac={rec.zodiac} | RMS residual={rec.rms_residual_deg:.2f}°")
+        for r in rec.residuals:
+            abj = f"  [Abjad candidate: {r.abjad_explanations[0].original_abjad}->{r.abjad_explanations[0].candidate_abjad} ({r.abjad_explanations[0].error_class})]" if r.abjad_explanations else ""
+            print(f"      {r.planet:8s}: stated {format_lon(r.stated_deg):15s} | computed {format_lon(r.computed_deg):15s} (Δ={r.diff_deg:+.2f}°){abj}")
+    return 0
+
+
+def _cmd_reconstruct(args: argparse.Namespace) -> int:
+    stated: dict[str, float] = {}
+    for item in args.planet or []:
+        k, v = item.split("=", 1)
+        stated[k.strip()] = parse_lon(v.strip())
+    rec = reconstruct_chart_from_moon(
+        year=args.year,
+        moon_lon_deg=parse_lon(args.moon),
+        stated_planets=stated,
+        approx_month=args.month,
+        approx_day=args.day,
+        zodiac=args.zodiac,
+    )
+    print(f"Reconstructed instant: {rec.date_ut} ({rec.zodiac}) | Sun {format_lon(rec.sun_deg)} | RMS {rec.rms_residual_deg:.2f}°")
+    for cname, asc in rec.asc_by_city.items():
+        print(f"  ASC at {cname:20s}: {format_lon(asc)}")
+    for r in rec.residuals:
+        abj = f"  [Abjad: {r.abjad_explanations[0].original_abjad}->{r.abjad_explanations[0].candidate_abjad} ({r.abjad_explanations[0].error_class})]" if r.abjad_explanations else ""
+        print(f"  {r.planet:8s}: stated {format_lon(r.stated_deg):15s} vs computed {format_lon(r.computed_deg):15s} (Δ={r.diff_deg:+.2f}°){abj}")
+    return 0
+
+
 def _cmd_abjad(args: argparse.Namespace) -> int:
     val = args.value
     ar, tr = to_abjad(val)
@@ -95,11 +140,11 @@ def _cmd_stack(args: argparse.Namespace) -> int:
         zodiac=args.zodiac,
         base_ingress_rule=args.ingress_rule,
     )
-    print(f"Persian Mundane Stack for {args.year} at ({args.lat:.2f}°, {args.lon:.2f}°) [{args.model}, {args.zodiac}]")
+    print(f"Persian Mundane Stack for {format_hist_year(args.year)} at ({args.lat:.2f}°, {args.lon:.2f}°) [{args.model}, {args.zodiac}]")
     for lv in levels:
-        cstr = f"{lv.conjunction_year} ({format_lon(lv.conjunction_lon_deg)})" if lv.conjunction_lon_deg is not None else "—"
+        cstr = f"{format_hist_year(lv.conjunction_year)} ({format_lon(lv.conjunction_lon_deg)})" if lv.conjunction_year is not None and lv.conjunction_lon_deg is not None else "—"
         print(
-            f"  {lv.level:14s} | base ingress {lv.base_ingress_year:4d} ({lv.ingress_date_ut}) | "
+            f"  {lv.level:14s} | base ingress {format_hist_year(lv.base_ingress_year):8s} ({lv.ingress_date_ut}) | "
             f"ASC {format_lon(lv.ingress_asc_deg):15s} | conj {cstr}"
         )
         print(
@@ -117,15 +162,15 @@ def _cmd_compare_appa(_args: argparse.Namespace) -> int:
     print(f"Sign agreements: {len(rows) - len(disagreements)}/{len(rows)} | Disagreements: {len(disagreements)}")
     for r in disagreements:
         print(
-            f"  Row #{r.row_index:3d}: Linear {r.linear_year:4d} ({format_lon(r.linear_lon)}) vs. "
-            f"Meeus {r.meeus_year:4d} ({format_lon(r.meeus_lon)}) | Δ={r.delta_days:+.1f}d, {r.delta_deg:+.2f}°"
+            f"  Row #{r.row_index:3d}: Linear {format_hist_year(r.linear_year):8s} ({format_lon(r.linear_lon):16s}) vs. "
+            f"Meeus {format_hist_year(r.meeus_year):8s} ({format_lon(r.meeus_lon):16s}) | Δ={r.delta_days:+.1f}d, {r.delta_deg:+.2f}°"
         )
     return 0
 
 
 def _cmd_band(args: argparse.Namespace) -> int:
     rows = ingress_capital_band(args.year, zodiac=args.zodiac, highlight_sign=args.sign)
-    print(f"Aries Ingress {args.year} ({args.zodiac}) Capital Matrix:")
+    print(f"Aries Ingress {format_hist_year(args.year)} ({args.zodiac}) Capital Matrix:")
     for r in rows:
         ang = ", ".join(r.angular_planets) if r.angular_planets else "—"
         print(f"  {r.capital:26s} | ASC {format_lon(r.asc_deg):16s} | MC {format_lon(r.mc_deg):16s} | Stakes: {ang}")
@@ -140,18 +185,41 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     g = sub.add_parser("geometry", help="Solve implied latitude and climes from manuscript (ASC, MC).")
-    g.add_argument("--asc", required=True, help="Ascendant longitude, e.g. '27°54′ Libra'")
-    g.add_argument("--mc", required=True, help="Midheaven longitude, e.g. '24°47′ Cancer'")
+    g.add_argument("--asc", required=True, help="Ascendant longitude, e.g. '27° Libra 54′' or '27°54′ Libra'")
+    g.add_argument("--mc", required=True, help="Midheaven longitude, e.g. '24° Cancer 47′'")
     g.add_argument("--year", type=float, default=800.0, help="Historical year for obliquity (default 800)")
     g.add_argument("--obliquity", type=float, default=None, help="Explicit obliquity in degrees")
     g.set_defaults(func=_cmd_geometry)
 
     c = sub.add_parser("chain", help="Audit a multi-year Ascendant sequence for excess of revolution.")
-    c.add_argument("entry", nargs="+", help="Pairs of YEAR=LON, e.g. 940='5°30′ Gem' 941='17° Leo' 942='20°46′ Sco'")
+    c.add_argument("entry", nargs="+", help="Pairs of YEAR=LON, e.g. \"940=5° Gemini 30'\" \"941=17° Leo\" \"942=20° Scorpio 46'\"")
     c.add_argument("--lat", type=float, default=33.31, help="Geographic latitude in degrees (default 33.31 Baghdad)")
     c.add_argument("--model", default="sasanian_zij_al_shah", help="Year-length model")
     c.add_argument("--obliquity", type=float, default=None, help="Explicit obliquity in degrees")
     c.set_defaults(func=_cmd_chain)
+
+    d = sub.add_parser("date", help="Date an undated manuscript horoscope across centuries from planetary longitudes.")
+    d.add_argument("--years", default="500:1100", help="Search window START:END (astronomical years, default 500:1100)")
+    d.add_argument("--zodiac", default="auto", choices=("auto", "sassanian", "tropical"), help="Zodiac frame (default: auto tests both)")
+    d.add_argument("--sun", default=None)
+    d.add_argument("--moon", default=None)
+    d.add_argument("--mercury", default=None)
+    d.add_argument("--venus", default=None)
+    d.add_argument("--mars", default=None)
+    d.add_argument("--jupiter", default=None)
+    d.add_argument("--saturn", default=None)
+    d.add_argument("--node", default=None)
+    d.add_argument("--top", type=int, default=5)
+    d.set_defaults(func=_cmd_date)
+
+    rc = sub.add_parser("reconstruct", help="Pin a chart in a known year by its Moon longitude and check planetary residuals.")
+    rc.add_argument("--year", type=int, required=True)
+    rc.add_argument("--moon", required=True)
+    rc.add_argument("--planet", nargs="*", help="Optional PLANET=LON pairs, e.g. Jupiter='13° Sgr 07′'")
+    rc.add_argument("--month", type=int, default=None)
+    rc.add_argument("--day", type=int, default=None)
+    rc.add_argument("--zodiac", default="sassanian", choices=("sassanian", "tropical", "fagan_bradley"))
+    rc.set_defaults(func=_cmd_reconstruct)
 
     a = sub.add_parser("abjad", help="Show Arabic Abjad encoding and attested paleographic slips for 0..59.")
     a.add_argument("value", type=int, help="Integer in 0..59")

@@ -10,20 +10,17 @@ Run from the Sidera repository root:
 
 from __future__ import annotations
 
-from sidera.abjad import to_abjad
 from sidera.conjunctions import (
     FARDAR_YEARS,
     compare_mean_series,
     find_saturn_mars_cancer,
-    meeus_mean_js,
-    persian_mundane_stack,
 )
-from sidera.core import SIGNS, format_lon, parse_lon
-from sidera.ephem import angles_at, cast_chart_at_lat, format_jd, planet_state, solar_ingress_jd
+from sidera.core import SIGNS, format_hist_year, format_lon, parse_lon
+from sidera.ephem import angles_at, cast_chart_at_lat, format_jd, solar_ingress_jd
 from sidera.forensics import (
     audit_excess_chain,
+    date_horoscope,
     reconstruct_chart_from_moon,
-    solve_chart_geometry,
     verify_equinox_hour,
 )
 from sidera.geography import longitude_strip_for_signs
@@ -62,9 +59,9 @@ def main() -> None:
     print("\n[2] MUSA B. NAWBAKHT 940-941-942 ASCENDANT CHAIN (PE pp. 15-16)")
     print("-" * 78)
     musa_940_942 = [
-        (940, parse_lon("5°30' Gemini")),
-        (941, parse_lon("17°00' Leo")),
-        (942, parse_lon("20°46' Scorpio")),
+        (940, parse_lon("5° Gemini 30'")),
+        (941, parse_lon("17° Leo 00'")),
+        (942, parse_lon("20° Scorpio 46'")),
     ]
     for lat, label in ((30.0, "30.0°N"), (33.31, "Baghdad 33.3°N"), (36.0, "4th Clime 36.0°N")):
         ca = audit_excess_chain(musa_940_942, latitude_deg=lat, year_model="sasanian_zij_al_shah", eps_deg=23.58)
@@ -117,8 +114,8 @@ def main() -> None:
     print(f"  Total rows: {len(comp)} | Sign agreements: {len(comp) - len(dis)}/{len(comp)} | Disagreements: {len(dis)}")
     for r in dis:
         print(
-            f"    Row #{r.row_index:3d}: Linear {r.linear_year:4d} ({format_lon(r.linear_lon):14s}) vs. "
-            f"Meeus {r.meeus_year:4d} ({format_lon(r.meeus_lon):14s}) | Δ={r.delta_days:+.1f}d, {r.delta_deg:+.2f}°"
+            f"    Row #{r.row_index:3d}: Linear {format_hist_year(r.linear_year):8s} ({format_lon(r.linear_lon):16s}) vs. "
+            f"Meeus {format_hist_year(r.meeus_year):8s} ({format_lon(r.meeus_lon):16s}) | Δ={r.delta_days:+.1f}d, {r.delta_deg:+.2f}°"
         )
 
     # 5. Excess-of-revolution test (571 -> 749 -> 809) across authors
@@ -139,7 +136,7 @@ def main() -> None:
     sm_hits = find_saturn_mars_cancer(615, 950)
     years_found = sorted({h.year for h in sm_hits})
     print(f"  Computed Cancer passes (tropical/FB/Sasanian): {years_found}")
-    print(f"  Note: AD 916 has no Saturn-Mars conjunction; true passes occur in 915 and 917.")
+    print("  Note: AD 916 has no Saturn-Mars conjunction; true passes occur in 915 and 917.")
     for h in sm_hits:
         if h.year in (915, 917):
             print(
@@ -169,25 +166,38 @@ def main() -> None:
     )
     print(f"  Capitals inside band: {', '.join(strip.matching_capitals)}")
 
-    # 8. Musa 928 & 943 Sasanian reconstructions
-    print("\n[8] MUSA'S 928 & 943 CHARTS PINNED BY MOON (SASANIAN SIDEREAL)")
+    # 8. Musa 928 & 943 Sasanian reconstructions + Blind Multi-Century Dating
+    print("\n[8] MUSA'S 928 & 943 CHARTS + BLIND MULTI-CENTURY HOROSCOPE DATING")
     print("-" * 78)
     rec_928 = reconstruct_chart_from_moon(
         928,
-        parse_lon("16°34' Aquarius"),
-        {"Jupiter": parse_lon("13°07' Sagittarius"), "Saturn": parse_lon("18°56' Sagittarius"), "Mars": parse_lon("25°18' Aries")},
+        parse_lon("16° Aquarius 34'"),
+        {"Sun": parse_lon("0° Aries 00'"), "Jupiter": parse_lon("13° Sagittarius 07'"), "Saturn": parse_lon("18° Sagittarius 56'"), "Mars": parse_lon("25° Aries 18'")},
         zodiac="sassanian",
     )
     rec_943 = reconstruct_chart_from_moon(
         943,
-        parse_lon("28°12' Leo"),
-        {"Jupiter": parse_lon("13°35' Pisces"), "Saturn": parse_lon("09°07' Gemini"), "Mars": parse_lon("15°24' Aries")},
+        parse_lon("28° Leo 12'"),
+        {"Sun": parse_lon("0° Aries 00'"), "Jupiter": parse_lon("13 35 27 Pisces"), "Saturn": parse_lon("9 07 09 Gemini"), "Mars": parse_lon("15 24 15 Aries")},
         zodiac="sassanian",
     )
     for yr, rec in ((928, rec_928), (943, rec_943)):
         print(f"  {yr}: {rec.date_ut} | Sun (Sasanian) {format_lon(rec.sun_deg)} | Baghdad ASC {format_lon(rec.asc_by_city['Baghdad (33.3°N)'])}")
-        for res in rec.residuals:
-            print(f"    {res.planet:8s}: stated {format_lon(res.stated_deg):14s} vs computed {format_lon(res.computed_deg):14s} (Δ={res.diff_deg:+.2f}°)")
+
+    blind = date_horoscope(
+        {
+            "Sun": parse_lon("0° Aries 00'"),
+            "Moon": parse_lon("28° Leo 12'"),
+            "Jupiter": parse_lon("13 35 27 Pisces"),
+            "Saturn": parse_lon("9 07 09 Gemini"),
+            "Venus": parse_lon("20 29 20 Aquarius"),
+        },
+        start_year=500,
+        end_year=1100,
+        zodiac="auto",
+        max_results=1,
+    )[0]
+    print(f"  Blind 600-year search (AD 500-1100, zodiac=auto) on Musa Fig. 48 recovered: {blind.date_ut} ({blind.zodiac}, RMS={blind.rms_residual_deg:.2f}°)")
 
 
 if __name__ == "__main__":

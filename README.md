@@ -49,11 +49,14 @@ pytest
 
 Example CLI commands:
 ```bash
-# Audit Musa b. Nawbakht's 940-941-942 Ascendant chain at Baghdad
-sidera chain "940=5°30' Gem" "941=17° Leo" "942=20°46' Sco" --lat 33.31
+# Audit Musa b. Nawbakht's 940-941-942 Ascendant chain at Baghdad (accepts DD° Sign MM')
+sidera chain "940=5° Gemini 30'" "941=17° Leo 00'" "942=20° Scorpio 46'" --lat 33.31
+
+# Blind-date an undated medieval horoscope across centuries (auto-tests Sasanian & tropical)
+sidera date --years 500:1100 --sun "0° Aries 00'" --moon "28° Leo 12'" --jupiter "13 35 27 Pisces" --saturn "9 07 09 Gemini"
 
 # Solve implied latitude & climes for a manuscript (ASC, MC) pair
-sidera geometry --asc "27°54' Libra" --mc "24°47' Cancer" --year 571
+sidera geometry --asc "27° Libra 54'" --mc "24° Cancer 47'" --year 571
 
 # Explore attested Arabic Abjad scribal neighbors for 17°
 sidera abjad 17 --max-val 29

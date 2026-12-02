@@ -41,6 +41,21 @@ SIGNS_SHORT: tuple[str, ...] = (
     "Psc",
 )
 
+SIGN_GLYPHS: dict[str, int] = {
+    "♈": 0,
+    "♉": 1,
+    "♊": 2,
+    "♋": 3,
+    "♌": 4,
+    "♍": 5,
+    "♎": 6,
+    "♏": 7,
+    "♐": 8,
+    "♑": 9,
+    "♒": 10,
+    "♓": 11,
+}
+
 _SIGN_MAP: dict[str, int] = {}
 for _idx, (_full, _short) in enumerate(zip(SIGNS, SIGNS_SHORT)):
     _SIGN_MAP[_full.lower()] = _idx
@@ -59,6 +74,7 @@ _SIGN_MAP.update(
         "psc": 11,
     }
 )
+_SIGN_MAP.update(SIGN_GLYPHS)
 
 
 def norm360(deg: float) -> float:
@@ -70,6 +86,13 @@ def signed_diff(a: float, b: float) -> float:
     """Signed shortest angular difference (a - b) in degrees on (-180, +180]."""
     d = (a - b + 180.0) % 360.0 - 180.0
     return 180.0 if d == -180.0 else d
+
+
+def format_hist_year(astro_year: int) -> str:
+    """Format an astronomical year (where 0 = 1 BC, -5 = 6 BC) into historical BC/AD."""
+    if astro_year <= 0:
+        return f"{1 - astro_year} BC"
+    return f"AD {astro_year}"
 
 
 def sign_index(lon_deg: float) -> int:
@@ -118,44 +141,63 @@ def format_dms(deg: float, signed: bool = False) -> str:
     return f"{sign}{d}°{m:02d}′"
 
 
-_LON_RE_NUM_FIRST = re.compile(
-    r"^\s*(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″\"s]?)?)?\s*([A-Za-z]+)\s*$"
-)
-_LON_RE_SIGN_FIRST = re.compile(
-    r"^\s*([A-Za-z]+)\s+(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″\"s]?)?)?\s*$"
-)
+_TOKEN_RE = re.compile(r"[A-Za-z]+|[♈♉♊♋♌♍♎♏♐♑♒♓]|\d+(?:\.\d+)?")
 
 
 def parse_lon(text: str) -> float:
     """Parse human-readable ecliptic longitude strings into decimal degrees [0, 360).
 
-    Accepts forms such as:
-      - "5°30' Gemini", "05°30′ Gem", "27 Leo", "Libra 27°54'", "Scorpio 20.77", "207.9"
+    Supports all standard historical, philological, and traditional notations:
+      - Sign last:   "5°30' Gemini", "05°30′12″ Gem", "13 35 27 Pisces"
+      - Sign middle: "5° Gemini 30'", "13° Pisces 53'", "08 Aqr 38" (Dykes / Solar Fire style)
+      - Sign first:  "Libra 27°54'", "Scorpio 20.77", "Leo 17"
+      - Glyphs:      "5° ♊ 30'", "27°54′ ♎"
+      - Raw decimal: "207.9"
     """
     s = text.strip()
+    # Remove variation selectors attached to Unicode zodiac glyphs
+    s = s.replace("\ufe0e", "").replace("\ufe0f", "")
     try:
         return norm360(float(s))
     except ValueError:
         pass
 
-    m = _LON_RE_NUM_FIRST.match(s)
-    if m:
-        deg_f = float(m.group(1))
-        min_f = float(m.group(2)) if m.group(2) is not None else 0.0
-        sec_f = float(m.group(3)) if m.group(3) is not None else 0.0
-        sign_str = m.group(4).lower()
-    else:
-        m = _LON_RE_SIGN_FIRST.match(s)
-        if not m:
-            raise ValueError(f"Unrecognized longitude string: {text!r}")
-        sign_str = m.group(1).lower()
-        deg_f = float(m.group(2))
-        min_f = float(m.group(3)) if m.group(3) is not None else 0.0
-        sec_f = float(m.group(4)) if m.group(4) is not None else 0.0
+    tokens = _TOKEN_RE.findall(s)
+    if not tokens:
+        raise ValueError(f"Unrecognized longitude string: {text!r}")
 
-    if sign_str not in _SIGN_MAP:
-        raise ValueError(f"Unknown zodiac sign: {sign_str!r}")
-    return norm360(_SIGN_MAP[sign_str] * 30.0 + deg_f + min_f / 60.0 + sec_f / 3600.0)
+    # Ignore unit letters 'd', 'm', 's' only when attached to numbers
+    cleaned: list[str] = []
+    for tok in tokens:
+        low = tok.lower()
+        if low in ("d", "m", "s", "deg", "min", "sec") and low not in _SIGN_MAP:
+            continue
+        cleaned.append(tok)
+
+    sign_positions = [i for i, t in enumerate(cleaned) if t.lower() in _SIGN_MAP]
+    if len(sign_positions) != 1:
+        raise ValueError(f"Unrecognized longitude string (expected exactly one zodiac sign): {text!r}")
+
+    s_pos = sign_positions[0]
+    s_idx = _SIGN_MAP[cleaned[s_pos].lower()]
+    num_tokens = [t for i, t in enumerate(cleaned) if i != s_pos]
+    if not (1 <= len(num_tokens) <= 3):
+        raise ValueError(f"Expected 1 to 3 numeric components (deg [min [sec]]) in {text!r}")
+
+    try:
+        nums = [float(x) for x in num_tokens]
+    except ValueError as exc:
+        raise ValueError(f"Non-numeric degree/minute token in {text!r}") from exc
+
+    deg_f = nums[0]
+    min_f = nums[1] if len(nums) >= 2 else 0.0
+    sec_f = nums[2] if len(nums) >= 3 else 0.0
+    if not (0.0 <= deg_f < 30.0 + 1e-9):
+        raise ValueError(f"In-sign degree must be in [0, 30), got {deg_f} in {text!r}")
+    if not (0.0 <= min_f < 60.0 + 1e-9) or not (0.0 <= sec_f < 60.0 + 1e-9):
+        raise ValueError(f"Minutes/seconds must be in [0, 60), got {min_f}, {sec_f} in {text!r}")
+
+    return norm360(s_idx * 30.0 + deg_f + min_f / 60.0 + sec_f / 3600.0)
 
 
 def mean_obliquity(year: float) -> float:
@@ -165,7 +207,6 @@ def mean_obliquity(year: float) -> float:
     For historical medieval tables, callers may also pass explicit classical values
     such as 23.5833° (al-Maʾmūn / 23°35′) or 23.8556° (Ptolemy / 23°51′20″).
     """
-    # Julian millennia from J2000.0 (astronomical year numbering: 1 BC = 0)
     u = (year - 2000.0) / 10000.0
     eps_arcsec = (
         84381.448
@@ -255,23 +296,13 @@ def solve_latitude_from_asc_mc(
     mc_deg: float,
     eps_deg: float = 23.5833,
 ) -> LatitudeSolution:
-    """Solve geographic latitude φ directly from ecliptic Ascendant and Midheaven.
-
-    Uses the exact spherical identity:
-        OA(ASC) = RAMC + 90°  =>  AD(ASC) = RA(ASC) - (RAMC + 90°)
-        sin(AD) = tan(φ) * tan(δ(ASC))  =>  tan(φ) = sin(AD) / tan(δ(ASC))
-
-    Checks both quadrant validity (ASC must lie within ~180° east of MC) and
-    returns feasible=False when the printed pair is geometrically impossible on Earth
-    (or indeterminate when ASC sits on the vernal/autumnal equinox, δ = 0).
-    """
+    """Solve geographic latitude φ directly from ecliptic Ascendant and Midheaven."""
     ramc = ramc_from_mc(mc_deg, eps_deg)
     oa_req = norm360(ramc + 90.0)
     ra_asc = right_ascension(asc_deg, eps_deg)
     dec_asc = declination(asc_deg, eps_deg)
     ad_deg = signed_diff(ra_asc, oa_req)
 
-    # Ascendant must be within (-90°, +90°) of OA = RAMC + 90° (normal eastern horizon)
     if abs(ad_deg) >= 89.5:
         return LatitudeSolution(
             feasible=False,
@@ -285,7 +316,6 @@ def solve_latitude_from_asc_mc(
 
     tan_dec = math.tan(math.radians(dec_asc))
     if abs(tan_dec) < 1e-4:
-        # Near 0° Aries / 0° Libra, RA(ASC) == OA(ASC) for every latitude
         if abs(ad_deg) < 1.5:
             return LatitudeSolution(
                 feasible=True,
@@ -308,7 +338,6 @@ def solve_latitude_from_asc_mc(
 
     tan_phi = math.sin(math.radians(ad_deg)) / tan_dec
     phi = math.degrees(math.atan(tan_phi))
-    # Verify round-trip asc_from_ramc(ramc, phi) == asc_deg
     check_asc = asc_from_ramc(ramc, phi, eps_deg)
     err = abs(signed_diff(check_asc, asc_deg))
     if abs(phi) > 66.5 or err > 0.5:

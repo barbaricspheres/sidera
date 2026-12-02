@@ -54,7 +54,7 @@
   header p {
     margin: 6px 0 0;
     color: var(--muted);
-    max-width: 760px;
+    max-width: 780px;
     font-family: var(--serif);
     font-size: 15px;
   }
@@ -193,6 +193,7 @@
   }
   .abjad-cell:hover, .abjad-cell.selected { border-color: var(--accent); background: var(--accent-soft); }
   .abjad-cell .num { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .copy-feedback { font-size: 12px; color: var(--ok); margin-left: 8px; }
   footer {
     border-top: 1px solid var(--rule);
     padding: 16px 28px;
@@ -206,7 +207,7 @@
 <header>
   <div class="wrap">
     <h1>SIDERA <span>v0.1.0 · Offline Scholarly Workbench</span></h1>
-    <p>Deterministic spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and multi-parameter historical conjunction tables.</p>
+    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and multi-parameter historical conjunction tables. Accepts <code>5° Gemini 30'</code>, <code>5°30' Gem</code>, <code>Libra 27°54'</code>, <code>13 35 27 Pisces</code>, or zodiac glyphs.</p>
     <nav class="tabs" role="tablist">
       <button class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
       <button data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
@@ -222,19 +223,19 @@
   <section id="tab-chain" class="panel active">
     <div class="card">
       <h2>Multi-Year Excess-of-Revolution Chain Auditor</h2>
-      <p class="note">Enter two or more <code>YEAR = Ascendant</code> rows (one per line). Sidera computes pairwise and multi-year Oblique Ascension (OA) advances, projects forward from the root chart, and automatically tests single-entry Arabic <em>abjad</em> / tens-digit paleographic emendations when an intermediate chart creates opposing pairwise anomalies.</p>
+      <p class="note">Enter two or more <code>YEAR = Ascendant</code> rows (one per line). Sidera computes pairwise and multi-year Oblique Ascension (OA) advances, projects forward from the root chart, and tests single-entry Arabic <em>abjad</em> / tens-digit paleographic emendations when an intermediate chart creates opposing pairwise anomalies.</p>
       <div class="presets">
-        <button onclick="loadChainPreset('musa940')">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
-        <button onclick="loadChainPreset('mashaallah')">Preset: Māshāʾallāh 571–749–809</button>
-        <button onclick="loadChainPreset('musaEq')">Preset: Mūsā 571–749–809 (Equator)</button>
-        <button onclick="loadChainPreset('musa4c')">Preset: Mūsā 571–749–809 (4th Clime)</button>
-        <button onclick="loadChainPreset('abumashar')">Preset: Abū Maʿshar 571–749–809</button>
+        <button data-chain-preset="musa940">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
+        <button data-chain-preset="mashaallah">Preset: Māshāʾallāh 571–749–809</button>
+        <button data-chain-preset="musaEq">Preset: Mūsā 571–749–809 (Equator)</button>
+        <button data-chain-preset="musa4c">Preset: Mūsā 571–749–809 (4th Clime)</button>
+        <button data-chain-preset="abumashar">Preset: Abū Maʿshar 571–749–809</button>
       </div>
       <div class="row">
         <label style="flex:1; min-width:260px;">Sequence (YEAR = Ascendant, one per line)
-          <textarea id="chain-input">940 = 5°30' Gemini
-941 = 17°00' Leo
-942 = 20°46' Scorpio</textarea>
+          <textarea id="chain-input">940 = 5° Gemini 30'
+941 = 17° Leo 00'
+942 = 20° Scorpio 46'</textarea>
         </label>
       </div>
       <div class="row">
@@ -254,7 +255,9 @@
         <label>Obliquity ε (°)
           <input id="chain-eps" type="number" step="0.01" value="23.58" style="width:95px;">
         </label>
-        <button class="btn" onclick="runChainAudit()">Audit Chain</button>
+        <button class="btn" id="btn-chain-run">Audit Chain</button>
+        <button class="btn ghost" id="btn-chain-copy">Copy Markdown Summary</button>
+        <span id="chain-copied" class="copy-feedback"></span>
       </div>
       <div id="chain-out"></div>
     </div>
@@ -264,25 +267,25 @@
   <section id="tab-geom" class="panel">
     <div class="card">
       <h2>ASC / MC Implied Latitude &amp; Ptolemaic Clime Solver</h2>
-      <p class="note">Inverts the spherical identity <code>OA(ASC) = RAMC + 90°</code> directly from any manuscript Ascendant and Midheaven pair, ranks the nearest historical climes and cities, flags impossible pairs, and tests single-step <em>abjad</em> Ascendant emendations if the fitted latitude falls outside classical climes.</p>
+      <p class="note">Inverts the exact spherical identity <code>OA(ASC) = RAMC + 90°</code> directly from any manuscript Ascendant and Midheaven pair, ranks the nearest historical climes and cities, flags impossible pairs, and tests single-step <em>abjad</em> Ascendant emendations when the implied latitude falls outside classical climes.</p>
       <div class="presets">
-        <button onclick="loadGeomPreset('27°54\' Libra','24°47\' Cancer',23.61)">Abū Maʿshar 571 (Fig. 53)</button>
-        <button onclick="loadGeomPreset('27°00\' Virgo','27°23\' Gemini',23.61)">Abū Maʿshar 749 (Fig. 55)</button>
-        <button onclick="loadGeomPreset('27°27\' Leo','26°40\' Taurus',23.61)">Abū Maʿshar 809 emended (Fig. 57)</button>
-        <button onclick="loadGeomPreset('7°27\' Leo','26°40\' Taurus',23.61)">Abū Maʿshar 809 printed (7°27′ Leo)</button>
-        <button onclick="loadGeomPreset('0°20\' Gemini','5°04\' Aquarius',23.45)">Sarajevo 1901 Ingress</button>
+        <button data-geom-asc="27° Libra 54'" data-geom-mc="24° Cancer 47'" data-geom-eps="23.61">Abū Maʿshar 571 (Fig. 53)</button>
+        <button data-geom-asc="27° Virgo 00'" data-geom-mc="27° Gemini 23'" data-geom-eps="23.61">Abū Maʿshar 749 (Fig. 55)</button>
+        <button data-geom-asc="27° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61">Abū Maʿshar 809 emended (Fig. 57)</button>
+        <button data-geom-asc="7° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61">Abū Maʿshar 809 printed (7° Leo 27′)</button>
+        <button data-geom-asc="0° Gemini 20'" data-geom-mc="5° Aquarius 04'" data-geom-eps="23.45">Sarajevo 1901 Ingress</button>
       </div>
       <div class="row">
         <label>Ascendant
-          <input id="geom-asc" value="27°54' Libra" style="width:170px;">
+          <input id="geom-asc" value="27° Libra 54'" style="width:180px;">
         </label>
         <label>Midheaven (MC)
-          <input id="geom-mc" value="24°47' Cancer" style="width:170px;">
+          <input id="geom-mc" value="24° Cancer 47'" style="width:180px;">
         </label>
         <label>Obliquity ε (°)
           <input id="geom-eps" type="number" step="0.01" value="23.61" style="width:95px;">
         </label>
-        <button class="btn" onclick="runGeomSolver()">Solve Latitude</button>
+        <button class="btn" id="btn-geom-run">Solve Latitude</button>
       </div>
       <div id="geom-out"></div>
     </div>
@@ -297,7 +300,7 @@
         <label>Obliquity ε (°)
           <input id="hr-eps" type="number" step="0.01" value="23.61" style="width:95px;">
         </label>
-        <button class="btn" onclick="runHourCheck()">Compute Angles</button>
+        <button class="btn" id="btn-hr-run">Compute Angles</button>
       </div>
       <div id="hr-out"></div>
     </div>
@@ -318,7 +321,7 @@
             <option value="59" selected>Sexagesimal Minutes / Seconds (0–59)</option>
           </select>
         </label>
-        <button class="btn" onclick="runAbjad()">Inspect Slips</button>
+        <button class="btn" id="btn-abjad-run">Inspect Slips</button>
       </div>
       <div id="abjad-out"></div>
       <h3>Full Sexagesimal Reference Table (0–59)</h3>
@@ -330,17 +333,17 @@
   <section id="tab-conj" class="panel">
     <div class="card">
       <h2>Mean Saturn–Jupiter Series Comparator (185 BC – AD 2219 · 122 Rows)</h2>
-      <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date, including secular T²/T³ terms) against the <strong>Constant-Rate 1901 Linear Series</strong> (Dykes, <em>Periods &amp; Epochs</em> Appendix A: 7253.4511 d / 242.9754326°). Computes live in the browser.</p>
+      <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date, including secular T²/T³ terms) against the <strong>Constant-Rate 1901 Linear Series</strong> (Dykes, <em>Periods &amp; Epochs</em> Appendix A: 7253.4511 d / 242.9754326°). Computes live in the browser; for Swiss Ephemeris planetary dating across centuries, run <code>sidera date</code> in the Python CLI.</p>
       <div class="row">
         <label>Filter Rows
-          <select id="conj-filter" onchange="renderConjTable()">
+          <select id="conj-filter">
             <option value="disagree">Only Sign / Shift Disagreements (3 of 122)</option>
             <option value="shifts">All Triplicity Shifts (12 shifts)</option>
-            <option value="modern">Modern Era (1780 – 2060)</option>
+            <option value="modern">Modern Era (AD 1780 – 2060)</option>
             <option value="all">All 122 Rows (185 BC – AD 2219)</option>
           </select>
         </label>
-        <button class="btn ghost" onclick="exportConjCSV()">Download Full 122-Row CSV</button>
+        <button class="btn ghost" id="btn-conj-csv">Download Full 122-Row CSV</button>
       </div>
       <div id="conj-summary"></div>
       <div id="conj-table-wrap"></div>
@@ -352,9 +355,9 @@
       <div class="row">
         <label>Base Year (Y₀)<input id="pr-y0" type="number" value="571" style="width:95px;"></label>
         <label>Target Year (Y)<input id="pr-y1" type="number" value="749" style="width:95px;"></label>
-        <label>Base Sign / Degree<input id="pr-lon" value="27°54' Libra" style="width:155px;"></label>
-        <label>Qisma Root Degree<input id="pr-qisma" value="20°00' Pisces" style="width:155px;"></label>
-        <button class="btn" onclick="runProfCalc()">Calculate</button>
+        <label>Base Sign / Degree<input id="pr-lon" value="27° Libra 54'" style="width:165px;"></label>
+        <label>Qisma Root Degree<input id="pr-qisma" value="20° Pisces 00'" style="width:165px;"></label>
+        <button class="btn" id="btn-pr-run">Calculate</button>
       </div>
       <div id="pr-out"></div>
     </div>
@@ -363,16 +366,17 @@
 </main>
 
 <footer>
-  Sidera v0.1.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero tracking or external network calls.
+  Sidera v0.1.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Exact spherical &amp; secular table math running 100% locally in your browser (zero network calls).
 </footer>
 
 <script>
 const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 const SIGNS_SHORT = ["Ari","Tau","Gem","Cnc","Leo","Vir","Lib","Sco","Sgr","Cap","Aqr","Psc"];
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const TRIPLICITIES = ["Fire","Earth","Air","Water"];
-const SIGN_MAP = {};
+const SIGN_MAP = {"♈":0,"♉":1,"♊":2,"♋":3,"♌":4,"♍":5,"♎":6,"♏":7,"♐":8,"♑":9,"♒":10,"♓":11};
 SIGNS.forEach((s,i)=>{ SIGN_MAP[s.toLowerCase()]=i; SIGN_MAP[SIGNS_SHORT[i].toLowerCase()]=i; });
-Object.assign(SIGN_MAP, {can:3,scp:7,sag:8,aqu:10,pis:11});
+Object.assign(SIGN_MAP, {can:3,cnc:3,scp:7,sag:8,sgr:8,cap:9,aqu:10,aqr:10,pis:11,psc:11});
 
 const CLIMES = [
   ["Equator (Middle of the Earth)", 0.00],
@@ -413,18 +417,26 @@ function fmtLon(lon) {
 }
 
 function parseLon(text) {
-  const s = text.trim();
+  const s = text.trim().replace(/[\uFE0E\uFE0F]/g, "");
   if (/^-?\d+(\.\d+)?$/.test(s)) return norm360(parseFloat(s));
-  let m = s.match(/^(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″"s]?)?)?\s*([A-Za-z]+)$/);
-  let d, mi, sc, sg;
-  if (m) { d=parseFloat(m[1]); mi=m[2]?parseFloat(m[2]):0; sc=m[3]?parseFloat(m[3]):0; sg=m[4].toLowerCase(); }
-  else {
-    m = s.match(/^([A-Za-z]+)\s+(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″"s]?)?)?$/);
-    if (!m) throw new Error(`Cannot parse longitude: "${text}"`);
-    sg=m[1].toLowerCase(); d=parseFloat(m[2]); mi=m[3]?parseFloat(m[3]):0; sc=m[4]?parseFloat(m[4]):0;
+  const rawTokens = s.match(/[A-Za-z]+|[♈♉♊♋♌♍♎♏♐♑♒♓]|\d+(?:\.\d+)?/g);
+  if (!rawTokens) throw new Error(`Unrecognized longitude: "${text}"`);
+  const unitSet = new Set(["d","m","s","deg","min","sec"]);
+  const cleaned = rawTokens.filter(t => {
+    const low = t.toLowerCase();
+    return !(unitSet.has(low) && !(low in SIGN_MAP));
+  });
+  const signPos = [];
+  cleaned.forEach((t, i) => { if (t.toLowerCase() in SIGN_MAP) signPos.push(i); });
+  if (signPos.length !== 1) throw new Error(`Expected exactly one zodiac sign in "${text}"`);
+  const sIdx = SIGN_MAP[cleaned[signPos[0]].toLowerCase()];
+  const nums = cleaned.filter((_, i) => i !== signPos[0]).map(Number);
+  if (nums.length < 1 || nums.length > 3 || nums.some(isNaN)) throw new Error(`Expected 1–3 numbers (deg [min [sec]]) in "${text}"`);
+  const [d, mi=0, sc=0] = nums;
+  if (d < 0 || d >= 30.000001 || mi < 0 || mi >= 60.000001 || sc < 0 || sc >= 60.000001) {
+    throw new Error(`Out-of-bounds degree/minute in "${text}"`);
   }
-  if (!(sg in SIGN_MAP)) throw new Error(`Unknown sign: "${sg}"`);
-  return norm360(SIGN_MAP[sg]*30 + d + mi/60 + sc/3600);
+  return norm360(sIdx * 30 + d + mi / 60 + sc / 3600);
 }
 
 function raOf(lam, eps) {
@@ -539,15 +551,17 @@ function abjadNeighbors(val, maxVal=59) {
 function badgeClass(cls) { return cls === "rasm" ? "rasm" : cls === "cursive" ? "cursive" : "tens"; }
 
 /* --- TAB 1 HANDLERS --- */
+let LAST_CHAIN_MD = "";
+const CHAIN_PRESETS = {
+  musa940: { text: "940 = 5° Gemini 30'\n941 = 17° Leo 00'\n942 = 20° Scorpio 46'", lat: 33.31, model: "365.2584375", eps: 23.58 },
+  mashaallah: { text: "571 = 22° Libra 00'\n749 = 25° Scorpio 00'\n809 = 3° Cancer 00'", lat: 33.31, model: "365.2590278", eps: 23.61 },
+  musaEq: { text: "571 = 27° Sagittarius 00'\n749 = 27° Sagittarius 28'\n809 = 2° Cancer 00'", lat: 0.0, model: "365.2584375", eps: 23.61 },
+  musa4c: { text: "571 = 11° Sagittarius 20'\n749 = 11° Sagittarius 32'\n809 = 1° Cancer 44'", lat: 36.0, model: "365.2584375", eps: 23.61 },
+  abumashar: { text: "571 = 27° Libra 54'\n749 = 27° Virgo 00'\n809 = 7° Leo 27'", lat: 33.31, model: "365.25900", eps: 23.61 }
+};
+
 function loadChainPreset(key) {
-  const presets = {
-    musa940: { text: "940 = 5°30' Gemini\n941 = 17°00' Leo\n942 = 20°46' Scorpio", lat: 33.31, model: "365.2584375", eps: 23.58 },
-    mashaallah: { text: "571 = 22°00' Libra\n749 = 25°00' Scorpio\n809 = 3°00' Cancer", lat: 33.31, model: "365.2590278", eps: 23.61 },
-    musaEq: { text: "571 = 27°00' Sagittarius\n749 = 27°28' Sagittarius\n809 = 2°00' Cancer", lat: 0.0, model: "365.2584375", eps: 23.61 },
-    musa4c: { text: "571 = 11°20' Sagittarius\n749 = 11°32' Sagittarius\n809 = 1°44' Cancer", lat: 36.0, model: "365.2584375", eps: 23.61 },
-    abumashar: { text: "571 = 27°54' Libra\n749 = 27°00' Virgo\n809 = 7°27' Leo", lat: 33.31, model: "365.25900", eps: 23.61 }
-  };
-  const p = presets[key];
+  const p = CHAIN_PRESETS[key];
   document.getElementById("chain-input").value = p.text;
   document.getElementById("chain-lat").value = p.lat;
   document.getElementById("chain-model").value = p.model;
@@ -560,8 +574,9 @@ function runChainAudit() {
   try {
     const lines = document.getElementById("chain-input").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
     const entries = lines.map(l => {
-      const [y, lon] = l.split("=");
-      return [parseInt(y.trim(), 10), parseLon(lon.trim())];
+      const idx = l.indexOf("=");
+      if (idx < 0) throw new Error(`Expected YEAR = Ascendant in "${l}"`);
+      return [parseInt(l.slice(0, idx).trim(), 10), parseLon(l.slice(idx+1).trim())];
     }).sort((a,b) => a[0]-b[0]);
     if (entries.length < 2) throw new Error("Enter at least 2 rows.");
     const lat = parseFloat(document.getElementById("chain-lat").value);
@@ -571,6 +586,7 @@ function runChainAudit() {
     const oas = entries.map(([,lon]) => oaOf(lon, lat, eps));
 
     let rowsHtml = "";
+    const mdLines = [`| Span | Ascendants | Measured OA/yr | Expected | Residual |`, `|---|---|---:|---:|---:|`];
     const steps = [];
     for (let i=0; i<entries.length-1; i++) {
       const dt = entries[i+1][0] - entries[i][0];
@@ -580,7 +596,10 @@ function runChainAudit() {
       const perYr = unwrapped / dt;
       const res = perYr - expEx;
       steps.push({y0:entries[i][0], y1:entries[i+1][0], dt, perYr, res});
-      rowsHtml += `<tr><td class="mono">${entries[i][0]} → ${entries[i+1][0]} (${dt}y)</td><td class="mono">${fmtLon(entries[i][1])} → ${fmtLon(entries[i+1][1])}</td><td class="mono">${perYr.toFixed(2)}°/yr</td><td class="mono">${expEx.toFixed(2)}°/yr</td><td class="mono">${res>=0?'+':''}${res.toFixed(2)}°</td></tr>`;
+      const spanS = `${entries[i][0]} → ${entries[i+1][0]} (${dt}y)`;
+      const ascS = `${fmtLon(entries[i][1])} → ${fmtLon(entries[i+1][1])}`;
+      rowsHtml += `<tr><td class="mono">${spanS}</td><td class="mono">${ascS}</td><td class="mono">${perYr.toFixed(2)}°/yr</td><td class="mono">${expEx.toFixed(2)}°/yr</td><td class="mono">${res>=0?'+':''}${res.toFixed(2)}°</td></tr>`;
+      mdLines.push(`| ${spanS} | ${ascS} | ${perYr.toFixed(2)}° | ${expEx.toFixed(2)}° | ${res>=0?'+':''}${res.toFixed(2)}° |`);
     }
     const totDt = entries[entries.length-1][0] - entries[0][0];
     const totRaw = norm360(oas[oas.length-1] - oas[0]);
@@ -588,7 +607,6 @@ function runChainAudit() {
     const endPerYr = (totRaw + 360*totTurns) / totDt;
     const endRes = endPerYr - expEx;
 
-    // Root projections
     let projHtml = "";
     for (let i=1; i<entries.length; i++) {
       const n = entries[i][0] - entries[0][0];
@@ -597,7 +615,6 @@ function runChainAudit() {
       projHtml += `<tr><td class="mono">${entries[0][0]} → ${entries[i][0]} (n=${n})</td><td class="mono">${fmtLon(entries[i][1])}</td><td class="mono">${fmtLon(predAsc)}</td><td class="mono">${diff>=0?'+':''}${diff.toFixed(2)}°</td></tr>`;
     }
 
-    // Emendations on intermediate nodes
     const emends = [];
     for (let i=1; i<entries.length-1; i++) {
       if (Math.abs(steps[i-1].res) < 5 && Math.abs(steps[i].res) < 5) continue;
@@ -615,6 +632,11 @@ function runChainAudit() {
       }
     }
     emends.sort((a,b)=>a.maxE-b.maxE);
+    if (emends.length) {
+      const e = emends[0];
+      mdLines.push(`\n*Emendation (${e.ym}):* ${fmtLon(e.am)} (${e.nb.origAr}) → ${fmtLon(e.candAsc)} (${e.nb.candAr}) [${e.nb.cls}] yields ${e.nw[0].toFixed(2)}° / ${e.nw[1].toFixed(2)}° OA/yr.`);
+    }
+    LAST_CHAIN_MD = `**Excess-of-Revolution Chain at φ=${lat.toFixed(2)}°N (ε=${eps.toFixed(2)}°, End-to-end=${endPerYr.toFixed(2)}°/yr):**\n\n` + mdLines.join("\n");
 
     let emHtml = "";
     if (emends.length) {
@@ -638,13 +660,6 @@ function runChainAudit() {
 }
 
 /* --- TAB 2 HANDLERS --- */
-function loadGeomPreset(asc, mc, eps) {
-  document.getElementById("geom-asc").value = asc;
-  document.getElementById("geom-mc").value = mc;
-  document.getElementById("geom-eps").value = eps;
-  runGeomSolver();
-}
-
 function runGeomSolver() {
   const out = document.getElementById("geom-out");
   try {
@@ -652,7 +667,7 @@ function runGeomSolver() {
     const mc = parseLon(document.getElementById("geom-mc").value);
     const eps = parseFloat(document.getElementById("geom-eps").value);
     const sol = solveLat(asc, mc, eps);
-    let html = `<div class="callout ${sol.feasible?'ok':''}"><strong>RAMC:</strong> <code>${sol.ramc.toFixed(2)}°</code> · ${sol.note}</div>`;
+    let html = `<div class="callout ${sol.feasible?'ok':''}"><strong>ASC:</strong> <code>${fmtLon(asc)}</code> · <strong>MC:</strong> <code>${fmtLon(mc)}</code> · <strong>RAMC:</strong> <code>${sol.ramc.toFixed(2)}°</code><br>${sol.note}</div>`;
     if (sol.feasible && sol.lat !== null) {
       const near = CLIMES.map(([n,p])=>[n, p, Math.abs(p-sol.lat)]).sort((a,b)=>a[2]-b[2]).slice(0,5);
       html += `<h3>Nearest Ptolemaic Climes &amp; Historical Centers</h3><table><thead><tr><th>Place / Clime</th><th>Latitude</th><th>|Δφ|</th></tr></thead><tbody>` +
@@ -712,9 +727,10 @@ function buildAbjadGrid() {
   let html = "";
   for (let i=0; i<=59; i++) {
     const [ar] = toAbjad(i);
-    html += `<div class="abjad-cell" data-v="${i}" onclick="runAbjad(${i})"><div class="ar">${ar}</div><div class="num">${i}</div></div>`;
+    html += `<div class="abjad-cell" data-v="${i}"><div class="ar">${ar}</div><div class="num">${i}</div></div>`;
   }
   g.innerHTML = html;
+  g.querySelectorAll(".abjad-cell").forEach(el => el.addEventListener("click", () => runAbjad(parseInt(el.dataset.v, 10))));
 }
 
 /* --- TAB 4: MEEUS VS LINEAR 122-ROW COMPARATOR --- */
@@ -726,7 +742,6 @@ function meeusJS(jd) {
 }
 
 function jdToCal(jd) {
-  // Proleptic Julian before 1582-10-15 (JD 2299160.5), Gregorian after
   const Z = Math.floor(jd + 0.5);
   let A = Z;
   if (Z >= 2299161) {
@@ -740,7 +755,9 @@ function jdToCal(jd) {
   const day = B - D - Math.floor(30.6001 * E);
   const month = E < 14 ? E - 1 : E - 13;
   const year = month > 2 ? C - 4716 : C - 4715;
-  return { year, month, day, str: `${year <= 0 ? (1-year)+' BC' : year+' AD'}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}` };
+  const yrLabel = year <= 0 ? `${1 - year} BC` : `AD ${year}`;
+  const str = `${String(day).padStart(2,'0')} ${MONTHS_SHORT[month-1]} ${yrLabel}`;
+  return { year, month, day, str };
 }
 
 let CONJ_DATA = [];
@@ -752,7 +769,6 @@ function computeConjComparison() {
   for (let k = 1; k <= 122; k++) {
     const jdLin = 2415585.836 + (k - 106) * P;
     const lonLin = norm360(285.2043109 + (k - 106) * A);
-    // Solve Meeus root near jdLin
     let a = jdLin - 40, b = jdLin + 40;
     const f = t => { const [j,s] = meeusJS(t); return signedDiff(j, s); };
     for (let it=0; it<50; it++) { const m = 0.5*(a+b); if (f(a)*f(m) <= 0) b=m; else a=m; }
@@ -801,19 +817,24 @@ function exportConjCSV() {
 }
 
 function runProfCalc() {
-  const y0 = parseInt(document.getElementById("pr-y0").value, 10);
-  const y1 = parseInt(document.getElementById("pr-y1").value, 10);
-  const baseLon = parseLon(document.getElementById("pr-lon").value);
-  const qRoot = parseLon(document.getElementById("pr-qisma").value);
-  const dt = y1 - y0;
-  const s0 = Math.floor(baseLon / 30);
-  const signInc = SIGNS[((s0 + dt) % 12 + 12) % 12];
-  const signExc = SIGNS[((s0 + dt - 1) % 12 + 12) % 12];
-  const qInc = norm360(qRoot + dt), qExc = norm360(qRoot + dt - 1);
-  document.getElementById("pr-out").innerHTML = `<table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
-    <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${Math.floor(qInc%30)+1}th portion)</td></tr>
-    <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${Math.floor(qExc%30)+1}th portion)</td></tr>
-  </tbody></table>`;
+  const out = document.getElementById("pr-out");
+  try {
+    const y0 = parseInt(document.getElementById("pr-y0").value, 10);
+    const y1 = parseInt(document.getElementById("pr-y1").value, 10);
+    const baseLon = parseLon(document.getElementById("pr-lon").value);
+    const qRoot = parseLon(document.getElementById("pr-qisma").value);
+    const dt = y1 - y0;
+    const s0 = Math.floor(baseLon / 30);
+    const signInc = SIGNS[((s0 + dt) % 12 + 12) % 12];
+    const signExc = SIGNS[((s0 + dt - 1) % 12 + 12) % 12];
+    const qInc = norm360(qRoot + dt), qExc = norm360(qRoot + dt - 1);
+    out.innerHTML = `<table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
+      <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${Math.floor(qInc%30)+1}th portion)</td></tr>
+      <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${Math.floor(qExc%30)+1}th portion)</td></tr>
+    </tbody></table>`;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+  }
 }
 
 /* --- TAB SWITCHING & INIT --- */
@@ -825,6 +846,32 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
   });
 });
+document.querySelectorAll("[data-chain-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadChainPreset(btn.dataset.chainPreset));
+});
+document.querySelectorAll("[data-geom-asc]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("geom-asc").value = btn.dataset.geomAsc;
+    document.getElementById("geom-mc").value = btn.dataset.geomMc;
+    document.getElementById("geom-eps").value = btn.dataset.geomEps;
+    runGeomSolver();
+  });
+});
+document.getElementById("btn-chain-run").addEventListener("click", runChainAudit);
+document.getElementById("btn-chain-copy").addEventListener("click", () => {
+  if (navigator.clipboard && LAST_CHAIN_MD) {
+    navigator.clipboard.writeText(LAST_CHAIN_MD);
+    const el = document.getElementById("chain-copied");
+    el.textContent = "Copied!";
+    setTimeout(() => { el.textContent = ""; }, 1800);
+  }
+});
+document.getElementById("btn-geom-run").addEventListener("click", runGeomSolver);
+document.getElementById("btn-hr-run").addEventListener("click", runHourCheck);
+document.getElementById("btn-abjad-run").addEventListener("click", () => runAbjad());
+document.getElementById("conj-filter").addEventListener("change", renderConjTable);
+document.getElementById("btn-conj-csv").addEventListener("click", exportConjCSV);
+document.getElementById("btn-pr-run").addEventListener("click", runProfCalc);
 
 buildAbjadGrid();
 computeConjComparison();

@@ -3,8 +3,8 @@
 __version__ = "0.1.0"
 
 from .abjad import (
-    ABJAD_UNITS,
     ABJAD_TENS,
+    ABJAD_UNITS,
     abjad_neighbors,
     to_abjad,
 )
@@ -24,6 +24,7 @@ from .core import (
     asc_from_oa,
     asc_from_ramc,
     format_dms,
+    format_hist_year,
     format_lon,
     mc_from_ramc,
     mean_obliquity,
@@ -34,6 +35,7 @@ from .core import (
 from .forensics import (
     CLIMES_AND_CITIES,
     audit_excess_chain,
+    date_horoscope,
     reconstruct_chart_from_moon,
     solve_chart_geometry,
 )
@@ -45,8 +47,8 @@ from .geography import (
 
 __all__ = [
     "__version__",
-    "ABJAD_UNITS",
     "ABJAD_TENS",
+    "ABJAD_UNITS",
     "CLIMES_AND_CITIES",
     "HISTORICAL_CAPITALS",
     "HISTORICAL_YEAR_LENGTHS",
@@ -58,9 +60,11 @@ __all__ = [
     "asc_from_ramc",
     "audit_excess_chain",
     "compare_mean_series",
+    "date_horoscope",
     "find_saturn_mars_cancer",
     "find_true_conjunctions",
     "format_dms",
+    "format_hist_year",
     "format_lon",
     "ingress_capital_band",
     "longitude_strip_for_signs",
