@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Sidera in scholarly research, editions, or historical verifications, please cite it using this metadata."
+title: "Sidera: Computational Verification and Forensic Tools for Historical Horoscopes and Conjunctional Tables"
+version: 0.1.0
+date-released: 2026-12-02
+license: AGPL-3.0-or-later
+authors:
+  - family-names: Kraft
+    given-names: Jonathan
+keywords:
+  - historical astronomy
+  - digital humanities
+  - pre-modern horoscopes
+  - Islamic astral sciences
+  - conjunctional astrology
+  - spherical astronomy
+  - abjad numerals
+abstract: >-
+  Sidera is an open-source, deterministic Python library, CLI, and zero-install
+  browser workbench for reconstructing, auditing, and verifying pre-modern
+  horoscopes, historical Saturn-Jupiter conjunction series, excess-of-revolution
+  Ascendant chains, Arabic abjad scribal slips, and geographic ingress bands.

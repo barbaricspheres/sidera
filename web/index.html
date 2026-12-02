@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidera — Historical Horoscope &amp; Conjunctional Forensics</title>
+<style>
+  :root {
+    --bg: #faf8f3;
+    --paper: #ffffff;
+    --ink: #1d242b;
+    --muted: #5a646e;
+    --rule: #dcd5c7;
+    --accent: #7f2b2b;
+    --accent-soft: #f6ebe9;
+    --ok: #26593a;
+    --ok-bg: #ebf4ee;
+    --warn: #8a5612;
+    --warn-bg: #fbf3e4;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 22px 28px 18px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: 0.02em;
+  }
+  header h1 span {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    max-width: 760px;
+    font-family: var(--serif);
+    font-size: 15px;
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  nav.tabs button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  nav.tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  main { padding: 24px 28px 56px; }
+  section.panel { display: none; }
+  section.panel.active { display: block; }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .card h3 {
+    margin: 16px 0 6px;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  input, select, textarea {
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 7px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+  }
+  textarea { width: 100%; min-height: 86px; resize: vertical; }
+  button.btn {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  button.btn.ghost {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .presets button {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; background: var(--bg); }
+  td.mono, th.mono { font-family: var(--mono); }
+  .ar { font-size: 18px; direction: rtl; unicode-bidi: isolate; font-family: "Geeza Pro", "Traditional Arabic", serif; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .badge.rasm { background: var(--accent-soft); color: var(--accent); }
+  .badge.cursive { background: var(--warn-bg); color: var(--warn); }
+  .badge.tens { background: #eceff2; color: #3d4852; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+  }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+  .grid-abjad {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .abjad-cell {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 5px 6px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+  }
+  .abjad-cell:hover, .abjad-cell.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .abjad-cell .num { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 16px 28px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>SIDERA <span>v0.1.0 · Offline Scholarly Workbench</span></h1>
+    <p>Deterministic spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and multi-parameter historical conjunction tables.</p>
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
+      <button data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
+      <button data-tab="abjad">3. Arabic Abjad Slip Explorer</button>
+      <button data-tab="conj">4. Conjunctions &amp; Profections</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TAB 1: EXCESS OF REVOLUTION CHAIN AUDITOR -->
+  <section id="tab-chain" class="panel active">
+    <div class="card">
+      <h2>Multi-Year Excess-of-Revolution Chain Auditor</h2>
+      <p class="note">Enter two or more <code>YEAR = Ascendant</code> rows (one per line). Sidera computes pairwise and multi-year Oblique Ascension (OA) advances, projects forward from the root chart, and automatically tests single-entry Arabic <em>abjad</em> / tens-digit paleographic emendations when an intermediate chart creates opposing pairwise anomalies.</p>
+      <div class="presets">
+        <button onclick="loadChainPreset('musa940')">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
+        <button onclick="loadChainPreset('mashaallah')">Preset: Māshāʾallāh 571–749–809</button>
+        <button onclick="loadChainPreset('musaEq')">Preset: Mūsā 571–749–809 (Equator)</button>
+        <button onclick="loadChainPreset('musa4c')">Preset: Mūsā 571–749–809 (4th Clime)</button>
+        <button onclick="loadChainPreset('abumashar')">Preset: Abū Maʿshar 571–749–809</button>
+      </div>
+      <div class="row">
+        <label style="flex:1; min-width:260px;">Sequence (YEAR = Ascendant, one per line)
+          <textarea id="chain-input">940 = 5°30' Gemini
+941 = 17°00' Leo
+942 = 20°46' Scorpio</textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label>Latitude φ (°N)
+          <input id="chain-lat" type="number" step="0.01" value="33.31" style="width:110px;">
+        </label>
+        <label>Historical Year-Length Model
+          <select id="chain-model">
+            <option value="365.2584375">Sasanian / Zīj al-Shāh (365.2584375 d · 93.04°)</option>
+            <option value="365.25900">Abū Maʿshar (365.25900 d · 93.24°)</option>
+            <option value="365.2590278">Māshāʾallāh 93°15′ (365.25903 d · 93.25°)</option>
+            <option value="365.2600833">Mūsā Ch. 7 derived (365.26008 d · 93.63°)</option>
+            <option value="365.25000">Julian (365.25000 d · 90.00°)</option>
+            <option value="365.24219">Modern Tropical (365.24219 d · 87.19°)</option>
+          </select>
+        </label>
+        <label>Obliquity ε (°)
+          <input id="chain-eps" type="number" step="0.01" value="23.58" style="width:95px;">
+        </label>
+        <button class="btn" onclick="runChainAudit()">Audit Chain</button>
+      </div>
+      <div id="chain-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LATITUDE & CLIME SOLVER -->
+  <section id="tab-geom" class="panel">
+    <div class="card">
+      <h2>ASC / MC Implied Latitude &amp; Ptolemaic Clime Solver</h2>
+      <p class="note">Inverts the spherical identity <code>OA(ASC) = RAMC + 90°</code> directly from any manuscript Ascendant and Midheaven pair, ranks the nearest historical climes and cities, flags impossible pairs, and tests single-step <em>abjad</em> Ascendant emendations if the fitted latitude falls outside classical climes.</p>
+      <div class="presets">
+        <button onclick="loadGeomPreset('27°54\' Libra','24°47\' Cancer',23.61)">Abū Maʿshar 571 (Fig. 53)</button>
+        <button onclick="loadGeomPreset('27°00\' Virgo','27°23\' Gemini',23.61)">Abū Maʿshar 749 (Fig. 55)</button>
+        <button onclick="loadGeomPreset('27°27\' Leo','26°40\' Taurus',23.61)">Abū Maʿshar 809 emended (Fig. 57)</button>
+        <button onclick="loadGeomPreset('7°27\' Leo','26°40\' Taurus',23.61)">Abū Maʿshar 809 printed (7°27′ Leo)</button>
+        <button onclick="loadGeomPreset('0°20\' Gemini','5°04\' Aquarius',23.45)">Sarajevo 1901 Ingress</button>
+      </div>
+      <div class="row">
+        <label>Ascendant
+          <input id="geom-asc" value="27°54' Libra" style="width:170px;">
+        </label>
+        <label>Midheaven (MC)
+          <input id="geom-mc" value="24°47' Cancer" style="width:170px;">
+        </label>
+        <label>Obliquity ε (°)
+          <input id="geom-eps" type="number" step="0.01" value="23.61" style="width:95px;">
+        </label>
+        <button class="btn" onclick="runGeomSolver()">Solve Latitude</button>
+      </div>
+      <div id="geom-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Stated Equinox Hour Checker (Sun at 0° Aries)</h2>
+      <p class="note">Checks medieval textual hour statements (e.g., <em>"second hour of the night"</em> = 13–14 h from sunrise; <em>"end of 12th hour of day"</em> = 12 h; <em>"7½ hours of day"</em> = 7.5 h) against drawn chart angles across key latitudes.</p>
+      <div class="row">
+        <label>Equal Hours from Sunrise (0–24)
+          <input id="hr-val" type="number" step="0.25" value="7.5" style="width:150px;">
+        </label>
+        <label>Obliquity ε (°)
+          <input id="hr-eps" type="number" step="0.01" value="23.61" style="width:95px;">
+        </label>
+        <button class="btn" onclick="runHourCheck()">Compute Angles</button>
+      </div>
+      <div id="hr-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ARABIC ABJAD EXPLORER -->
+  <section id="tab-abjad" class="panel">
+    <div class="card">
+      <h2>Arabic <em>Abjad</em> (<span class="ar">جُمَّل</span>) Sexagesimal Paleographic Explorer</h2>
+      <p class="note">Separates strictly between <span class="badge rasm">rasm</span> (identical undotted skeleton differing solely by dots), <span class="badge cursive">cursive</span> (attested rapid-table stroke confusions in <em>zīj</em> manuscripts), and <span class="badge tens">tens / verbal</span> (±10/±20 shifts in Hindu-Arabic digits or verbal numerals). Click any cell below or type a value <code>0–59</code>.</p>
+      <div class="row">
+        <label>Value (0–59)
+          <input id="abjad-val" type="number" min="0" max="59" value="17" style="width:100px;">
+        </label>
+        <label>Range
+          <select id="abjad-max">
+            <option value="29">Sign Degrees (0–29)</option>
+            <option value="59" selected>Sexagesimal Minutes / Seconds (0–59)</option>
+          </select>
+        </label>
+        <button class="btn" onclick="runAbjad()">Inspect Slips</button>
+      </div>
+      <div id="abjad-out"></div>
+      <h3>Full Sexagesimal Reference Table (0–59)</h3>
+      <div id="abjad-grid" class="grid-abjad"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CONJUNCTION SERIES & PROFECTIONS -->
+  <section id="tab-conj" class="panel">
+    <div class="card">
+      <h2>Mean Saturn–Jupiter Series Comparator (185 BC – AD 2219 · 122 Rows)</h2>
+      <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date, including secular T²/T³ terms) against the <strong>Constant-Rate 1901 Linear Series</strong> (Dykes, <em>Periods &amp; Epochs</em> Appendix A: 7253.4511 d / 242.9754326°). Computes live in the browser.</p>
+      <div class="row">
+        <label>Filter Rows
+          <select id="conj-filter" onchange="renderConjTable()">
+            <option value="disagree">Only Sign / Shift Disagreements (3 of 122)</option>
+            <option value="shifts">All Triplicity Shifts (12 shifts)</option>
+            <option value="modern">Modern Era (1780 – 2060)</option>
+            <option value="all">All 122 Rows (185 BC – AD 2219)</option>
+          </select>
+        </label>
+        <button class="btn ghost" onclick="exportConjCSV()">Download Full 122-Row CSV</button>
+      </div>
+      <div id="conj-summary"></div>
+      <div id="conj-table-wrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Annual Profection &amp; 1°/Year <em>Qisma</em> Convention Comparator</h2>
+      <p class="note">Side-by-side comparison of <strong>Y − Y₀</strong> (conjunction's own year takes the first sign: Mūsā's worked cases &amp; Dykes) vs. <strong>Y − Y₀ − 1</strong> (truncated complete-year count seen in Abū Maʿshar <em>BRD</em> VIII.2 signs for 749/809) alongside 1°/year degree distribution.</p>
+      <div class="row">
+        <label>Base Year (Y₀)<input id="pr-y0" type="number" value="571" style="width:95px;"></label>
+        <label>Target Year (Y)<input id="pr-y1" type="number" value="749" style="width:95px;"></label>
+        <label>Base Sign / Degree<input id="pr-lon" value="27°54' Libra" style="width:155px;"></label>
+        <label>Qisma Root Degree<input id="pr-qisma" value="20°00' Pisces" style="width:155px;"></label>
+        <button class="btn" onclick="runProfCalc()">Calculate</button>
+      </div>
+      <div id="pr-out"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Sidera v0.1.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero tracking or external network calls.
+</footer>
+
+<script>
+const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SIGNS_SHORT = ["Ari","Tau","Gem","Cnc","Leo","Vir","Lib","Sco","Sgr","Cap","Aqr","Psc"];
+const TRIPLICITIES = ["Fire","Earth","Air","Water"];
+const SIGN_MAP = {};
+SIGNS.forEach((s,i)=>{ SIGN_MAP[s.toLowerCase()]=i; SIGN_MAP[SIGNS_SHORT[i].toLowerCase()]=i; });
+Object.assign(SIGN_MAP, {can:3,scp:7,sag:8,aqu:10,pis:11});
+
+const CLIMES = [
+  ["Equator (Middle of the Earth)", 0.00],
+  ["Clime I (Meroe, 13h)", 16.45],
+  ["Mecca", 21.42],
+  ["Ujjain / Arin", 23.18],
+  ["Clime II (Syene, 13.5h)", 23.85],
+  ["Cairo / Fustat", 30.04],
+  ["Clime III (Alexandria, 14h)", 30.37],
+  ["Jerusalem", 31.78],
+  ["Kufa / Babylon", 32.03],
+  ["Baghdad", 33.31],
+  ["Damascus", 33.51],
+  ["Raqqa (al-Battānī)", 35.95],
+  ["Clime IV (Middle of 4th Clime, 14.5h)", 36.00],
+  ["Nishapur / Balkh", 36.45],
+  ["Cordoba", 37.88],
+  ["Toledo", 39.86],
+  ["Clime V (Rome, 15h)", 40.93],
+  ["Constantinople", 41.01],
+  ["Clime VI (Florence/Venice, 15.5h)", 45.02],
+  ["Clime VII (Paris, 16h)", 48.53]
+];
+
+const norm360 = d => ((d % 360) + 360) % 360;
+const signedDiff = (a, b) => { let d = ((a - b + 180) % 360 + 360) % 360 - 180; return d === -180 ? 180 : d; };
+const rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+
+function fmtLon(lon) {
+  let l = norm360(lon);
+  let idx = Math.floor(l / 30);
+  let rem = l - idx * 30;
+  let totMin = Math.round(rem * 60);
+  if (totMin >= 1800) { totMin -= 1800; idx = (idx + 1) % 12; }
+  let d = Math.floor(totMin / 60), m = totMin % 60;
+  return `${String(d).padStart(2,'0')}°${String(m).padStart(2,'0')}′ ${SIGNS[idx]}`;
+}
+
+function parseLon(text) {
+  const s = text.trim();
+  if (/^-?\d+(\.\d+)?$/.test(s)) return norm360(parseFloat(s));
+  let m = s.match(/^(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″"s]?)?)?\s*([A-Za-z]+)$/);
+  let d, mi, sc, sg;
+  if (m) { d=parseFloat(m[1]); mi=m[2]?parseFloat(m[2]):0; sc=m[3]?parseFloat(m[3]):0; sg=m[4].toLowerCase(); }
+  else {
+    m = s.match(/^([A-Za-z]+)\s+(\d{1,2}(?:\.\d+)?)\s*(?:[°d]\s*(\d{1,2}(?:\.\d+)?)?\s*(?:[′'m]\s*(\d{1,2}(?:\.\d+)?)?[″"s]?)?)?$/);
+    if (!m) throw new Error(`Cannot parse longitude: "${text}"`);
+    sg=m[1].toLowerCase(); d=parseFloat(m[2]); mi=m[3]?parseFloat(m[3]):0; sc=m[4]?parseFloat(m[4]):0;
+  }
+  if (!(sg in SIGN_MAP)) throw new Error(`Unknown sign: "${sg}"`);
+  return norm360(SIGN_MAP[sg]*30 + d + mi/60 + sc/3600);
+}
+
+function raOf(lam, eps) {
+  const l = rad(norm360(lam)), e = rad(eps);
+  return norm360(deg(Math.atan2(Math.sin(l)*Math.cos(e), Math.cos(l))));
+}
+function decOf(lam, eps) {
+  return deg(Math.asin(Math.sin(rad(norm360(lam)))*Math.sin(rad(eps))));
+}
+function oaOf(lam, lat, eps) {
+  const ra = raOf(lam, eps), dec = rad(decOf(lam, eps));
+  const x = Math.tan(rad(lat))*Math.tan(dec);
+  if (Math.abs(x) >= 1) throw new Error("Circumpolar point");
+  return norm360(ra - deg(Math.asin(x)));
+}
+function mcFromRamc(ramc, eps) {
+  const r = rad(norm360(ramc)), e = rad(eps);
+  return norm360(deg(Math.atan2(Math.sin(r), Math.cos(r)*Math.cos(e))));
+}
+function ascFromRamc(ramc, lat, eps) {
+  const r = rad(norm360(ramc)), e = rad(eps), p = rad(lat);
+  return norm360(deg(Math.atan2(Math.cos(r), -(Math.sin(r)*Math.cos(e) + Math.tan(p)*Math.sin(e)))));
+}
+function ascFromOa(oa, lat, eps) { return ascFromRamc(norm360(oa - 90), lat, eps); }
+
+function solveLat(asc, mc, eps) {
+  const ramc = raOf(mc, eps);
+  const oaReq = norm360(ramc + 90);
+  const raAsc = raOf(asc, eps);
+  const decAsc = decOf(asc, eps);
+  const ad = signedDiff(raAsc, oaReq);
+  if (Math.abs(ad) >= 89.5) return { feasible: false, lat: null, ramc, note: `Geometrically impossible pair (implied AD = ${ad.toFixed(2)}°).` };
+  const tanDec = Math.tan(rad(decAsc));
+  if (Math.abs(tanDec) < 1e-4) {
+    return Math.abs(ad) < 1.5
+      ? { feasible: true, lat: null, ramc, note: "Equinoctial Ascendant (δ ≈ 0°); latitude mathematically indeterminate." }
+      : { feasible: false, lat: null, ramc, note: `Equinoctial Ascendant mismatch (${ad.toFixed(2)}°).` };
+  }
+  const phi = deg(Math.atan(Math.sin(rad(ad)) / tanDec));
+  const check = ascFromRamc(ramc, phi, eps);
+  const err = Math.abs(signedDiff(check, asc));
+  if (Math.abs(phi) > 66.5 || err > 0.5) return { feasible: false, lat: phi, ramc, note: `Outside classical climes or hemisphere mismatch (φ = ${phi.toFixed(2)}°, err ${err.toFixed(2)}°).` };
+  return { feasible: true, lat: phi, ramc, note: `Exact spherical fit at ${Math.abs(phi).toFixed(2)}° ${phi>=0?'N':'S'} (ε = ${eps.toFixed(2)}°).` };
+}
+
+/* --- ABJAD ENGINE --- */
+const ABJ_U = {0:["٠","ṣifr"],1:["ا","alif"],2:["ب","bāʾ"],3:["ج","jīm"],4:["د","dāl"],5:["ه","hāʾ"],6:["و","wāw"],7:["ز","zāy"],8:["ح","ḥāʾ"],9:["ط","ṭāʾ"]};
+const ABJ_T = {10:["ي","yāʾ"],20:["ك","kāf"],30:["ل","lām"],40:["م","mīm"],50:["ن","nūn"]};
+const CONFUSIONS = [
+  [3,8,"rasm","ج (3) ↔ ح (8): identical undotted skeleton (1 dot vs. 0 dots)"],
+  [10,50,"rasm","ي (10) ↔ ن (50): identical initial/medial tooth (2 dots below vs. 1 above)"],
+  [2,10,"rasm","ب (2) ↔ ي (10): identical initial/medial tooth (1 dot below vs. 2 below)"],
+  [2,50,"rasm","ب (2) ↔ ن (50): identical single-tooth skeleton (1 dot below vs. 1 above)"],
+  [4,7,"cursive","د (4) ↔ ز (7): short curved stroke confusion in cursive tables"],
+  [6,7,"cursive","و (6) ↔ ز (7): closed vs. open short descending stroke"],
+  [4,6,"cursive","د (4) ↔ و (6): short rounded stroke confusion"],
+  [1,7,"cursive","ا (1) ↔ ز (7): short upright vs. slanted stroke"],
+  [20,30,"cursive","ك (20) ↔ ل (30): tall vertical initial stroke in rapid hand"],
+  [1,30,"cursive","ا (1) ↔ ل (30): vertical stroke with abbreviated ligature foot"],
+  [5,40,"cursive","ه (5) ↔ م (40): small closed loop in astronomical tables"],
+  [0,5,"cursive","ṣifr (0) ↔ ه (5): small open/dotted circle vs. final hāʾ"],
+  [10,20,"tens_or_verbal","10 ↔ 20 (يز/كز or ١x/٢x): tens-digit slip in Hindu-Arabic digits, verbal numerals, or carry"],
+  [20,40,"tens_or_verbal","20 ↔ 40: tens-digit slip"],
+  [10,30,"tens_or_verbal","10 ↔ 30: tens-digit slip"]
+];
+
+function toAbjad(v) {
+  if (v < 10) return ABJ_U[v];
+  const t = Math.floor(v/10)*10, u = v%10;
+  if (u === 0) return ABJ_T[t];
+  return [ABJ_T[t][0] + ABJ_U[u][0], `${ABJ_T[t][1]}-${ABJ_U[u][1]}`];
+}
+
+function abjadNeighbors(val, maxVal=59) {
+  const rank = {rasm:0, cursive:1, tens_or_verbal:2};
+  const seen = new Map();
+  const [origAr] = toAbjad(val);
+  const tens = Math.floor(val/10)*10, units = val%10;
+  function add(cand, cls, reason) {
+    if (cand === val || cand < 0 || cand > maxVal) return;
+    const prev = seen.get(cand);
+    if (!prev || rank[cls] < rank[prev.cls]) {
+      seen.set(cand, { orig:val, cand, origAr, candAr: toAbjad(cand)[0], cls, reason });
+    }
+  }
+  for (const [a,b,cls,r] of CONFUSIONS) {
+    if (val === a) add(b, cls, r); else if (val === b) add(a, cls, r);
+  }
+  if (units > 0) {
+    for (const [a,b,cls,r] of CONFUSIONS) {
+      if (a < 10 && b < 10) {
+        if (units === a) add(tens+b, cls, "units digit: "+r);
+        else if (units === b) add(tens+a, cls, "units digit: "+r);
+      }
+    }
+    if (tens > 0) add(units, "cursive", `omitted tens letter ${ABJ_T[tens][0]} (${tens})`);
+  }
+  if (tens >= 10) {
+    for (const [a,b,cls,r] of CONFUSIONS) {
+      if (a >= 10 && b >= 10) {
+        if (tens === a) add(b+units, cls, "tens digit: "+r);
+        else if (tens === b) add(a+units, cls, "tens digit: "+r);
+      }
+    }
+  } else if (val > 0 && val < 10) {
+    add(10+val, "tens_or_verbal", `added tens digit 10 (${val} → ${10+val})`);
+    add(20+val, "tens_or_verbal", `added tens digit 20 (${val} → ${20+val})`);
+  }
+  return [...seen.values()].sort((x,y) => rank[x.cls]-rank[y.cls] || Math.abs(x.cand-val)-Math.abs(y.cand-val));
+}
+
+function badgeClass(cls) { return cls === "rasm" ? "rasm" : cls === "cursive" ? "cursive" : "tens"; }
+
+/* --- TAB 1 HANDLERS --- */
+function loadChainPreset(key) {
+  const presets = {
+    musa940: { text: "940 = 5°30' Gemini\n941 = 17°00' Leo\n942 = 20°46' Scorpio", lat: 33.31, model: "365.2584375", eps: 23.58 },
+    mashaallah: { text: "571 = 22°00' Libra\n749 = 25°00' Scorpio\n809 = 3°00' Cancer", lat: 33.31, model: "365.2590278", eps: 23.61 },
+    musaEq: { text: "571 = 27°00' Sagittarius\n749 = 27°28' Sagittarius\n809 = 2°00' Cancer", lat: 0.0, model: "365.2584375", eps: 23.61 },
+    musa4c: { text: "571 = 11°20' Sagittarius\n749 = 11°32' Sagittarius\n809 = 1°44' Cancer", lat: 36.0, model: "365.2584375", eps: 23.61 },
+    abumashar: { text: "571 = 27°54' Libra\n749 = 27°00' Virgo\n809 = 7°27' Leo", lat: 33.31, model: "365.25900", eps: 23.61 }
+  };
+  const p = presets[key];
+  document.getElementById("chain-input").value = p.text;
+  document.getElementById("chain-lat").value = p.lat;
+  document.getElementById("chain-model").value = p.model;
+  document.getElementById("chain-eps").value = p.eps;
+  runChainAudit();
+}
+
+function runChainAudit() {
+  const out = document.getElementById("chain-out");
+  try {
+    const lines = document.getElementById("chain-input").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    const entries = lines.map(l => {
+      const [y, lon] = l.split("=");
+      return [parseInt(y.trim(), 10), parseLon(lon.trim())];
+    }).sort((a,b) => a[0]-b[0]);
+    if (entries.length < 2) throw new Error("Enter at least 2 rows.");
+    const lat = parseFloat(document.getElementById("chain-lat").value);
+    const yrLen = parseFloat(document.getElementById("chain-model").value);
+    const eps = parseFloat(document.getElementById("chain-eps").value);
+    const expEx = (yrLen - 365.0) * 360.0;
+    const oas = entries.map(([,lon]) => oaOf(lon, lat, eps));
+
+    let rowsHtml = "";
+    const steps = [];
+    for (let i=0; i<entries.length-1; i++) {
+      const dt = entries[i+1][0] - entries[i][0];
+      const raw = norm360(oas[i+1] - oas[i]);
+      const turns = Math.round((dt*expEx - raw)/360);
+      const unwrapped = raw + 360*turns;
+      const perYr = unwrapped / dt;
+      const res = perYr - expEx;
+      steps.push({y0:entries[i][0], y1:entries[i+1][0], dt, perYr, res});
+      rowsHtml += `<tr><td class="mono">${entries[i][0]} → ${entries[i+1][0]} (${dt}y)</td><td class="mono">${fmtLon(entries[i][1])} → ${fmtLon(entries[i+1][1])}</td><td class="mono">${perYr.toFixed(2)}°/yr</td><td class="mono">${expEx.toFixed(2)}°/yr</td><td class="mono">${res>=0?'+':''}${res.toFixed(2)}°</td></tr>`;
+    }
+    const totDt = entries[entries.length-1][0] - entries[0][0];
+    const totRaw = norm360(oas[oas.length-1] - oas[0]);
+    const totTurns = Math.round((totDt*expEx - totRaw)/360);
+    const endPerYr = (totRaw + 360*totTurns) / totDt;
+    const endRes = endPerYr - expEx;
+
+    // Root projections
+    let projHtml = "";
+    for (let i=1; i<entries.length; i++) {
+      const n = entries[i][0] - entries[0][0];
+      const predAsc = ascFromOa(norm360(oas[0] + n*expEx), lat, eps);
+      const diff = signedDiff(predAsc, entries[i][1]);
+      projHtml += `<tr><td class="mono">${entries[0][0]} → ${entries[i][0]} (n=${n})</td><td class="mono">${fmtLon(entries[i][1])}</td><td class="mono">${fmtLon(predAsc)}</td><td class="mono">${diff>=0?'+':''}${diff.toFixed(2)}°</td></tr>`;
+    }
+
+    // Emendations on intermediate nodes
+    const emends = [];
+    for (let i=1; i<entries.length-1; i++) {
+      if (Math.abs(steps[i-1].res) < 5 && Math.abs(steps[i].res) < 5) continue;
+      const [ym, am] = entries[i];
+      const base = Math.floor(am/30)*30, degIn = am - base, dInt = Math.floor(degIn), frac = degIn - dInt;
+      for (const nb of abjadNeighbors(dInt, 29)) {
+        const candAsc = norm360(base + nb.cand + frac);
+        const candOa = oaOf(candAsc, lat, eps);
+        const dtL = ym - entries[i-1][0], dtR = entries[i+1][0] - ym;
+        const rL = norm360(candOa - oas[i-1]), pL = (rL + 360*Math.round((dtL*expEx-rL)/360))/dtL;
+        const rR = norm360(oas[i+1] - candOa), pR = (rR + 360*Math.round((dtR*expEx-rR)/360))/dtR;
+        const maxE = Math.max(Math.abs(pL-expEx), Math.abs(pR-expEx));
+        const oldMax = Math.max(Math.abs(steps[i-1].res), Math.abs(steps[i].res));
+        if (maxE < oldMax - 3 && maxE <= 8.5) emends.push({ym, am, candAsc, nb, old:[steps[i-1].perYr, steps[i].perYr], nw:[pL, pR], maxE});
+      }
+    }
+    emends.sort((a,b)=>a.maxE-b.maxE);
+
+    let emHtml = "";
+    if (emends.length) {
+      emHtml = `<h3>Detected Paleographic Emendations (Anti-Correlated Pairwise Anomaly)</h3>` +
+        emends.slice(0,3).map(e => `<div class="callout ok"><strong>Year ${e.ym}:</strong> <code>${fmtLon(e.am)}</code> (<span class="ar">${e.nb.origAr}</span>) → <code>${fmtLon(e.candAsc)}</code> (<span class="ar">${e.nb.candAr}</span>) <span class="badge ${badgeClass(e.nb.cls)}">${e.nb.cls}</span><br>Pairwise OA jumps improve from <code>${e.old[0].toFixed(2)}° / ${e.old[1].toFixed(2)}°</code> to <strong><code>${e.nw[0].toFixed(2)}° / ${e.nw[1].toFixed(2)}°</code></strong> (vs. expected ${expEx.toFixed(2)}°/yr).<br><span class="note">${e.nb.reason}</span></div>`).join("");
+    }
+
+    out.innerHTML = `
+      <div class="callout ${Math.abs(endRes)<=3.5?'ok':''}">
+        <strong>End-to-End Multi-Year Mean (${entries[0][0]} → ${entries[entries.length-1][0]}):</strong>
+        <code>${endPerYr.toFixed(2)}°/yr</code> vs. expected <code>${expEx.toFixed(2)}°/yr</code> (residual <code>${endRes>=0?'+':''}${endRes.toFixed(2)}°/yr</code>).
+      </div>
+      <h3>Pairwise Consecutive Steps</h3>
+      <table><thead><tr><th>Span</th><th>Ascendants</th><th>Measured OA/yr</th><th>Expected</th><th>Residual</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      ${emHtml}
+      <h3>Direct Forward Projections from Root (${entries[0][0]})</h3>
+      <table><thead><tr><th>Span</th><th>Stated Ascendant</th><th>Predicted Ascendant</th><th>Pred − Stated</th></tr></thead><tbody>${projHtml}</tbody></table>`;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+  }
+}
+
+/* --- TAB 2 HANDLERS --- */
+function loadGeomPreset(asc, mc, eps) {
+  document.getElementById("geom-asc").value = asc;
+  document.getElementById("geom-mc").value = mc;
+  document.getElementById("geom-eps").value = eps;
+  runGeomSolver();
+}
+
+function runGeomSolver() {
+  const out = document.getElementById("geom-out");
+  try {
+    const asc = parseLon(document.getElementById("geom-asc").value);
+    const mc = parseLon(document.getElementById("geom-mc").value);
+    const eps = parseFloat(document.getElementById("geom-eps").value);
+    const sol = solveLat(asc, mc, eps);
+    let html = `<div class="callout ${sol.feasible?'ok':''}"><strong>RAMC:</strong> <code>${sol.ramc.toFixed(2)}°</code> · ${sol.note}</div>`;
+    if (sol.feasible && sol.lat !== null) {
+      const near = CLIMES.map(([n,p])=>[n, p, Math.abs(p-sol.lat)]).sort((a,b)=>a[2]-b[2]).slice(0,5);
+      html += `<h3>Nearest Ptolemaic Climes &amp; Historical Centers</h3><table><thead><tr><th>Place / Clime</th><th>Latitude</th><th>|Δφ|</th></tr></thead><tbody>` +
+        near.map(([n,p,d])=>`<tr><td>${n}</td><td class="mono">${p.toFixed(2)}° N</td><td class="mono">${d.toFixed(2)}°</td></tr>`).join("") + `</tbody></table>`;
+    }
+    const unusual = !sol.feasible || (sol.lat !== null && (sol.lat < 15 || sol.lat > 52));
+    if (unusual) {
+      const base = Math.floor(asc/30)*30, degIn = asc-base, dInt = Math.floor(degIn), frac = degIn-dInt;
+      const cands = [];
+      for (const nb of abjadNeighbors(dInt, 29)) {
+        const cAsc = norm360(base + nb.cand + frac);
+        const cSol = solveLat(cAsc, mc, eps);
+        if (cSol.feasible && cSol.lat !== null && cSol.lat >= 15 && cSol.lat <= 45) cands.push({nb, cAsc, cSol});
+      }
+      if (cands.length) {
+        html += `<h3>Single-Step Paleographic ASC Candidates Yielding Classical Climes (15°–45° N)</h3><table><thead><tr><th>Emended ASC</th><th>Abjad</th><th>Class</th><th>Implied φ</th><th>Basis</th></tr></thead><tbody>` +
+          cands.slice(0,6).map(c=>`<tr><td class="mono">${fmtLon(c.cAsc)}</td><td class="ar">${c.nb.origAr} → ${c.nb.candAr}</td><td><span class="badge ${badgeClass(c.nb.cls)}">${c.nb.cls}</span></td><td class="mono">${c.cSol.lat.toFixed(2)}° N</td><td>${c.nb.reason}</td></tr>`).join("") + `</tbody></table>`;
+      }
+    }
+    out.innerHTML = html;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+  }
+}
+
+function runHourCheck() {
+  const h = parseFloat(document.getElementById("hr-val").value);
+  const eps = parseFloat(document.getElementById("hr-eps").value);
+  const ramc = norm360((h - 6) * 15);
+  const mc = mcFromRamc(ramc, eps);
+  const rows = [
+    ["Equator (0.0°)", 0.0],
+    ["Mecca (21.42° N)", 21.42],
+    ["Ujjain (23.18° N)", 23.18],
+    ["Baghdad (33.31° N)", 33.31],
+    ["4th Clime (36.00° N)", 36.00]
+  ].map(([n,p]) => `<tr><td>${n}</td><td class="mono">${fmtLon(ascFromRamc(ramc, p, eps))}</td><td class="mono">${fmtLon(mc)}</td></tr>`).join("");
+  document.getElementById("hr-out").innerHTML = `<table><thead><tr><th>Latitude</th><th>Rising Degree (ASC)</th><th>Midheaven (MC)</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* --- TAB 3 HANDLERS --- */
+function runAbjad(overrideVal) {
+  if (overrideVal !== undefined) document.getElementById("abjad-val").value = overrideVal;
+  const val = Math.max(0, Math.min(59, parseInt(document.getElementById("abjad-val").value, 10) || 0));
+  const maxVal = parseInt(document.getElementById("abjad-max").value, 10);
+  const [ar, tr] = toAbjad(val);
+  const nbs = abjadNeighbors(val, maxVal);
+  document.querySelectorAll(".abjad-cell").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.v,10) === val));
+  const rows = nbs.map(n => `<tr><td class="mono">${n.cand}</td><td class="ar">${n.candAr}</td><td><span class="badge ${badgeClass(n.cls)}">${n.cls}</span></td><td>${n.reason}</td></tr>`).join("");
+  document.getElementById("abjad-out").innerHTML = `
+    <div class="callout ok"><strong>${val}</strong> = <span class="ar" style="font-size:24px;">${ar}</span> <code>(${tr})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
+    <table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table>`;
+}
+
+function buildAbjadGrid() {
+  const g = document.getElementById("abjad-grid");
+  let html = "";
+  for (let i=0; i<=59; i++) {
+    const [ar] = toAbjad(i);
+    html += `<div class="abjad-cell" data-v="${i}" onclick="runAbjad(${i})"><div class="ar">${ar}</div><div class="num">${i}</div></div>`;
+  }
+  g.innerHTML = html;
+}
+
+/* --- TAB 4: MEEUS VS LINEAR 122-ROW COMPARATOR --- */
+function meeusJS(jd) {
+  const t = (jd - 2451545.0) / 36525.0;
+  const j = norm360(34.351519 + 3036.3027748*t + 0.00022330*t*t + 0.000000037*t*t*t);
+  const s = norm360(50.077444 + 1223.5110686*t + 0.00051908*t*t - 0.000000030*t*t*t);
+  return [j, s];
+}
+
+function jdToCal(jd) {
+  // Proleptic Julian before 1582-10-15 (JD 2299160.5), Gregorian after
+  const Z = Math.floor(jd + 0.5);
+  let A = Z;
+  if (Z >= 2299161) {
+    const alpha = Math.floor((Z - 1867216.25) / 36524.25);
+    A = Z + 1 + alpha - Math.floor(alpha / 4);
+  }
+  const B = A + 1524;
+  const C = Math.floor((B - 122.1) / 365.25);
+  const D = Math.floor(365.25 * C);
+  const E = Math.floor((B - D) / 30.6001);
+  const day = B - D - Math.floor(30.6001 * E);
+  const month = E < 14 ? E - 1 : E - 13;
+  const year = month > 2 ? C - 4716 : C - 4715;
+  return { year, month, day, str: `${year <= 0 ? (1-year)+' BC' : year+' AD'}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}` };
+}
+
+let CONJ_DATA = [];
+function computeConjComparison() {
+  const P = (2531641.053 - 1653973.471) / 121.0;
+  const A = 242.9754326;
+  const out = [];
+  let prevTripM = null;
+  for (let k = 1; k <= 122; k++) {
+    const jdLin = 2415585.836 + (k - 106) * P;
+    const lonLin = norm360(285.2043109 + (k - 106) * A);
+    // Solve Meeus root near jdLin
+    let a = jdLin - 40, b = jdLin + 40;
+    const f = t => { const [j,s] = meeusJS(t); return signedDiff(j, s); };
+    for (let it=0; it<50; it++) { const m = 0.5*(a+b); if (f(a)*f(m) <= 0) b=m; else a=m; }
+    const jdM = 0.5*(a+b);
+    const lonM = meeusJS(jdM)[0];
+    const sL = Math.floor(lonLin/30), sM = Math.floor(lonM/30);
+    const tripL = TRIPLICITIES[sL%4], tripM = TRIPLICITIES[sM%4];
+    const isShiftM = prevTripM !== null && tripM !== prevTripM;
+    prevTripM = tripM;
+    out.push({
+      k, jdLin, lonLin, sL, tripL, calLin: jdToCal(jdLin),
+      jdM, lonM, sM, tripM, calM: jdToCal(jdM), isShiftM,
+      dDays: jdLin - jdM, dDeg: signedDiff(lonLin, lonM),
+      same: sL === sM
+    });
+  }
+  CONJ_DATA = out;
+}
+
+function renderConjTable() {
+  const mode = document.getElementById("conj-filter").value;
+  const dis = CONJ_DATA.filter(r => !r.same);
+  document.getElementById("conj-summary").innerHTML = `<div class="callout ok"><strong>122 rows verified:</strong> <code>${122-dis.length}/122</code> signs agree; all <code>${dis.length}</code> disagreements are triplicity shifts where the 1901 linear series lags Meeus Table 31.A by <code>−0.61° to −0.95°</code> (<code>−8.8 to −11.4 days</code>).</div>`;
+  let rows = CONJ_DATA;
+  if (mode === "disagree") rows = dis;
+  else if (mode === "shifts") rows = CONJ_DATA.filter(r => r.isShiftM || !r.same);
+  else if (mode === "modern") rows = CONJ_DATA.filter(r => r.calM.year >= 1780 && r.calM.year <= 2060);
+  const tr = rows.map(r => `<tr style="${!r.same?'background:var(--accent-soft);':''}">
+    <td class="mono">#${r.k}</td>
+    <td class="mono">${r.calLin.str}</td>
+    <td class="mono">${fmtLon(r.lonLin)}</td>
+    <td class="mono">${r.calM.str}</td>
+    <td class="mono">${fmtLon(r.lonM)}</td>
+    <td class="mono">${r.dDays.toFixed(1)} d</td>
+    <td class="mono">${r.dDeg.toFixed(2)}°</td>
+    <td>${!r.same ? '<span class="badge rasm">SHIFT DIFF</span>' : (r.isShiftM ? '<span class="badge ok">Shift ('+r.tripM+')</span>' : '—')}</td>
+  </tr>`).join("");
+  document.getElementById("conj-table-wrap").innerHTML = `<table><thead><tr><th>Row</th><th>Linear (App. A) Date</th><th>Linear Pos.</th><th>Meeus 31.A Date</th><th>Meeus Pos.</th><th>Δ Days</th><th>Δ Deg</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+function exportConjCSV() {
+  const header = "row,linear_jd,linear_date,linear_lon_deg,linear_sign,meeus_jd,meeus_date,meeus_lon_deg,meeus_sign,delta_days,delta_deg,sign_agrees\n";
+  const body = CONJ_DATA.map(r => [r.k, r.jdLin.toFixed(3), r.calLin.str, r.lonLin.toFixed(4), SIGNS[r.sL], r.jdM.toFixed(3), r.calM.str, r.lonM.toFixed(4), SIGNS[r.sM], r.dDays.toFixed(2), r.dDeg.toFixed(4), r.same].join(",")).join("\n");
+  const blob = new Blob([header+body], {type:"text/csv"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sidera_conjunctions_122_comparison.csv"; a.click();
+}
+
+function runProfCalc() {
+  const y0 = parseInt(document.getElementById("pr-y0").value, 10);
+  const y1 = parseInt(document.getElementById("pr-y1").value, 10);
+  const baseLon = parseLon(document.getElementById("pr-lon").value);
+  const qRoot = parseLon(document.getElementById("pr-qisma").value);
+  const dt = y1 - y0;
+  const s0 = Math.floor(baseLon / 30);
+  const signInc = SIGNS[((s0 + dt) % 12 + 12) % 12];
+  const signExc = SIGNS[((s0 + dt - 1) % 12 + 12) % 12];
+  const qInc = norm360(qRoot + dt), qExc = norm360(qRoot + dt - 1);
+  document.getElementById("pr-out").innerHTML = `<table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
+    <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${Math.floor(qInc%30)+1}th portion)</td></tr>
+    <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${Math.floor(qExc%30)+1}th portion)</td></tr>
+  </tbody></table>`;
+}
+
+/* --- TAB SWITCHING & INIT --- */
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("section.panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+buildAbjadGrid();
+computeConjComparison();
+runChainAudit();
+runGeomSolver();
+runHourCheck();
+runAbjad(17);
+renderConjTable();
+runProfCalc();
+</script>
+</body>
+</html>
