@@ -58,7 +58,7 @@ Testing the text's own stated hours (Sun at `0° Aries`, equal hours, `ε = 23.6
 
 Your Appendix A table (`Fig. 86`) reproduces cleanly across all **122/122 rows** from its constant-rate tropical step (`7253.4511 d`, `242.9754326°`) anchored at 20 July 1901 (`20:03:50 UT`, `15°12′16″ Capricorn`).
 
-Comparing all 122 rows against **Meeus Table 31.A** (mean equinox of date, including secular $T^2$ and $T^3$ terms) shows that the 1901 linear series lags Meeus secular mean elements by `−0.61°` to `−0.95°` (`−8.8` to `−11.4` days) across 185 BC – AD 2219. **119 of 122 signs agree**; the **3 disagreements** are all triplicity shifts sitting within `1°` of a sign boundary:
+Comparing all 122 rows against **Meeus Table 31.A** (mean equinox of date, including secular *T*² and *T*³ terms) shows that the 1901 linear series lags Meeus secular mean elements by `−0.61°` to `−0.95°` (`−8.8` to `−11.4` days) across 185 BC – AD 2219. **119 of 122 signs agree**; the **3 disagreements** are all triplicity shifts sitting within `1°` of a sign boundary:
 
 | Row | Appendix A (1901 Linear) | Meeus Table 31.A (Secular) | Δ Days / Δ Deg | Triplicity Shift Effect |
 |---:|---|---|---|---|
@@ -81,7 +81,7 @@ Comparing all 122 rows against **Meeus Table 31.A** (mean equinox of date, inclu
 ## 6. Saturn–Mars Conjunctions in Cancer (*BRD* Fig. 21) & Modern Examples
 
 - **Saturn–Mars in Cancer (AD 615–950):** Eleven of the twelve AD years in Fig. 21 correspond to true sidereal Cancer conjunctions (`622, 652, 680, 710, 738/740, 768, 798, 826, 857, 887, 945`). **AD 916 has no Saturn–Mars conjunction**; the neighboring Cancer passes occur on **29 May 915** (`05°00′` Sasanian / `00°15′` Fagan–Bradley) and **22 June 917** (`27°20′` Fagan–Bradley).
-- **Modern Worked Ingresses:** In your Sarajevo 1901/1903, Tehran 2020/2025, and Washington 2024/2025 charts, all planetary longitudes reproduce to `0′–1′`, Sarajevo angles agree to `0′–1′`, and the 2020–2025 Ascendants differ by `3′–5′` (`6–14 s` in UT, reflecting updated post-2019 observed IERS $\Delta T \approx 69.0\text{–}69.4\text{ s}$ in Swiss Ephemeris 2.10 vs. earlier polynomial $\Delta T$ extrapolations). Mapping the Tehran 2020 (`Aries` rising) + 2025 (`Cancer` rising) regional strip at `35.7° N` shows both local conditions hold together across **`34.5° E – 53.5° E`** (`5.4%` of the globe: Tehran, Baghdad, Riyadh, Doha, Baku, Damascus, Jerusalem, Moscow), illustrating the exact diagonal-strip geography discussed in *PE* §13.
+- **Modern Worked Ingresses:** In your Sarajevo 1901/1903, Tehran 2020/2025, and Washington 2024/2025 charts, all planetary longitudes reproduce to `0′–1′`, Sarajevo angles agree to `0′–1′`, and the 2020–2025 Ascendants differ by `3′–5′` (`6–14 s` in UT, reflecting updated post-2019 observed IERS Δ*T* ≈ 69.0–69.4 s in Swiss Ephemeris 2.10 vs. earlier polynomial Δ*T* extrapolations). Mapping the Tehran 2020 (`Aries` rising) + 2025 (`Cancer` rising) regional strip at `35.7° N` shows both local conditions hold together across **`34.5° E – 53.5° E`** (`5.4%` of the globe: Tehran, Baghdad, Riyadh, Doha, Baku, Damascus, Jerusalem, Moscow), illustrating the exact diagonal-strip geography discussed in *PE* §13.
 
 ---
 

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computational Verification Notes — BRD &amp; PE (Sidera v0.1.0)</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --paper: #ffffff;
+      --ink: #1a2026;
+      --muted: #5a646e;
+      --rule: #dcd5c7;
+      --accent: #7f2b2b;
+      --accent-soft: #f6ebe9;
+      --code-bg: #f5f3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.56;
+    }
+    .sheet {
+      max-width: 780px;
+      margin: 28px auto 52px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 36px 44px 42px;
+    }
+    .topbar {
+      max-width: 780px;
+      margin: 18px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .print-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    h1 {
+      font-size: 16.5pt;
+      line-height: 1.3;
+      margin: 0 0 10pt;
+      border-bottom: 1.5pt solid var(--accent);
+      padding-bottom: 7pt;
+    }
+    h2 {
+      font-size: 12.5pt;
+      margin: 17pt 0 6pt;
+      color: var(--accent);
+      page-break-after: avoid;
+    }
+    p { margin: 5pt 0; }
+    ul, ol { margin: 5pt 0 7pt 18pt; padding: 0; }
+    li { margin: 3.5pt 0; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 9.5pt;
+      background: var(--code-bg);
+      padding: 1pt 3.5pt;
+      border-radius: 2pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 9pt 0 11pt;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border-bottom: 0.6pt solid #cfc8b8;
+      padding: 4.5pt 6.5pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: none; border-top: 0.6pt solid var(--rule); margin: 13pt 0; }
+    @media print {
+      body { background: #fff; font-size: 10pt; }
+      .no-print { display: none !important; }
+      .sheet {
+        margin: 0;
+        padding: 0;
+        border: none;
+        max-width: none;
+      }
+      @page { margin: 0.68in 0.72in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <a href="index.html" class="back-link">← Interactive Sidera Workbench</a>
+    <button id="btn-print" class="print-btn" type="button">Print / Save as PDF</button>
+  </div>
+  <article class="sheet">
+<h1
+id="computational-verification-notes-on-the-book-of-religions--dynasties-and-the-book-of-periods--epochs">Computational
+Verification Notes on <em>The Book of Religions &amp; Dynasties</em> and
+<em>The Book of Periods &amp; Epochs</em></h1>
+<p><strong>Prepared with:</strong> <code>Sidera</code> v0.1.0
+(open-source historical astronomy &amp; horoscopic verification
+toolkit)<br />
+<strong>Reproducibility:</strong> Every figure below is reproduced
+directly by running <code>python3 examples/verify_dykes_rd_pe.py</code>
+(using Swiss Ephemeris and Meeus <em>Astronomical Algorithms</em>, 2nd
+ed., Table 31.A) or interactively in the offline browser workbench
+(<code>web/index.html</code>).</p>
+<hr />
+<h2
+id="1-resolution-of-abū-maʿshar-viii2s-sign-vs-degree-year-count-ad-749-and-809">1.
+Resolution of Abū Maʿshar VIII.2's Sign-vs.-Degree Year Count (AD 749
+and 809)</h2>
+<p>In <em>The Book of Religions &amp; Dynasties</em> (VIII.2, sentences
+16–31), Abū Maʿshar gives two worked sets of profections from the AD 571
+shift chart (Ascendant Libra, conjunction Scorpio) to AD 749 (Yazdijird
+year 117) and AD 809 (Yazdijird year 177):</p>
+<ul>
+<li>His <strong>stated profected signs</strong> are <strong>Cancer and
+Leo</strong> for both 749 and 809.</li>
+<li>In the <em>same sentences</em>, his <strong>1°/year distribution
+(<em>qisma</em>)</strong> from the 20th degree of Pisces reaches the
+<strong>19th portion of Virgo</strong> (749) and the <strong>19th
+portion of Scorpio</strong> (809).</li>
+</ul>
+<p>Checking both quantities side by side resolves the apparent
+discrepancy with Mūsā b. Nawbakht's and your worked convention
+(<code>count = Y − Y₀</code>, where the conjunction's own year takes the
+first sign):</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>AD 749 (YZ yr 117)</th>
+<th>AD 809 (YZ yr 177)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete Yazdijird years elapsed</td>
+<td><code>116</code></td>
+<td><code>176</code></td>
+</tr>
+<tr>
+<td>Truncated whole-year sum (<code>complete + 61</code>)</td>
+<td><code>177</code> (drops <code>2m 12d 16h</code> + YZ fraction)</td>
+<td><code>237</code> (drops fractional carry)</td>
+</tr>
+<tr>
+<td>Signs from Libra &amp; Scorpio under <code>177 / 237</code></td>
+<td><strong>Cancer, Leo</strong> <em>(matches text)</em></td>
+<td><strong>Cancer, Leo</strong> <em>(matches text)</em></td>
+</tr>
+<tr>
+<td>True elapsed years (<code>Y − 571</code>, carrying fractions)</td>
+<td><code>178</code> (<code>178y 14d</code>)</td>
+<td><code>238</code> (<code>238y 29d</code>)</td>
+</tr>
+<tr>
+<td>1°/yr <em>qisma</em> from <code>20° Pisces</code> under
+<code>178 / 238</code></td>
+<td><code>18°00′ Virgo</code> = <strong>start of 19th portion</strong>
+<em>(matches text)</em></td>
+<td><code>18°00′ Scorpio</code> = <strong>start of 19th portion</strong>
+<em>(matches text)</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Takeaway:</strong> A deliberate convention excluding the
+conjunction's own year would have shifted the degree distribution back
+by 1° as well (to the 18th portion). Because the degree count uses the
+true elapsed years (<code>178</code>, <code>238</code>) while the sign
+count truncates both fractional intervals before adding
+(<code>116 + 61 = 177</code>), Abū Maʿshar's underlying rule is the same
+inclusive convention (<code>Y − Y₀</code>) seen across Mūsā's worked
+examples.</p>
+<hr />
+<h2
+id="2-mūsā-b-nawbakhts-940942-ascendant-sequence-periods--epochs-pp-1516">2.
+Mūsā b. Nawbakht's 940–942 Ascendant Sequence (<em>Periods &amp;
+Epochs</em>, pp. 15–16)</h2>
+<p>In Introduction §2 (pp. 15–16), Mūsā's consecutive revolution
+Ascendants for AD 940–942 (<code>5°30′ Gemini</code>,
+<code>17°00′ Leo</code>, <code>20°46′ Scorpio</code>) appear severely
+erratic when tested pairwise:</p>
+<ul>
+<li><code>940 → 941</code>: <strong><code>79.5°–80.5°</code></strong> of
+oblique ascension across <code>30°–36° N</code> (far below the
+<code>~92°–93°</code> sidereal excess);</li>
+<li><code>941 → 942</code>: <strong><code>109.1°–114.4°</code></strong>
+of oblique ascension (far above <code>~92°–93°</code>).</li>
+</ul>
+<p>Auditing the multi-year chain simultaneously exposes that the two
+anomalies are <strong>anti-correlated and cancel</strong>:</p>
+<ul>
+<li>Over the full two-year span <strong><code>940 → 942</code></strong>
+(<code>5°30′ Gemini → 20°46′ Scorpio</code>), the mean annual advance is
+<strong><code>94.31°/yr</code></strong> at <code>30° N</code> and
+<strong><code>93.36°/yr</code></strong> at <code>28° N</code>—closely
+matching Sasanian sidereal excess (<code>93.04°/yr</code>).</li>
+<li>Testing a single <strong><code>+10°</code> tens-digit emendation in
+the middle chart (<code>941</code>: <code>17° Leo</code> →
+<code>27° Leo</code>, Arabic <code>يز</code> / <code>١٧</code> vs.
+<code>كز</code> / <code>٢٧</code>)</strong> restores the
+<code>940 → 941</code> jump to <strong><code>92.12°</code> OA at Baghdad
+(<code>33.3° N</code>)</strong> and <strong><code>92.84°</code> OA at
+<code>36° N</code></strong>—right on sidereal excess of revolution.</li>
+</ul>
+<hr />
+<h2 id="3-recast-abū-maʿshar-charts-571-749-809--stated-text-hours">3.
+Recast Abū Maʿshar Charts (<code>571</code>, <code>749</code>,
+<code>809</code>) &amp; Stated Text Hours</h2>
+<p>Recomputing your three modern approximations (<code>BRD</code> Figs.
+53, 55, 57) in Local Apparent Time at <code>39° E</code> reproduces all
+planets to within <code>0′–2′</code> and confirms your observation on
+the Sasanian sidereal equinox:</p>
+<table>
+<thead>
+<tr>
+<th>Chart (LAT, <code>39° E</code>)</th>
+<th>Recomputed Angles</th>
+<th>Sun (Tropical)</th>
+<th>Sun (Sasanian Sidereal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>571-03-19 19:44:41</strong> (<code>4°31′ N</code>)</td>
+<td>ASC <code>27°58′ Lib</code>, MC <code>24°50′ Cnc</code></td>
+<td><code>00°41′ Ari</code></td>
+<td><strong><code>00°36′ Ari</code></strong></td>
+</tr>
+<tr>
+<td><strong>749-03-20 17:36:14</strong> (<code>4°31′ N</code>)</td>
+<td>ASC <code>27°02′ Vir</code>, MC <code>27°25′ Gem</code></td>
+<td><code>03°25′ Ari</code></td>
+<td><strong><code>00°51′ Ari</code></strong></td>
+</tr>
+<tr>
+<td><strong>809-03-20 15:23:37</strong> (<code>22°55′ N</code>)</td>
+<td>ASC <code>27°29′ Leo</code>, MC <code>26°42′ Tau</code></td>
+<td><code>03°46′ Ari</code></td>
+<td><strong><code>00°22′ Ari</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p>Testing the text's own stated hours (Sun at <code>0° Aries</code>,
+equal hours, <code>ε = 23.61°</code>) adds a useful check on the two
+disputed signs/degrees:</p>
+<ul>
+<li><strong>571 ("second hour of the night",
+<code>14.0h</code>):</strong> gives <code>27°45′ Libra</code> at Mecca
+(<code>21.4° N</code>) and <code>25°19′ Libra</code> at Baghdad
+(<code>33.3° N</code>), matching the drawn
+<code>27°54′ Libra</code>.</li>
+<li><strong>749 ("end of the 12th hour of the day" / sunset,
+<code>12.0h</code>):</strong> gives <code>0°00′ Libra</code> at every
+latitude—within <code>3°</code> of the drawn <code>27°00′ Virgo</code>
+(confirming that Virgo is consistent with the stated hour rather than a
+miscopied Scorpio).</li>
+<li><strong>809 ("7½ hours of the day", <code>7.5h</code>):</strong>
+gives <code>28°48′ Cancer</code> at Mecca and <code>03°36′ Leo</code> at
+Baghdad (<code>MC 24°20′ Aries</code>), aligning much more closely with
+the drawn <code>07°27′ Leo</code> than an emendation to
+<code>27°27′ Leo</code>.</li>
+</ul>
+<hr />
+<h2 id="4-periods--epochs-appendix-a-122-rows-vs-meeus-table-31a">4.
+<em>Periods &amp; Epochs</em> Appendix A (122 Rows) vs. Meeus Table
+31.A</h2>
+<p>Your Appendix A table (<code>Fig. 86</code>) reproduces cleanly
+across all <strong>122/122 rows</strong> from its constant-rate tropical
+step (<code>7253.4511 d</code>, <code>242.9754326°</code>) anchored at
+20 July 1901 (<code>20:03:50 UT</code>,
+<code>15°12′16″ Capricorn</code>).</p>
+<p>Comparing all 122 rows against <strong>Meeus Table 31.A</strong>
+(mean equinox of date, including secular <em>T</em>² and <em>T</em>³
+terms) shows that the 1901 linear series lags Meeus secular mean
+elements by <code>−0.61°</code> to <code>−0.95°</code>
+(<code>−8.8</code> to <code>−11.4</code> days) across 185 BC – AD 2219.
+<strong>119 of 122 signs agree</strong>; the <strong>3
+disagreements</strong> are all triplicity shifts sitting within
+<code>1°</code> of a sign boundary:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Row</th>
+<th>Appendix A (1901 Linear)</th>
+<th>Meeus Table 31.A (Secular)</th>
+<th>Δ Days / Δ Deg</th>
+<th>Triplicity Shift Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>#10</code></td>
+<td><strong>6 BC</strong>: <code>29°34′ Pisces</code></td>
+<td><strong>6 BC</strong>: <code>00°27′ Aries</code></td>
+<td><code>−10.9 d</code> / <code>−0.89°</code></td>
+<td>Shift to Fire: <strong>AD 14</strong> (App. A) vs. <strong>6
+BC</strong> (Meeus)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>#20</code></td>
+<td><strong>AD 193</strong>: <code>29°19′ Sagittarius</code></td>
+<td><strong>AD 193</strong>: <code>00°09′ Capricorn</code></td>
+<td><code>−10.5 d</code> / <code>−0.84°</code></td>
+<td>Shift to Earth: <strong>AD 213</strong> (App. A) vs. <strong>AD
+193</strong> (Meeus)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>#121</code></td>
+<td><strong>AD 2199</strong>: <code>29°50′ Aquarius</code></td>
+<td><strong>AD 2199</strong>: <code>00°27′ Pisces</code></td>
+<td><code>−8.8 d</code> / <code>−0.61°</code></td>
+<td>Shift to Water: <strong>AD 2219</strong> (App. A) vs. <strong>AD
+2199</strong> (Meeus)</td>
+</tr>
+</tbody>
+</table>
+<p><em>(A straight-line fit to true heliocentric longitudes over
+1600–2100 produces an offset of almost the exact same sign and magnitude
+at 1901 due to the long-period Great Inequality of Jupiter and
+Saturn.)</em></p>
+<hr />
+<h2
+id="5-excess-of-revolution-chain-test-571--749--809--mūsās-928--943-charts">5.
+Excess-of-Revolution Chain Test (<code>571 → 749 → 809</code>) &amp;
+Mūsā's 928 / 943 Charts</h2>
+<ul>
+<li><strong>Māshāʾallāh (<code>571 → 749 → 809</code> at Baghdad
+<code>33.3° N</code>):</strong> Carrying <code>22° Libra</code> forward
+by <code>93°15′/yr</code> predicts <code>749</code> within
+<code>−1.0°</code> (<code>23°57′ Sco</code> vs. <code>25° Sco</code>)
+and <code>809</code> within <code>+2.6°</code> (<code>05°37′ Cnc</code>
+vs. <code>03° Cnc</code>); under <code>365.259 d/yr</code>,
+<code>809</code> hits within <code>+0.5°</code>. His three charts form
+one clean Baghdad chain.</li>
+<li><strong>Mūsā b. Nawbakht (<code>571 → 749 → 809</code>, Sasanian
+year <code>365.2584375 d</code>):</strong> Carrying his equatorial
+<code>571</code> Ascendant (<code>27° Sgr</code>) forward hits
+<code>749</code> to <strong><code>+0.2°</code></strong>
+(<code>27°37′ Sgr</code> vs. <code>27°28′ Sgr</code>) and
+<code>809</code> to <strong><code>−2.3°</code></strong>
+(<code>29°41′ Gem</code> vs. <code>02°00′ Cnc</code>); at
+<code>36° N</code> (<code>4th clime</code>), <code>571 → 749</code>
+agrees to <strong><code>+0.4°</code></strong>, confirming Van
+Brummelen's Sasanian year length.</li>
+<li><strong>Mūsā's 928 and 943 charts pinned by their printed Moons
+(Sasanian sidereal):</strong> Sun lands at
+<strong><code>00°32′ Aries</code></strong> (928) and
+<strong><code>00°23′ Aries</code></strong> (943), matching your
+<code>~30′</code> finding; Jupiter and Saturn agree within
+<code>0.4°–2.4°</code>. Notably, in the <strong>943 chart
+(<code>Fig. 48</code>)</strong>, Sidera's paleographic slip detector
+flags that Mars's apparent <code>+9.94°</code> error (printed
+<strong><code>15°24′ Aries</code></strong> vs. computed
+<strong><code>25°20′ Aries</code></strong>) agrees to
+<strong><code>4′</code> in minutes</strong> and differs by an exact
+<strong><code>10°</code> tens-digit shift (<code>يه</code> 15 ↔︎
+<code>كه</code> 25)</strong>—the <em>same</em> <code>10 ↔︎ 20</code>
+(<code>ي ↔︎ ك</code>) manuscript slip seen in Mūsā's 941 Ascendant
+(<code>17°</code> vs. <code>27° Leo</code>).</li>
+</ul>
+<hr />
+<h2
+id="6-saturnmars-conjunctions-in-cancer-brd-fig-21--modern-examples">6.
+Saturn–Mars Conjunctions in Cancer (<em>BRD</em> Fig. 21) &amp; Modern
+Examples</h2>
+<ul>
+<li><strong>Saturn–Mars in Cancer (AD 615–950):</strong> Eleven of the
+twelve AD years in Fig. 21 correspond to true sidereal Cancer
+conjunctions
+(<code>622, 652, 680, 710, 738/740, 768, 798, 826, 857, 887, 945</code>).
+<strong>AD 916 has no Saturn–Mars conjunction</strong>; the neighboring
+Cancer passes occur on <strong>29 May 915</strong> (<code>05°00′</code>
+Sasanian / <code>00°15′</code> Fagan–Bradley) and <strong>22 June
+917</strong> (<code>27°20′</code> Fagan–Bradley).</li>
+<li><strong>Modern Worked Ingresses:</strong> In your Sarajevo
+1901/1903, Tehran 2020/2025, and Washington 2024/2025 charts, all
+planetary longitudes reproduce to <code>0′–1′</code>, Sarajevo angles
+agree to <code>0′–1′</code>, and the 2020–2025 Ascendants differ by
+<code>3′–5′</code> (<code>6–14 s</code> in UT, reflecting updated
+post-2019 observed IERS Δ<em>T</em> ≈ 69.0–69.4 s in Swiss Ephemeris
+2.10 vs. earlier polynomial Δ<em>T</em> extrapolations). Mapping the
+Tehran 2020 (<code>Aries</code> rising) + 2025 (<code>Cancer</code>
+rising) regional strip at <code>35.7° N</code> shows both local
+conditions hold together across
+<strong><code>34.5° E – 53.5° E</code></strong> (<code>5.4%</code> of
+the globe: Tehran, Baghdad, Riyadh, Doha, Baku, Damascus, Jerusalem,
+Moscow), illustrating the exact diagonal-strip geography discussed in
+<em>PE</em> §13.</li>
+</ul>
+<hr />
+<h2 id="7-minor-print-errata-noted-for-future-printings">7. Minor Print
+Errata Noted for Future Printings</h2>
+<ol type="1">
+<li><strong><em>PE</em>, Intro p. 12 (<code>§2</code>):</strong>
+Conjunctional periods printed starting <code>7429.588…</code> and
+<code>7429.599…</code> (transposition for
+<strong><code>7249.588…</code></strong> and
+<strong><code>7249.599…</code></strong>, matching <em>BRD</em> Fig. 10
+and <em>PE</em> Ch. 7's <code>19y 314d 14h 7m 30s</code>).</li>
+<li><strong><em>PE</em>, Appendix A (row <code>#106</code>,
+1901):</strong> Printed <code>8:03 AM</code> beside the 20:03:50 UT
+epoch (should read <strong><code>PM</code></strong>).</li>
+<li><strong><em>PE</em>, Intro p. 119:</strong> <code>15</code> of
+<code>20</code> lords of the Ascendant in a stake (<code>75%</code>),
+leaving <strong><code>25%</code></strong> (printed <code>20%</code>) not
+in a stake.</li>
+<li><strong><em>PE</em>, Intro pp. 134–135:</strong> Example 1 states
+Taurus held nothing in the 809 shift (p. 134) and Venus was in Taurus in
+the shift (p. 135); Fig. 54 prints Venus at
+<code>13°53′ Pisces</code>.</li>
+<li><strong><em>BRD</em>, Intro:</strong> Venus's lesser fardār printed
+as <code>13</code> in one figure (should be
+<strong><code>8</code></strong>, summing to <code>75</code> as in VIII.2
+sentence 43); Hijrah epoch year printed as <code>632</code> in one note
+(Yazdijird III is <code>632</code>, Hijrah is
+<strong><code>622</code></strong>); <code>916</code> in Fig. 21 (actual
+Saturn–Mars passes are <strong><code>915</code></strong> and
+<strong><code>917</code></strong>).</li>
+</ol>
+  </article>
+  <script>
+    document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+  </script>
+</body>
+</html>

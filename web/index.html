@@ -80,6 +80,21 @@
     border-color: var(--accent);
     color: #fff;
   }
+  nav.tabs a.tab-link {
+    margin-left: auto;
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  nav.tabs a.tab-link:hover {
+    background: var(--accent);
+    color: #fff;
+  }
   main { padding: 24px 28px 56px; }
   section.panel { display: none; }
   section.panel.active { display: block; }
@@ -213,6 +228,7 @@
       <button data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
       <button data-tab="abjad">3. Arabic Abjad Slip Explorer</button>
       <button data-tab="conj">4. Conjunctions &amp; Profections</button>
+      <a class="tab-link" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
     </nav>
   </div>
 </header>
