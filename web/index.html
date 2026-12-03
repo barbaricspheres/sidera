@@ -75,24 +75,31 @@
     font-size: 13px;
     font-weight: 500;
   }
-  nav.tabs button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
   }
-  nav.tabs a.tab-link {
-    margin-left: auto;
+  a.notes-link {
     text-decoration: none;
     border: 1px solid var(--accent);
     background: var(--accent-soft);
     color: var(--accent);
-    padding: 7px 14px;
+    padding: 6px 13px;
     border-radius: 4px;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
   }
-  nav.tabs a.tab-link:hover {
+  a.notes-link:hover {
     background: var(--accent);
+    color: #fff;
+  }
+  nav.tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
     color: #fff;
   }
   main { padding: 24px 28px 56px; }
@@ -221,14 +228,16 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>SIDERA <span>v0.1.0 · Offline Scholarly Workbench</span></h1>
-    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and multi-parameter historical conjunction tables. Accepts <code>5° Gemini 30'</code>, <code>5°30' Gem</code>, <code>Libra 27°54'</code>, <code>13 35 27 Pisces</code>, or zodiac glyphs.</p>
+    <div class="header-top">
+      <h1>SIDERA <span>v0.1.0 · Offline Scholarly Workbench</span></h1>
+      <a class="notes-link" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
+    </div>
+    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and historical conjunction tables.</p>
     <nav class="tabs" role="tablist">
       <button class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
       <button data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
       <button data-tab="abjad">3. Arabic Abjad Slip Explorer</button>
       <button data-tab="conj">4. Conjunctions &amp; Profections</button>
-      <a class="tab-link" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
     </nav>
   </div>
 </header>
