@@ -4,6 +4,8 @@ title: "Sidera: Computational Verification and Forensic Tools for Historical Hor
 version: 0.1.0
 date-released: 2026-12-02
 license: AGPL-3.0-or-later
+repository-code: "https://github.com/barbaricspheres/sidera"
+url: "https://barbaricspheres.github.io/sidera/"
 authors:
   - family-names: Kraft
     given-names: Jonathan

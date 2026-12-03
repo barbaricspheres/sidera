@@ -41,6 +41,11 @@ dev = [
   "pytest>=7.0",
 ]
 
+[project.urls]
+Homepage = "https://barbaricspheres.github.io/sidera/"
+Repository = "https://github.com/barbaricspheres/sidera"
+"Verification Notes" = "https://barbaricspheres.github.io/sidera/verification_notes.html"
+
 [project.scripts]
 sidera = "sidera.cli:main"
 

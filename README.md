@@ -2,6 +2,9 @@
 
 **Computational verification and forensic tools for pre-modern horoscopes, historical conjunction tables, and classical astronomical procedures.**
 
+- **Live Zero-Install Browser Workbench:** https://barbaricspheres.github.io/sidera/
+- **Worked Verification Notes (*BRD* & *PE*):** https://barbaricspheres.github.io/sidera/verification_notes.html
+
 `Sidera` is an open-source, deterministic Python library, CLI, and zero-install browser workbench designed for historians of the astral sciences, philologists, and translators editing Greek, Arabic, Sanskrit, and Latin astrological texts.
 
 Every calculation is self-contained, auditable, unit-tested, and cites its underlying spherical astronomy or historical table model explicitly.
