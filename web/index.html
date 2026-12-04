@@ -413,6 +413,64 @@
     font-size: 12px;
     text-align: center;
   }
+  .footnote-box {
+    margin: 14px 0 4px;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    background: var(--bg);
+    padding: 10px 14px;
+  }
+  .footnote-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .footnote-text {
+    font-family: var(--serif);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .footnote-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .footnote-actions .btn { padding: 4px 11px; font-size: 12px; }
+  .chart-box { margin: 14px 0 6px; }
+  .chart-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .chart-toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+  .chart-toggle button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 13px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chart-toggle button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .chart-toolbar .btn { padding: 3px 11px; font-size: 12px; }
+  .chart-view[hidden] { display: none; }
+  svg.sidera-chart { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; color: var(--ink); }
+  .sidera-chart .c-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .sidera-chart .c-fine { fill: none; stroke: var(--rule); stroke-width: 0.7; }
+  .sidera-chart .c-cusp { fill: none; stroke: var(--muted); stroke-width: 0.9; }
+  .sidera-chart .c-axis { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+  .sidera-chart .c-horizon { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .sidera-chart .c-meridian { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 5 4; }
+  .sidera-chart .c-mark { fill: var(--accent); stroke: none; }
+  .sidera-chart text { fill: var(--ink); font-family: var(--serif); }
+  .sidera-chart .t-sign { fill: var(--muted); font-size: 15px; }
+  .sidera-chart .t-house { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
+  .sidera-chart .t-cusp { fill: var(--muted); font-family: var(--mono); font-size: 9px; }
+  .sidera-chart .t-planet { font-size: 15px; }
+  .sidera-chart .t-deg { fill: var(--muted); font-family: var(--mono); font-size: 8.5px; }
+  .sidera-chart .t-axis { fill: var(--accent); font-family: var(--mono); font-size: 10px; font-weight: 600; }
+  .sidera-chart .t-title { font-size: 13px; font-style: italic; }
+  .chart-caption { text-align: center; color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
   @media (max-width: 640px) {
     header, main, footer { padding-left: 14px; padding-right: 14px; }
     .card, .door-card { padding: 14px; }
@@ -423,7 +481,7 @@
 <header>
   <div class="wrap">
     <div class="header-top">
-      <h1><a href="index.html" id="brand-home">SIDERA</a> <span>v0.2.1 · Historical Astronomy &amp; Horoscope Verification</span></h1>
+      <h1><a href="index.html" id="brand-home">SIDERA</a> <span>v0.4 · Historical Astronomy &amp; Horoscope Verification</span></h1>
       <div class="header-links">
         <a class="notes-link" id="hdr-persian-note" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
         <a class="notes-link secondary" id="hdr-greek-note" href="greek_latin_notes.html">Greek &amp; Ptolemaic Notes →</a>
@@ -454,6 +512,9 @@
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-abjad" data-tab="abjad" data-traditions="persian">Arabic Abjad Numerals</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-conj" data-tab="conj" data-traditions="persian">Conjunctions &amp; Profections</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-almagest" data-tab="almagest" data-traditions="greek">Greek/Latin Charts &amp; Almagest</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-houses" data-tab="houses" data-traditions="greek,persian">Historical Houses</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-zij" data-tab="zij" data-traditions="greek,persian">Zīj Models &amp; Tables</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-directions" data-tab="directions" data-traditions="greek">Primary Directions</button>
     </nav>
   </div>
 </header>
@@ -546,6 +607,42 @@
         </div>
         <div class="door-actions">
           <button type="button" class="door-primary" data-open-tool="conj" data-open-lens="persian" data-open-focus="1">Open Conjunctions Tool →</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="door-section-title" data-section-traditions="greek,persian">4. Houses, Zīj Parameters &amp; Primary Directions</h2>
+    <div class="door-grid" data-section-traditions="greek,persian">
+      <div class="door-card" data-traditions="greek,persian">
+        <div>
+          <div class="door-meta">Eight House Systems · J. D. North Inverter</div>
+          <h3>Compute or Identify a Historical House Division</h3>
+          <p>Compute all twelve cusps in Whole Sign, Equal, Porphyry, Alcabitius, Campanus, Regiomontanus, Placidus and Meridian systems, draw the chart, or paste a manuscript's cusps to find which system and latitude produced them.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="houses" data-open-focus="1">Open Houses →</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="greek,persian">
+        <div>
+          <div class="door-meta">Six Zīj Solar Models · van Dalen LNEC</div>
+          <h3>Compare Zīj Parameters or Crack a Declination Table</h3>
+          <p>Compare solar longitude across the Almagest, Handy Tables, al-Khwārizmī, al-Battānī, Alfonsine and Ilkhānī parameter sets, recover the obliquity behind a manuscript declination table, and convert DISHAS sexagesimal notation.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="zij" data-open-focus="1">Open Zīj Tools →</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="greek">
+        <div>
+          <div class="door-meta">Cardinal · Placidus · Regiomontanus</div>
+          <h3>Compute Primary Directions</h3>
+          <p>Direct a promissor to a significator by ascensional times, Ptolemy–Placidus semi-arcs or Regiomontanus circles of position, and convert the arc to years with the Ptolemy or Naibod key.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="directions" data-open-lens="greek" data-open-focus="1">Open Directions →</button>
         </div>
       </div>
     </div>
@@ -816,11 +913,393 @@ Saturn = 10° Capricorn 00'</textarea>
       <div id="pal-out"></div>
     </details>
   </section>
+  <!-- TAB 6: HISTORICAL HOUSES & NORTH INVERTER -->
+  <section id="tab-houses" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Compute Historical House Cusps</h2>
+      <p class="note">Divides the sky into twelve houses by eight pre-modern and early-modern methods from the Right Ascension of the Midheaven (<code>RAMC</code>), geographical latitude and obliquity. Enter <code>RAMC</code> as decimal degrees or in <code>deg;min</code> form (for example <code>82;10</code>).</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-house-preset="regiomontanus1559">Regiomontanus 1559 · Prob. XIV (48° N)</button>
+        <button type="button" data-house-preset="partridge_cromwell">Partridge · Cromwell (Placidus, 52°22′ N)</button>
+        <button type="button" data-house-preset="morin1661">Morin 1661 · Book XVII (Paris)</button>
+        <button type="button" data-house-preset="morin1661_campanus">Morin 1661 · Campanus contrast</button>
+      </div>
+      <div class="row">
+        <label>RAMC
+          <input id="houses-ramc" value="82;10" style="width:120px;">
+        </label>
+        <label>Latitude φ (°N, south negative)
+          <input id="houses-lat" type="number" step="0.01" value="48" style="width:120px;">
+        </label>
+        <label>House system
+          <select id="houses-system">
+            <option value="whole_sign">Whole Sign (Hellenistic)</option>
+            <option value="equal">Equal from Ascendant</option>
+            <option value="porphyry">Porphyry</option>
+            <option value="alcabitius">Alcabitius</option>
+            <option value="campanus">Campanus</option>
+            <option value="regiomontanus" selected>Regiomontanus</option>
+            <option value="placidus">Placidus</option>
+            <option value="equatorial">Equatorial / Meridian</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-houses-run">Compute Houses</button>
+      </div>
+      <details class="adv">
+        <summary>Method &amp; parameters (obliquity ε) ▾</summary>
+        <div class="row" style="margin-bottom:0;">
+          <label>Obliquity ε (°)
+            <input id="houses-eps" type="number" step="0.01" value="23.5" style="width:95px;">
+          </label>
+        </div>
+      </details>
+      <div id="houses-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Which House System Made These Cusps? (J. D. North Inverter)</h2>
+      <p class="note">Paste manuscript cusps as <code>House = Longitude</code>, one per line. Sidera ranks all eight systems by RMS residual, starting from <code>0°00′</code>, and reports the latitude each system needs. Leave latitude blank to fit it. Supply at least two cusps; include House 10 or House 4 so <code>RAMC</code> can be read.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-house-inv-preset="regiomontanus1559">Regiomontanus 1559 cusps</button>
+        <button type="button" data-house-inv-preset="campanus_morin">Campanus cusps (Morin contrast)</button>
+      </div>
+      <div class="row">
+        <label style="flex:1; min-width:min(260px, 100%);">Cusps (House = Longitude)
+          <textarea id="houses-inv-input">10 = 22° Gemini 40'
+11 = 1° Leo 28'
+12 = 1° Virgo 04'
+1 = 24° Virgo 14'
+2 = 17° Libra 01'
+3 = 15° Scorpio 24'</textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label>Fixed latitude φ (optional)
+          <input id="houses-inv-lat" type="number" step="0.01" placeholder="fit" style="width:120px;">
+        </label>
+        <label>Obliquity ε (°)
+          <input id="houses-inv-eps" type="number" step="0.01" value="23.5" style="width:95px;">
+        </label>
+        <button type="button" class="btn" id="btn-houses-inv-run">Identify System</button>
+      </div>
+      <div id="houses-inv-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 7: ZIJ MODELS, DISHAS SEXAGESIMAL & VAN DALEN LNEC -->
+  <section id="tab-zij" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Compare Six Historical Zīj Solar Models</h2>
+      <p class="note">Computes the Sun's true longitude, equation and declination under the parameter sets of Ptolemy's <em>Almagest</em> and <em>Handy Tables</em>, al-Khwārizmī, al-Battānī, the Alfonsine Tables and the <em>Zīj-i Ilkhānī</em> (Byzantine <em>Paradosis</em>). Frames differ: the al-Khwārizmī set is sidereal.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-zij-preset="hadrian">Hadrian (AD 76-01-24)</button>
+        <button type="button" data-zij-preset="antoninus">Ptolemy Era (AD 139-05-17)</button>
+        <button type="button" data-zij-preset="alfonso">Alfonsine Epoch (AD 1252-06-01)</button>
+        <button type="button" data-zij-preset="ilkhani">Ilkhānī Epoch (AD 1272-01-01)</button>
+      </div>
+      <div class="row">
+        <label>Year (1 BC = 0)
+          <input id="zij-year" type="number" value="76" style="width:95px;">
+        </label>
+        <label>Month
+          <input id="zij-month" type="number" min="1" max="12" value="1" style="width:72px;">
+        </label>
+        <label>Day
+          <input id="zij-day" type="number" min="1" max="31" value="24" style="width:72px;">
+        </label>
+        <label>Hour UT
+          <input id="zij-hour" type="number" step="0.25" value="6" style="width:85px;">
+        </label>
+        <label>Calendar
+          <select id="zij-cal">
+            <option value="historical" selected>Historical (Jul &lt; 1582-10-15)</option>
+            <option value="julian">Proleptic Julian</option>
+            <option value="gregorian">Proleptic Gregorian</option>
+          </select>
+        </label>
+        <label>Reference sky longitude (optional)
+          <input id="zij-ref" placeholder="e.g. 302° or 2° Aquarius" style="width:170px;">
+        </label>
+        <button type="button" class="btn" id="btn-zij-run">Compare Models</button>
+      </div>
+      <div id="zij-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Crack a Declination Table (van Dalen LNEC)</h2>
+      <p class="note">Paste <code>longitude = declination</code> rows (decimal degrees or <code>deg;min,sec</code>). Sidera searches obliquities between 23°15′ and 24°03′, finds the value with the Least Number of Errors (LNEC), compares it with least squares, and classes each residual as exact, rounding, computational or scribal.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-zij-dec-preset="almagest">Generated table · Almagest 23;51,20 (one slip)</button>
+        <button type="button" data-zij-dec-preset="battani">Generated table · al-Battānī 23;35 (one slip)</button>
+      </div>
+      <div class="row">
+        <label style="flex:1; min-width:min(260px, 100%);">Table (Longitude = Declination)
+          <textarea id="zij-dec-input"></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label>Table quantum (arcmin)
+          <select id="zij-dec-quantum">
+            <option value="1" selected>1′ (one minute)</option>
+            <option value="0.5">0.5′</option>
+            <option value="0.25">0.25′</option>
+            <option value="10">10′</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-zij-dec-run">Crack Obliquity</button>
+      </div>
+      <div id="zij-dec-out"></div>
+    </div>
+
+    <details class="adv" style="background:var(--paper); padding:14px 18px;">
+      <summary style="font-family:var(--serif); font-size:16px; color:var(--ink);">Optional Tool: Crack a Solar-Equation Table (Eccentric or Sine, with Displacement) ▾</summary>
+      <p class="note" style="margin-top:8px;">Paste <code>anomaly = value</code> rows. Positive-displaced tables (as in the <em>Zīj-i Ilkhānī</em>) are detected automatically.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-zij-eq-preset="signed">Generated signed table · max 2;23</button>
+        <button type="button" data-zij-eq-preset="displaced">Generated displaced table · max 2;00,30</button>
+      </div>
+      <div class="row">
+        <label style="flex:1; min-width:min(260px, 100%);">Table (Anomaly = Equation)
+          <textarea id="zij-eq-input"></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-zij-eq-run">Crack Equation Table</button>
+      </div>
+      <div id="zij-eq-out"></div>
+    </details>
+
+    <div class="card">
+      <h2>DISHAS Sexagesimal Converter &amp; Zīj Column Glossary</h2>
+      <p class="note">Converts between decimal degrees and the semicolon-comma notation used by DISHAS (<code>23;51,20</code>), then lists twenty Byzantine-Greek and Perso-Arabic column terms from Bardi (2018).</p>
+      <div class="row">
+        <label>Decimal or sexagesimal
+          <input id="zij-sexag-in" value="0;59,8,19,37,19,13,56" style="width:260px;">
+        </label>
+        <label>Fractional places
+          <input id="zij-sexag-places" type="number" min="0" max="8" value="6" style="width:80px;">
+        </label>
+        <button type="button" class="btn" id="btn-zij-sexag-run">Convert</button>
+      </div>
+      <div id="zij-sexag-out"></div>
+      <details class="adv" style="margin-top:12px;">
+        <summary>Byzantine-Greek &amp; Perso-Arabic zīj glossary (20 terms) ▾</summary>
+        <div id="zij-glossary"></div>
+      </details>
+    </div>
+  </section>
+  <!-- TAB 8: PRIMARY DIRECTIONS -->
+  <section id="tab-directions" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Primary Directions: Chart Frame &amp; Bodies</h2>
+      <p class="note">Set the diurnal frame of the nativity and list its bodies. Cardinal ascensional times, Ptolemy–Placidus semi-arcs and Regiomontanus circles of position all run on this frame. Positions are exactly those you enter; nothing is looked up from an ephemeris.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-dir-preset="cromwell_sun_jupiter">Partridge 1790 · Cromwell: Sun □ Jupiter in mundo</button>
+        <button type="button" data-dir-preset="cromwell_moon_mars">Cromwell: Moon □ Mars, converse</button>
+        <button type="button" data-dir-preset="cromwell_mc_jupiter">Cromwell: Midheaven ☍ Jupiter</button>
+        <button type="button" data-dir-preset="morin_louis14">Morin 1661 · Louis XIV: Ascendant converse</button>
+        <button type="button" data-dir-preset="balbillus_l71">Balbillus L −71: Saturn → Mars (rising times)</button>
+      </div>
+      <div class="row">
+        <label>RAMC
+          <input id="dir-ramc" value="237;40" style="width:120px;">
+        </label>
+        <label>Latitude φ (°N, south negative)
+          <input id="dir-lat" type="number" step="0.01" value="52.3667" style="width:130px;">
+        </label>
+        <label>Obliquity ε
+          <input id="dir-eps" value="23.5" style="width:110px;">
+        </label>
+      </div>
+      <div class="row">
+        <label style="flex:1; min-width:min(260px, 100%);">Bodies (one per line: <code>Name = Longitude</code>, optional <code>lat Angle</code>; or <code>Name = RA Angle Dec Angle</code>)
+          <textarea id="dir-bodies">Saturn = RA 192;04 Dec -2;00
+Jupiter = RA 106;23 Dec 22;24
+Mars = RA 9;59 Dec 3;09
+Sun = RA 41;26 Dec 16;05
+Venus = RA 57;26 Dec 20;41
+Mercury = RA 43;45 Dec 17;04
+Moon = RA 164;52 Dec 3;47</textarea>
+        </label>
+      </div>
+      <details class="adv">
+        <summary>Method &amp; parameters (zodiac offset) ▾</summary>
+        <div class="row" style="margin-bottom:0;">
+          <label>Ayanamsa added to native longitudes (°)
+            <input id="dir-aya" type="number" step="0.0001" value="0" style="width:130px;">
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Direct a Promissor to a Significator</h2>
+      <p class="note">Name the significator (<code>ASC</code>, <code>MC</code>, <code>DSC</code>, <code>IC</code> or a body) and the promissor body, choose the aspect ray, pole system and motion, and read the arc and the years it signifies. The three pole systems are compared on the same direction, and true converse is kept apart from the naive negated arc.</p>
+      <div class="row">
+        <label>Significator
+          <input id="dir-sig" value="Sun" style="width:130px;">
+        </label>
+        <label>Promissor
+          <input id="dir-prom" value="Jupiter" style="width:130px;">
+        </label>
+        <label>Aspect ray
+          <select id="dir-aspect">
+            <option value="0">Conjunction / body</option>
+            <option value="60">Sinister sextile (+60°)</option>
+            <option value="-60">Dexter sextile (−60°)</option>
+            <option value="90">Sinister square (+90°)</option>
+            <option value="-90" selected>Dexter square (−90°)</option>
+            <option value="120">Sinister trine (+120°)</option>
+            <option value="-120">Dexter trine (−120°)</option>
+            <option value="180">Opposition</option>
+          </select>
+        </label>
+        <label>Pole system
+          <select id="dir-system">
+            <option value="semi_arc" selected>Ptolemy–Placidus semi-arc</option>
+            <option value="cardinal">Cardinal ascensional times</option>
+            <option value="regiomontanus">Regiomontanus circles of position</option>
+          </select>
+        </label>
+        <label>Motion
+          <select id="dir-motion">
+            <option value="direct" selected>Direct</option>
+            <option value="converse_true">True converse</option>
+            <option value="converse_prenatal">Naive converse (negated arc)</option>
+          </select>
+        </label>
+        <label>Aspect measured
+          <select id="dir-ray">
+            <option value="in_mundo" selected>In mundo (mundane phase)</option>
+            <option value="body_lat_zero_rays">In zodiaco, body latitude, rays at 0°</option>
+            <option value="ecliptic_zero">In zodiaco, all latitudes 0°</option>
+            <option value="bianchini">In zodiaco, Bianchini latitude β·cos</option>
+          </select>
+        </label>
+        <label>Time key
+          <select id="dir-key">
+            <option value="naibod" selected>Naibod (0°59′08.33″ per year)</option>
+            <option value="ptolemy_equatorial">Ptolemy, one degree per tropical year</option>
+            <option value="ptolemy_julian">Ptolemy, one degree per Julian year</option>
+            <option value="ptolemy_360">Ptolemy, one degree per 360 days</option>
+            <option value="cardano">Cardano (0°59′12″ per year)</option>
+            <option value="placidus_solar_rate">Placidus solar rate (needs a Sun)</option>
+            <option value="custom">Custom degrees per year</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-dir-run">Direct</button>
+      </div>
+      <details class="adv">
+        <summary>Method &amp; parameters (opposition latitude, custom key, birth date) ▾</summary>
+        <div class="row" style="margin-bottom:0;">
+          <label>Opposition ray latitude
+            <select id="dir-opp">
+              <option value="zero" selected>0°</option>
+              <option value="negated">−β (negated body latitude)</option>
+            </select>
+          </label>
+          <label>Custom key (° per year)
+            <input id="dir-custom" type="number" step="0.0001" value="1" style="width:110px;">
+          </label>
+          <label>Birth year (1 BC = 0, optional)
+            <input id="dir-by" type="number" placeholder="e.g. 1599" style="width:110px;">
+          </label>
+          <label>Month
+            <input id="dir-bm" type="number" min="1" max="12" value="1" style="width:72px;">
+          </label>
+          <label>Day
+            <input id="dir-bd" type="number" min="1" max="31" value="1" style="width:72px;">
+          </label>
+          <label>Hour UT
+            <input id="dir-bh" type="number" step="0.25" value="12" style="width:85px;">
+          </label>
+          <label>Calendar
+            <select id="dir-bcal">
+              <option value="historical" selected>Historical (Jul &lt; 1582-10-15)</option>
+              <option value="julian">Proleptic Julian</option>
+              <option value="gregorian">Proleptic Gregorian</option>
+            </select>
+          </label>
+        </div>
+      </details>
+      <div id="dir-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Scan Every Direction, Smallest Arc First</h2>
+      <p class="note">Tests each listed significator against every other body and every aspect ray, using the pole system, motion, ray mode and time key chosen above, and lists the arcs from <code>0°00′</code> outward with no filtering by significance.</p>
+      <div class="row">
+        <label>Significators (comma-separated)
+          <input id="dir-scan-sigs" value="ASC, MC" style="width:220px;">
+        </label>
+        <label>Largest arc (°)
+          <input id="dir-scan-max" type="number" step="1" value="60" style="width:100px;">
+        </label>
+        <label>Rays
+          <select id="dir-scan-aspects">
+            <option value="ptolemaic" selected>Conjunction and Ptolemaic aspects</option>
+            <option value="conjunction">Conjunction only</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-dir-scan">Scan</button>
+      </div>
+      <div id="dir-scan-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Rapt Parallels of Two Bodies</h2>
+      <p class="note">Carries two bodies together by the diurnal rotation and finds every arc at which they stand at equal proportional distance on either side of the meridian (rapt parallel) or of the horizon (rapt contraparallel).</p>
+      <div class="row">
+        <label>First body
+          <input id="dir-rapt-a" value="Sun" style="width:130px;">
+        </label>
+        <label>Second body
+          <input id="dir-rapt-b" value="Mars" style="width:130px;">
+        </label>
+        <button type="button" class="btn" id="btn-dir-rapt">Find Rapt Parallels</button>
+      </div>
+      <div id="dir-rapt-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Regiomontanus Inversion: Which Degree Does an Arc Reach?</h2>
+      <p class="note">Closed-form inversion after the <em>Tabulae Directionum</em> (Problem XXVIII): carry a significator by a given arc and read the ecliptic degree on its circle of position that the arc reaches.</p>
+      <div class="presets">
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-dir-inv-preset="regio1559">Regiomontanus 1559 · Problem XXVIII</button>
+      </div>
+      <div class="row">
+        <label>Significator longitude
+          <input id="dir-inv-sig" value="25° Virgo 00'" style="width:170px;">
+        </label>
+        <label>Latitude β
+          <input id="dir-inv-beta" value="0" style="width:90px;">
+        </label>
+        <label>Arc (°)
+          <input id="dir-inv-arc" value="24" style="width:100px;">
+        </label>
+        <label>Motion
+          <select id="dir-inv-motion">
+            <option value="converse_true" selected>True converse</option>
+            <option value="direct">Direct</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-dir-inv">Invert</button>
+      </div>
+      <div id="dir-inv-out"></div>
+    </div>
+  </section>
 
 </main>
 
 <footer>
-  Sidera v0.2.1 · Open-source historical astronomy &amp; horoscopic verification (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero network calls.
+  Sidera v0.4 · Open-source historical astronomy &amp; horoscopic verification (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero network calls.
 </footer>
 
 <script>
@@ -1190,6 +1669,8 @@ function runChainAudit() {
         emends.slice(0,3).map(e => `<div class="callout ok"><strong>Year ${e.ym}:</strong> <code>${fmtLon(e.am)}</code> (<span class="ar">${escHtml(e.nb.origAr)}</span>) → <code>${fmtLon(e.candAsc)}</code> (<span class="ar">${escHtml(e.nb.candAr)}</span>) <span class="badge ${badgeClass(e.nb.cls)}">${escHtml(e.nb.cls)}</span><br>Pairwise OA jumps improve from <code>${e.old[0].toFixed(2)}° / ${e.old[1].toFixed(2)}°</code> to <strong><code>${e.nw[0].toFixed(2)}° / ${e.nw[1].toFixed(2)}°</code></strong> (vs. expected ${expEx.toFixed(2)}°/yr).<br><span class="note">${escHtml(e.nb.reason)}</span></div>`).join("");
     }
 
+    const maxStepRes = Math.max(...steps.map(s => Math.abs(s.res)));
+    const chainFootnote = `${FOOTNOTE_TAG}, annual-revolution chain: ${entries.length} Ascendants for ${entries[0][0]}–${entries[entries.length-1][0]} (${entries.map(e => `${e[0]} ${fmtLon(e[1])}`).join("; ")}) tested at φ = ${latLabel(lat)}, ε = ${fnum(eps, 2)}°, year length ${fnum(yrLen, 7)} d (expected ${fnum(expEx, 2)}° of oblique ascension per year); end-to-end mean ${fnum(endPerYr, 2)}°/yr, residual ${fsgn(endRes, 2)}°/yr; largest pairwise residual ${fnum(maxStepRes, 2)}°/yr${emends.length ? `; best single-numeral emendation at ${emends[0].ym}: ${fmtLon(emends[0].am)} → ${fmtLon(emends[0].candAsc)} (${emends[0].nb.cls}), pairwise rates ${fnum(emends[0].nw[0], 2)}° and ${fnum(emends[0].nw[1], 2)}°` : ""}.`;
     out.innerHTML = `
       <div class="callout ${Math.abs(endRes)<=3.5?'ok':''}">
         <strong>End-to-End Multi-Year Mean (${entries[0][0]} → ${entries[entries.length-1][0]}):</strong>
@@ -1199,7 +1680,7 @@ function runChainAudit() {
       <div class="table-wrap"><table><thead><tr><th>Span</th><th>Ascendants</th><th>Measured OA/yr</th><th>Expected</th><th>Residual</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
       ${emHtml}
       <h3>Direct Forward Projections from Root (${entries[0][0]})</h3>
-      <div class="table-wrap"><table><thead><tr><th>Span</th><th>Stated Ascendant</th><th>Predicted Ascendant</th><th>Pred − Stated</th></tr></thead><tbody>${projHtml}</tbody></table></div>`;
+      <div class="table-wrap"><table><thead><tr><th>Span</th><th>Stated Ascendant</th><th>Predicted Ascendant</th><th>Pred − Stated</th></tr></thead><tbody>${projHtml}</tbody></table></div>${footnoteHtml(chainFootnote)}`;
   } catch (e) {
     LAST_CHAIN_MD = "";
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
@@ -1234,6 +1715,20 @@ function runGeomSolver() {
           cands.slice(0,6).map(c=>`<tr><td class="mono">${fmtLon(c.cAsc)}</td><td class="ar">${escHtml(c.nb.origAr)} → ${escHtml(c.nb.candAr)}</td><td><span class="badge ${badgeClass(c.nb.cls)}">${escHtml(c.nb.cls)}</span></td><td class="mono">${c.cSol.lat.toFixed(2)}° N</td><td>${escHtml(c.nb.reason)}</td></tr>`).join("") + `</tbody></table></div>`;
       }
     }
+    if (sol.feasible && sol.lat !== null) {
+      html += chartBoxHtml({
+        asc, mc, planets: [],
+        title: `φ ${latLabel(sol.lat)} · ε ${fnum(eps, 2)}°`,
+        caption: "Whole-sign houses from the Ascendant; the Ascendant–Descendant axis is solid and the Meridian axis dashed, each at its computed longitude.",
+      });
+    }
+    const nearest = sol.feasible && sol.lat !== null ? CLIMES.map(([n, p]) => [n, p, Math.abs(p - sol.lat)]).sort((a, b) => a[2] - b[2])[0] : null;
+    let backErr = null;
+    if (sol.feasible && sol.lat !== null) backErr = Math.abs(signedDiff(ascFromRamc(sol.ramc, sol.lat, eps), asc)) * 3600;
+    html += footnoteHtml(`${FOOTNOTE_TAG}, latitude from Ascendant and Midheaven: ASC ${fmtLon(asc)}, MC ${fmtLon(mc)}, ε = ${fnum(eps, 2)}°, RAMC = ${fnum(sol.ramc, 2)}°; ` +
+      (sol.feasible && sol.lat !== null
+        ? `implied φ = ${latLabel(sol.lat)} from OA(ASC) = RAMC + 90°, back-substitution residual ${fnum(backErr, 3)}″ in ecliptic longitude; nearest listed clime or city ${nearest[0]} (${fnum(nearest[1], 2)}° N, difference ${fnum(nearest[2], 2)}°).`
+        : `no admissible latitude: ${sol.note}`));
     out.innerHTML = html;
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
@@ -1254,7 +1749,8 @@ function runHourCheck() {
       ["Baghdad (33.31° N)", 33.31],
       ["4th Clime (36.00° N)", 36.00]
     ].map(([n,p]) => `<tr><td>${escHtml(n)}</td><td class="mono">${fmtLon(ascFromRamc(ramc, p, eps))}</td><td class="mono">${fmtLon(mc)}</td></tr>`).join("");
-    out.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Latitude</th><th>Rising Degree (ASC)</th><th>Midheaven (MC)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    out.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Latitude</th><th>Rising Degree (ASC)</th><th>Midheaven (MC)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(`${FOOTNOTE_TAG}, stated equinox hour: ${fnum(h, 2)} equal hours from sunrise with the Sun at 0° Aries (RAMC = ${fnum(ramc, 2)}°, ε = ${fnum(eps, 2)}°) gives MC ${fmtLon(mc)} and Ascendants of ${[0.0, 21.42, 23.18, 33.31, 36.0].map(p => `${fmtLon(ascFromRamc(ramc, p, eps))} at ${fnum(p, 2)}° N`).join(", ")}.`);
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
@@ -1273,7 +1769,8 @@ function runAbjad(overrideVal) {
     const rows = nbs.map(n => `<tr><td class="mono">${n.cand}</td><td class="ar">${escHtml(n.candAr)}</td><td><span class="badge ${badgeClass(n.cls)}">${escHtml(n.cls)}</span></td><td>${escHtml(n.reason)}</td></tr>`).join("");
     out.innerHTML = `
       <div class="callout ok"><strong>${val}</strong> = <span class="ar" style="font-size:24px;">${escHtml(ar)}</span> <code>(${escHtml(tr)})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
-      <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table></div>`;
+      <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table></div>` +
+      footnoteHtml(`${FOOTNOTE_TAG}, Arabic abjad scribal-slip table: the numeral ${val} (${tr}) in a 0–${maxVal} field has ${nbs.length} attested single-step neighbour${nbs.length === 1 ? "" : "s"}${nbs.length ? ` (${nbs.slice(0, 6).map(n => `${n.cand} [${n.cls}]`).join(", ")}${nbs.length > 6 ? ", …" : ""})` : ""}; classes follow rasm (shared undotted skeleton), cursive table-hand and tens or verbal shifts.`);
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
@@ -1369,7 +1866,8 @@ function renderConjTable() {
     <td class="mono">${r.dDeg.toFixed(2)}°</td>
     <td>${!r.same ? '<span class="badge rasm">SHIFT DIFF</span>' : (r.isShiftM ? '<span class="badge ok">Shift ('+r.tripM+')</span>' : '—')}</td>
   </tr>`).join("");
-  document.getElementById("conj-table-wrap").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Row</th><th>Linear (App. A) Date</th><th>Linear Pos.</th><th>Meeus 31.A Date</th><th>Meeus Pos.</th><th>Δ Days</th><th>Δ Deg</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+  document.getElementById("conj-table-wrap").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Row</th><th>Linear (App. A) Date</th><th>Linear Pos.</th><th>Meeus 31.A Date</th><th>Meeus Pos.</th><th>Δ Days</th><th>Δ Deg</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>` +
+    footnoteHtml(`${FOOTNOTE_TAG}, Saturn–Jupiter conjunction table: 122 mean conjunctions compared row by row between the constant-rate linear series (7253.4511 d, 242.9754° per conjunction) and Meeus Table 31.A (mean equinox of date); ${122 - dis.length} of 122 signs agree and ${dis.length} differ at triplicity shifts (linear series lags by −0.61° to −0.95°, about −8.8 to −11.4 days); showing ${rows.length} row${rows.length === 1 ? "" : "s"} under the “${mode}” filter.`);
 }
 
 function exportConjCSV() {
@@ -1394,7 +1892,8 @@ function runProfCalc() {
     out.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
       <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${ordinal(Math.floor(qInc%30)+1)} portion)</td></tr>
       <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${ordinal(Math.floor(qExc%30)+1)} portion)</td></tr>
-    </tbody></table></div>`;
+    </tbody></table></div>` +
+      footnoteHtml(`${FOOTNOTE_TAG}, profection and qisma counting: base year ${y0}, target year ${y1} (Δ = ${dt} years) from ${fmtLon(baseLon)}; counting the root year as sign 1 (Y − Y₀) gives ${signInc}, the truncated count (Y − Y₀ − 1) gives ${signExc}; the 1°/year qisma from ${fmtLon(qRoot)} reaches ${fmtLon(qInc)} or ${fmtLon(qExc)} respectively.`);
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
@@ -1792,6 +2291,9 @@ function runAlmagestCalc() {
       html += `<tr><td><strong>${b}</strong></td><td class="mono"><strong>${fmtLon(p.lon)}</strong></td><td class="mono">${fmtLon(p.meanLon)}</td><td class="mono">${p.eqCtr>=0?"+":""}${p.eqCtr.toFixed(2)}°</td><td class="mono">${p.eqAnom>=0?"+":""}${p.eqAnom.toFixed(2)}°</td><td>${boundLordJS(p.lon,"egyptian")}</td><td>${boundLordJS(p.lon,"ptolemaic")}</td><td>${boundLordJS(p.lon,"chaldean")}</td></tr>`;
     }
     html += `</tbody></table></div>`;
+    html += footnoteHtml(`${FOOTNOTE_TAG}, Almagest planetary positions at JD ${fnum(jd, 4)} UT (${nab}; ${phi}; ${alex}; ${yz}): ` +
+      ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn"].map(b => `${b} ${fmtLon(alm[b].lon)}`).join(", ") +
+      `, computed from the geometrical models of Almagest III–XI (Toomer 1984) with Ptolemy's epoch constants, mean motions and eccentricities; bounds after the Egyptian, Ptolemaic and Chaldean tables.`);
     out.innerHTML = html;
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
@@ -1867,6 +2369,14 @@ function runHoroscopeAuditJS() {
         html += `<tr><td><strong>${escHtml(row.rawName)}</strong></td><td class="mono">${fmtLon(row.lon)}</td><td class="mono">${almStr}</td><td class="mono">${dStr}</td><td>${boundLordJS(row.lon,"egyptian")}</td><td>${boundLordJS(row.lon,"ptolemaic")}</td><td>${fixStr}</td></tr>`;
       }
       html += `</tbody></table></div>`;
+      const cAsc = ascRaw ? parseLon(ascRaw) : null;
+      const cMc = mcRaw ? parseLon(mcRaw) : null;
+      html += chartBoxHtml({
+        asc: cAsc, mc: cMc, planets: parsed.map(r => ({ name: r.canon || r.rawName, lon: r.lon })),
+        title: "Custom manuscript chart",
+        caption: cAsc !== null ? "Manuscript longitudes on a whole-sign frame from the stated Ascendant." : "Manuscript longitudes; no Ascendant was given, so Aries 0° is placed at the left.",
+      });
+      html += footnoteHtml(`${FOOTNOTE_TAG}, custom manuscript horoscope audit at JD ${fnum(jd, 4)} UT against the Almagest models: ${parsed.length} longitude${parsed.length === 1 ? "" : "s"} (${parsed.map(r => `${r.rawName} ${fmtLon(r.lon)}`).join("; ")}); median text − Almagest ${fsgn(medShift, 2)}°, RMS ${fnum(rmsAlm, 2)}° over ${matchedDiffs.length} matched bod${matchedDiffs.length === 1 ? "y" : "ies"}${cAsc !== null ? `; Ascendant ${fmtLon(cAsc)}` : ""}${cMc !== null ? `; Midheaven ${fmtLon(cMc)}` : ""}; numeral script ${script}.`);
       out.innerHTML = html;
       return;
     }
@@ -1908,6 +2418,14 @@ function runHoroscopeAuditJS() {
       html += `<tr><td><strong>${b}</strong></td><td class="mono">${fmtLon(p.text[b])}</td><td class="mono">${fmtLon(p.sky[b])}</td><td class="mono">${fmtLon(alm[b].lon)}</td><td class="mono">${dSky>=0?"+":""}${dSky.toFixed(2)}°</td><td class="mono">${dSh>=0?"+":""}${dSh.toFixed(2)}°</td><td>${boundLordJS(p.text[b],"egyptian")}</td><td>${fixStr}</td></tr>`;
     }
     html += `</tbody></table></div>`;
+    const pAsc = p.asc ? parseLon(p.asc) : null;
+    const pMc = p.mc ? parseLon(p.mc) : null;
+    html += chartBoxHtml({
+      asc: pAsc, mc: pMc, planets: bodies.map(b => ({ name: b, lon: p.text[b] })),
+      title: p.label,
+      caption: pAsc !== null ? "Manuscript longitudes on a whole-sign frame from the stated Ascendant." : "Manuscript longitudes; the source states no Ascendant, so Aries 0° is placed at the left.",
+    });
+    html += footnoteHtml(`${FOOTNOTE_TAG}, horoscope audit of ${p.label} at JD ${fnum(p.jd, 4)} UT: median text − modern sky ${fsgn(medShift, 2)}°, RMS against the sky ${fnum(rmsSky, 2)}° falling to ${fnum(rmsShift, 2)}° after the median shift; numeral script ${p.script}${p.asc && p.mc ? `; stated Ascendant ${p.asc} and Midheaven ${p.mc}` + (geomLine ? `, implied latitude ${(() => { const s2 = solveLat(parseLon(p.asc), parseLon(p.mc), p.eps); return s2.feasible && s2.lat !== null ? latLabel(s2.lat) + ` at ε = ${fnum(p.eps, 4)}°` : "not determined"; })()}` : "") : ""}. Sky positions are precomputed modern ephemeris values; Almagest positions follow Toomer 1984.`);
     out.innerHTML = html;
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
@@ -1933,14 +2451,1909 @@ function runPalExplorer() {
       html += `<tr><td colspan="4">None in selected range.</td></tr>`;
     }
     html += `</tbody></table></div>`;
+    html += footnoteHtml(`${FOOTNOTE_TAG}, ${sc === "greek" ? "Greek Milesian" : "medieval Latin Roman"} numeral-slip table: the value ${v} (${g}) in a 0–${mx} field has ${nbs.length} attested scribal neighbour${nbs.length === 1 ? "" : "s"}${nbs.length ? ` (${nbs.slice(0, 6).map(n => `${n.cand} ${n.candG} [${n.cls}]`).join(", ")}${nbs.length > 6 ? ", …" : ""})` : ""}; classes follow attested papyrus, minuscule and minim confusions.`);
     out.innerHTML = html;
   } catch (e) {
     out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
 }
 
+/* --- SHARED HELPERS: PYTHON-STYLE ROUNDING, LOOSE ANGLES & SCHOLARLY FOOTNOTES --- */
+function pyRound(x) {
+  // Python's round(): halves go to the nearest even integer.
+  if (Math.abs(x % 1) === 0.5) return 2 * Math.round(x / 2);
+  return Math.round(x);
+}
+
+function fnum(x, d = 2) {
+  return Number.isFinite(x) ? x.toFixed(d) : "n/a";
+}
+function fsgn(x, d = 2) {
+  return Number.isFinite(x) ? `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}` : "n/a";
+}
+function latLabel(lat) {
+  return Number.isFinite(lat) ? `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}` : "n/a";
+}
+
+const FOOTNOTE_TAG = "Sidera v0.4 (offline browser workbench)";
+
+function footnoteHtml(text) {
+  return `<div class="footnote-box"><div class="footnote-label">Scholarly footnote</div>` +
+    `<div class="footnote-text">${escHtml(text)}</div>` +
+    `<div class="footnote-actions"><button type="button" class="btn ghost" data-copy-footnote>Copy Footnote</button>` +
+    `<span class="copy-feedback" role="status" aria-live="polite"></span></div></div>`;
+}
+
+/* --- DISHAS SEXAGESIMAL (mirrors sidera.zij.parse_sexagesimal / format_sexagesimal / s60) --- */
+function parseSexagJS(text) {
+  const m = /^\s*([+-]?)\s*(\d+)(?:;(\d+(?:,\d+)*))?\s*$/.exec(String(text ?? ""));
+  if (!m) throw new Error(`Invalid sexagesimal string "${String(text ?? "").trim()}" (expected e.g. 23;51,20 or 0;59,8,19).`);
+  const sign = m[1] === "-" ? -1.0 : 1.0;
+  let val = Number(m[2]);
+  if (m[3]) {
+    const parts = m[3].split(",").map(Number);
+    parts.forEach((p, i) => {
+      if (p >= 60) throw new Error(`Sexagesimal fractional digit must be below 60 (got ${p}).`);
+      val += p / Math.pow(60.0, i + 1);
+    });
+  }
+  return sign * val;
+}
+
+function formatSexagJS(value, places = 2, padFrac = false) {
+  if (!Number.isInteger(places) || places < 0 || places > 8) throw new Error(`places must be 0–8 (got ${places}).`);
+  if (!Number.isFinite(value)) throw new Error("Value must be finite.");
+  let sign = value < 0 ? "-" : "";
+  const scale = Math.pow(60, places);
+  const total = pyRound(Math.abs(value) * scale);
+  if (total === 0) sign = "";
+  const digits = [];
+  let rem = total;
+  for (let i = 0; i < places; i++) { digits.push(rem % 60); rem = Math.floor(rem / 60); }
+  const whole = rem;
+  digits.reverse();
+  if (places === 0) return `${sign}${whole}`;
+  const frac = digits.map(d => padFrac ? String(d).padStart(2, "0") : String(d)).join(",");
+  return `${sign}${whole};${frac}`;
+}
+
+function s60JS(whole, ...frac) {
+  const sign = whole < 0 ? -1.0 : 1.0;
+  let mag = Math.abs(whole);
+  frac.forEach((p, i) => { mag += p / Math.pow(60.0, i + 1); });
+  return sign * mag;
+}
+
+function parseAngleLoose(raw, label = "Angle") {
+  const s = String(raw ?? "").trim().replace(/°/g, "");
+  if (!s) throw new Error(`${label} cannot be empty.`);
+  if (s.includes(";")) return parseSexagJS(s);
+  return parseStrictFloat(s, label);
+}
+
+function parseTablePairs(text, label) {
+  const lines = String(text ?? "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) throw new Error(`Enter at least one ${label} row.`);
+  return lines.map(l => {
+    const i = l.indexOf("=");
+    const parts = i >= 0 ? [l.slice(0, i), l.slice(i + 1)] : l.split(/\s+/);
+    if (parts.length !== 2) throw new Error(`Expected "argument = value" in "${l}".`);
+    return [parseAngleLoose(parts[0], `${label} argument`), parseAngleLoose(parts[1], `${label} value`)];
+  });
+}
+
+/* --- INLINE MONOCHROME SVG CHARTS: CLASSICAL WHEEL & RENAISSANCE SQUARE (Figura Coeli) --- */
+const SVG_SIGN_GLYPHS = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+const SVG_PLANET_GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄" };
+const SVG_TEXT_VS = "\uFE0E";
+const SVG_SQUARE_REGIONS = {
+  1: [[0,2],[1,1],[2,2],[1,3]], 4: [[2,4],[1,3],[2,2],[3,3]], 7: [[4,2],[3,3],[2,2],[3,1]], 10: [[2,0],[3,1],[2,2],[1,1]],
+  2: [[0,2],[0,4],[1,3]], 3: [[0,4],[2,4],[1,3]], 5: [[2,4],[4,4],[3,3]], 6: [[4,4],[4,2],[3,3]],
+  8: [[4,2],[4,0],[3,1]], 9: [[4,0],[2,0],[3,1]], 11: [[2,0],[0,0],[1,1]], 12: [[0,0],[0,2],[1,1]],
+};
+const CHART_STANDALONE_CSS =
+  ".c-ring,.c-fine,.c-cusp,.c-axis,.c-horizon,.c-meridian{fill:none;stroke:#111}.c-fine{stroke:#bbb;stroke-width:.7}" +
+  ".c-ring{stroke-width:1.2}.c-cusp{stroke:#666;stroke-width:.9}.c-axis{stroke-width:1.8}.c-horizon{stroke-width:1.5}" +
+  ".c-meridian{stroke-width:1.1;stroke-dasharray:5 4}.c-mark{fill:#111;stroke:none}text{fill:#111;font-family:Georgia,serif}" +
+  ".t-sign{font-size:15px;fill:#555}.t-house,.t-cusp,.t-deg{font-family:monospace;fill:#555}.t-house{font-size:10px}" +
+  ".t-cusp{font-size:9px}.t-deg{font-size:8.5px}.t-planet{font-size:15px}.t-axis{font-family:monospace;font-size:10px;font-weight:600}" +
+  ".t-title{font-size:13px;font-style:italic}";
+
+function svgNum(x) { return Number.isFinite(x) ? String(Math.round(x * 100) / 100) : "0"; }
+function svgPolar(cx, cy, r, angDeg) { return [cx + r * Math.cos(rad(angDeg)), cy - r * Math.sin(rad(angDeg))]; }
+function svgLine(x1, y1, x2, y2, cls) {
+  return `<line class="${cls}" x1="${svgNum(x1)}" y1="${svgNum(y1)}" x2="${svgNum(x2)}" y2="${svgNum(y2)}" stroke="currentColor"/>`;
+}
+function svgText(x, y, cls, text, anchor = "middle") {
+  return `<text class="${cls}" x="${svgNum(x)}" y="${svgNum(y)}" text-anchor="${anchor}" dominant-baseline="central">${escHtml(text)}</text>`;
+}
+
+function chartPlanets(planets) {
+  const list = Array.isArray(planets) ? planets : Object.entries(planets || {}).map(([name, lon]) => ({ name, lon }));
+  return list
+    .filter(p => p && p.lon !== null && p.lon !== undefined && Number.isFinite(Number(p.lon)))
+    .map(p => ({ name: String(p.name ?? "?"), lon: norm360(Number(p.lon)) }));
+}
+function chartGlyph(name) {
+  const g = SVG_PLANET_GLYPHS[name];
+  return g ? g + SVG_TEXT_VS : String(name).slice(0, 3);
+}
+function chartSignGlyph(lon) { return SVG_SIGN_GLYPHS[Math.floor(norm360(lon) / 30) % 12] + SVG_TEXT_VS; }
+function chartDegSign(lon) {
+  const x = norm360(lon);
+  const idx = Math.floor(x / 30);
+  const d = Math.floor(x - 30 * idx + 1e-9);
+  return `${d}°${SVG_SIGN_GLYPHS[idx % 12]}${SVG_TEXT_VS}`;
+}
+function chartCusps(o) {
+  const c = o && o.cusps;
+  if (Array.isArray(c) && c.length === 12 && c.every(Number.isFinite)) return c.map(norm360);
+  if (o && Number.isFinite(o.asc)) {
+    const s0 = Math.floor(norm360(o.asc) / 30) * 30;
+    return Array.from({ length: 12 }, (_, i) => norm360(s0 + 30 * i));
+  }
+  return null;
+}
+function houseOfLonJS(lon, cusps) {
+  for (let i = 0; i < 12; i++) {
+    const span = norm360(cusps[(i + 1) % 12] - cusps[i]);
+    if (norm360(lon - cusps[i]) < (span === 0 ? 360 : span)) return i + 1;
+  }
+  return 1;
+}
+function chartPlaceTiers(planets, radii, minSep) {
+  const sorted = [...planets].sort((a, b) => a.lon - b.lon);
+  const last = radii.map(() => null);
+  return sorted.map(p => {
+    let best = 0, bestSep = -1;
+    for (let t = 0; t < radii.length; t++) {
+      const sep = last[t] === null ? 1e9 : Math.abs(signedDiff(p.lon, last[t]));
+      if (sep >= minSep) { best = t; break; }
+      if (sep > bestSep) { bestSep = sep; best = t; }
+    }
+    last[best] = p.lon;
+    return { name: p.name, lon: p.lon, r: radii[best] };
+  });
+}
+function chartAriaLabel(o, kind) {
+  const bits = [`${kind} chart`];
+  if (Number.isFinite(o.asc)) bits.push(`Ascendant ${fmtLon(o.asc)}`);
+  if (Number.isFinite(o.mc)) bits.push(`Midheaven ${fmtLon(o.mc)}`);
+  return bits.join(", ");
+}
+
+function chartWheelSvg(o, cusps, planets) {
+  const cx = 240, cy = 240, R0 = 188, R1 = 158, R2 = 66;
+  const hasAsc = Number.isFinite(o.asc);
+  const orient = hasAsc ? o.asc : 0;
+  const P = (r, lon) => svgPolar(cx, cy, r, 180 + (norm360(lon) - orient));
+  const s = [];
+  s.push(`<circle class="c-ring" cx="${cx}" cy="${cy}" r="${R0}" stroke="currentColor" fill="none"/>`);
+  s.push(`<circle class="c-ring" cx="${cx}" cy="${cy}" r="${R1}" stroke="currentColor" fill="none"/>`);
+  s.push(`<circle class="c-fine" cx="${cx}" cy="${cy}" r="${R2}" stroke="currentColor" fill="none"/>`);
+  for (let k = 0; k < 12; k++) {
+    const [x1, y1] = P(R1, 30 * k), [x2, y2] = P(R0, 30 * k);
+    s.push(svgLine(x1, y1, x2, y2, "c-ring"));
+    const [gx, gy] = P((R0 + R1) / 2, 30 * k + 15);
+    s.push(svgText(gx, gy, "t-sign", SVG_SIGN_GLYPHS[k] + SVG_TEXT_VS));
+  }
+  for (let d = 0; d < 360; d += 5) {
+    if (d % 30 === 0) continue;
+    const [x1, y1] = P(R1, d), [x2, y2] = P(R1 + (d % 10 === 0 ? 7 : 4), d);
+    s.push(svgLine(x1, y1, x2, y2, "c-fine"));
+  }
+  if (cusps) {
+    for (let i = 0; i < 12; i++) {
+      const [x1, y1] = P(R2, cusps[i]), [x2, y2] = P(R1, cusps[i]);
+      s.push(svgLine(x1, y1, x2, y2, i % 3 === 0 ? "c-axis" : "c-cusp"));
+      const span = norm360(cusps[(i + 1) % 12] - cusps[i]);
+      const [nx, ny] = P(R2 + 13, cusps[i] + (span === 0 ? 360 : span) / 2);
+      s.push(svgText(nx, ny, "t-house", String(i + 1)));
+      const [lx, ly] = P(R0 + 22, cusps[i]);
+      s.push(svgText(lx, ly, "t-cusp", chartDegSign(cusps[i])));
+    }
+  }
+  if (hasAsc) {
+    const [ax, ay] = P(R0, o.asc), [dx, dy] = P(R0, o.asc + 180);
+    s.push(svgLine(ax, ay, dx, dy, "c-horizon"));
+    [["ASC", o.asc], ["DSC", o.asc + 180]].forEach(([lbl, lon]) => {
+      const [tx, ty] = P(R2 - 17, lon);
+      s.push(svgText(tx, ty, "t-axis", lbl));
+    });
+  }
+  if (Number.isFinite(o.mc)) {
+    const [mx, my] = P(R0, o.mc), [ix, iy] = P(R0, o.mc + 180);
+    s.push(svgLine(mx, my, ix, iy, "c-meridian"));
+    [["MC", o.mc], ["IC", o.mc + 180]].forEach(([lbl, lon]) => {
+      const [tx, ty] = P(R2 - 17, lon);
+      s.push(svgText(tx, ty, "t-axis", lbl));
+    });
+  }
+  chartPlaceTiers(planets, [140, 112, 84], 9).forEach(p => {
+    const [x1, y1] = P(R1, p.lon), [x2, y2] = P(R1 - 7, p.lon);
+    s.push(svgLine(x1, y1, x2, y2, "c-axis"));
+    const [gx, gy] = P(p.r, p.lon);
+    s.push(`<g><title>${escHtml(p.name)} ${escHtml(fmtLon(p.lon))}</title>${svgText(gx, gy, "t-planet", chartGlyph(p.name))}</g>`);
+    const [tx, ty] = P(p.r - 14, p.lon);
+    s.push(svgText(tx, ty, "t-deg", chartDegSign(p.lon)));
+  });
+  if (o.title) s.push(svgText(cx, 490, "t-title", String(o.title)));
+  return `<svg class="sidera-chart" viewBox="0 0 480 500" role="img" aria-label="${escHtml(chartAriaLabel(o, "Circular wheel"))}"><title>${escHtml(chartAriaLabel(o, "Circular wheel"))}</title>${s.join("")}</svg>`;
+}
+
+function chartSquareSvg(o, cusps, planets) {
+  const x0 = 34, y0 = 32, S = 360, u = S / 4;
+  const X = i => x0 + i * u, Y = j => y0 + j * u;
+  const s = [];
+  s.push(`<rect class="c-ring" x="${x0}" y="${y0}" width="${S}" height="${S}" stroke="currentColor" fill="none"/>`);
+  s.push(svgLine(X(2), Y(0), X(4), Y(2), "c-ring"), svgLine(X(4), Y(2), X(2), Y(4), "c-ring"));
+  s.push(svgLine(X(2), Y(4), X(0), Y(2), "c-ring"), svgLine(X(0), Y(2), X(2), Y(0), "c-ring"));
+  s.push(svgLine(X(0), Y(0), X(4), Y(4), "c-cusp"), svgLine(X(4), Y(0), X(0), Y(4), "c-cusp"));
+  const byHouse = {};
+  planets.forEach(p => { (byHouse[houseOfLonJS(p.lon, cusps)] = byHouse[houseOfLonJS(p.lon, cusps)] || []).push(p); });
+  for (let h = 1; h <= 12; h++) {
+    const poly = SVG_SQUARE_REGIONS[h];
+    const mx = poly.reduce((a, v) => a + v[0], 0) / poly.length, my = poly.reduce((a, v) => a + v[1], 0) / poly.length;
+    const here = (byHouse[h] || []).sort((a, b) => norm360(a.lon - cusps[h - 1]) - norm360(b.lon - cusps[h - 1]));
+    const cols = here.length > 3 ? 2 : 1;
+    const rows = Math.ceil(here.length / cols);
+    const lineH = 17;
+    const top = Y(my) - (rows * lineH) / 2;
+    s.push(svgText(X(mx), top - 2, "t-house", `${h} · ${chartDegSign(cusps[h - 1])}`));
+    here.forEach((p, i) => {
+      const col = cols === 1 ? 0 : (i % 2 === 0 ? -1 : 1);
+      const row = cols === 1 ? i : Math.floor(i / 2);
+      s.push(`<g><title>${escHtml(p.name)} ${escHtml(fmtLon(p.lon))}</title>${svgText(X(mx) + col * 25, top + 14 + row * lineH, "t-planet", chartGlyph(p.name) + " " + chartDegSign(p.lon))}</g>`);
+    });
+  }
+  s.push(svgText(x0 - 4, Y(2), "t-axis", "ASC", "end"), svgText(X(4) + 4, Y(2), "t-axis", "DSC", "start"));
+  s.push(svgText(X(2), y0 - 12, "t-axis", "MC"), svgText(X(2), Y(4) + 13, "t-axis", "IC"));
+  const axes = [];
+  if (Number.isFinite(o.asc)) axes.push(`ASC ${fmtLon(o.asc)}`);
+  if (Number.isFinite(o.mc)) axes.push(`MC ${fmtLon(o.mc)}`);
+  if (axes.length) s.push(svgText(X(2), Y(4) + 32, "t-cusp", axes.join("  ·  ")));
+  if (o.title) s.push(svgText(X(2), Y(4) + 50, "t-title", String(o.title)));
+  return `<svg class="sidera-chart" viewBox="0 0 428 460" role="img" aria-label="${escHtml(chartAriaLabel(o, "Square (Figura Coeli)"))}"><title>${escHtml(chartAriaLabel(o, "Square (Figura Coeli)"))}</title>${s.join("")}</svg>`;
+}
+
+function renderChartSvg(o = {}) {
+  const cusps = chartCusps(o);
+  const planets = chartPlanets(o.planets);
+  const style = String(o.style || "wheel").toLowerCase();
+  if (style === "square" && cusps) return chartSquareSvg(o, cusps, planets);
+  return chartWheelSvg(o, cusps, planets);
+}
+
+function chartBoxHtml(o = {}) {
+  const cusps = chartCusps(o);
+  const wheel = renderChartSvg({ ...o, style: "wheel" });
+  const cap = o.caption ? `<p class="chart-caption">${escHtml(o.caption)}</p>` : "";
+  if (!cusps) return `<div class="chart-box"><div class="chart-view">${wheel}</div>${cap}</div>`;
+  const square = renderChartSvg({ ...o, style: "square" });
+  return `<div class="chart-box" data-chart-box>` +
+    `<div class="chart-toolbar"><span class="presets-label">Diagram:</span>` +
+    `<div class="chart-toggle" role="group" aria-label="Chart style">` +
+    `<button type="button" class="active" data-chart-style="wheel" aria-pressed="true">Wheel</button>` +
+    `<button type="button" data-chart-style="square" aria-pressed="false">Square</button></div>` +
+    `<button type="button" class="btn ghost" data-download-svg>Download SVG</button></div>` +
+    `<div class="chart-view" data-style="wheel">${wheel}</div>` +
+    `<div class="chart-view" data-style="square" hidden>${square}</div>${cap}</div>`;
+}
+
+/* --- v0.3 HISTORICAL HOUSES & J. D. NORTH INVERTER (mirrors sidera.houses) --- */
+const HOUSE_SYSTEMS_JS = ["whole_sign", "equal", "porphyry", "alcabitius", "campanus", "regiomontanus", "placidus", "equatorial"];
+const HOUSE_SYSTEM_LABELS_JS = {
+  whole_sign: "Whole Sign (Hellenistic zodia)",
+  equal: "Equal from Ascendant (Ptolemy / Firmicus)",
+  porphyry: "Porphyry (Ecliptic Quadrant Trisection)",
+  alcabitius: "Alcabitius (Declination / ASC Semi-Arc)",
+  campanus: "Campanus (Prime-Vertical Trisection)",
+  regiomontanus: "Regiomontanus (Rational / Equatorial Horizon)",
+  placidus: "Placidus (Temporal-Hour Semi-Arc)",
+  equatorial: "Equatorial / Meridian (Regiomontanus Prob. XV)",
+};
+
+function eclipticFromRaJS(raDeg, eps) { return mcFromRamc(raDeg, eps); }
+
+function ascDiffJS(decDeg, latDeg) {
+  let val = Math.tan(rad(decDeg)) * Math.tan(rad(latDeg));
+  if (Math.abs(val) > 1.0) {
+    if (Math.abs(val) <= 1.0 + 1e-12) val = Math.sign(val);
+    else return null;
+  }
+  return deg(Math.asin(val));
+}
+
+function placidusCuspJS(ramc, lat, eps, frac, diurnal) {
+  let ra = diurnal ? norm360(ramc + frac * 90.0) : norm360(ramc + 180.0 - frac * 90.0);
+  for (let i = 0; i < 120; i++) {
+    const lam = eclipticFromRaJS(ra, eps);
+    const ad = ascDiffJS(decOf(lam, eps), lat);
+    if (ad === null) throw new Error(`Placidus cusps are not defined at polar latitude ${lat.toFixed(2)}° (obliquity ${eps.toFixed(2)}°).`);
+    const raNew = diurnal ? norm360(ramc + frac * (90.0 + ad)) : norm360(ramc + 180.0 - frac * (90.0 - ad));
+    if (Math.abs(signedDiff(raNew, ra)) < 1e-13) { ra = raNew; break; }
+    ra = raNew;
+  }
+  return eclipticFromRaJS(ra, eps);
+}
+
+function placidusCuspPoleJS(cuspLon, lat, eps, frac) {
+  const dec = decOf(cuspLon, eps);
+  if (Math.abs(dec) < 1e-6) return deg(Math.atan(frac * Math.tan(rad(lat))));
+  const ad = ascDiffJS(dec, lat);
+  if (ad === null) return null;
+  return deg(Math.atan(Math.sin(rad(frac * ad)) / Math.tan(rad(dec))));
+}
+
+function computeHousesJS(ramcIn, lat, eps = 23.5, system = "regiomontanus") {
+  if (!HOUSE_SYSTEMS_JS.includes(system)) throw new Error(`Unknown house system "${system}".`);
+  if (!(lat >= -89.9 && lat <= 89.9)) throw new Error(`Latitude must be in [-89.9, 89.9], got ${lat}.`);
+  if (!(eps >= 0.1 && eps <= 45.0)) throw new Error(`Obliquity must be in [0.1, 45.0], got ${eps}.`);
+  if (!Number.isFinite(ramcIn)) throw new Error("RAMC must be finite.");
+  const ramc = norm360(ramcIn);
+  const mc = eclipticFromRaJS(ramc, eps);
+  const ic = norm360(mc + 180.0);
+  const asc = ascFromOa(ramc + 90.0, lat, eps);
+  const dsc = norm360(asc + 180.0);
+  let c = new Array(12).fill(0);
+  const poles = { 1: lat, 7: lat, 4: 0.0, 10: 0.0 };
+  const opp = () => {
+    c[4] = norm360(c[10] + 180.0); c[5] = norm360(c[11] + 180.0);
+    c[7] = norm360(c[1] + 180.0); c[8] = norm360(c[2] + 180.0);
+  };
+  if (system === "whole_sign") {
+    const s0 = Math.floor(asc / 30.0) * 30.0;
+    c = Array.from({ length: 12 }, (_, i) => norm360(s0 + 30.0 * i));
+  } else if (system === "equal") {
+    c = Array.from({ length: 12 }, (_, i) => norm360(asc + 30.0 * i));
+  } else if (system === "porphyry") {
+    const q1 = norm360(ic - asc), q4 = norm360(asc - mc);
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    c[1] = norm360(asc + q1 / 3.0); c[2] = norm360(asc + 2.0 * q1 / 3.0);
+    c[10] = norm360(mc + q4 / 3.0); c[11] = norm360(mc + 2.0 * q4 / 3.0);
+    opp();
+  } else if (system === "equatorial") {
+    c[9] = mc;
+    for (let offset = 0; offset < 12; offset++) c[(9 + offset) % 12] = eclipticFromRaJS(ramc + 30.0 * offset, eps);
+    for (let h = 1; h <= 12; h++) poles[h] = 0.0;
+  } else if (system === "alcabitius") {
+    const raAsc = raOf(asc, eps), decAsc = decOf(asc, eps);
+    const adAsc = ascDiffJS(decAsc, lat);
+    if (adAsc === null) throw new Error(`Alcabitius is not defined at polar latitude ${lat.toFixed(2)}°.`);
+    const dsa = 90.0 + adAsc, nsa = 90.0 - adAsc;
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    c[10] = eclipticFromRaJS(ramc + dsa / 3.0, eps);
+    c[11] = eclipticFromRaJS(ramc + 2.0 * dsa / 3.0, eps);
+    c[1] = eclipticFromRaJS(raAsc + nsa / 3.0, eps);
+    c[2] = eclipticFromRaJS(raAsc + 2.0 * nsa / 3.0, eps);
+    opp();
+  } else if (system === "regiomontanus") {
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    for (const [idx, hEq] of [[10, 30.0], [11, 60.0], [1, 120.0], [2, 150.0]]) {
+      const phiH = deg(Math.atan(Math.sin(rad(hEq)) * Math.tan(rad(lat))));
+      c[idx] = ascFromOa(ramc + hEq, phiH, eps);
+      poles[idx + 1] = Math.abs(phiH);
+      poles[((idx + 6) % 12) + 1] = Math.abs(phiH);
+    }
+    opp();
+  } else if (system === "campanus") {
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    for (const [idx, hPv] of [[10, 30.0], [11, 60.0], [1, 120.0], [2, 150.0]]) {
+      const aEq = deg(Math.atan2(Math.sin(rad(hPv)) * Math.cos(rad(lat)), Math.cos(rad(hPv))));
+      const phiC = deg(Math.asin(Math.sin(rad(hPv)) * Math.sin(rad(lat))));
+      c[idx] = ascFromOa(ramc + aEq, phiC, eps);
+      poles[idx + 1] = Math.abs(phiC);
+      poles[((idx + 6) % 12) + 1] = Math.abs(phiC);
+    }
+    opp();
+  } else if (system === "placidus") {
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    c[10] = placidusCuspJS(ramc, lat, eps, 1.0 / 3.0, true);
+    c[11] = placidusCuspJS(ramc, lat, eps, 2.0 / 3.0, true);
+    c[1] = placidusCuspJS(ramc, lat, eps, 2.0 / 3.0, false);
+    c[2] = placidusCuspJS(ramc, lat, eps, 1.0 / 3.0, false);
+    opp();
+    for (const [h, frac] of [[11, 1 / 3], [5, 1 / 3], [3, 1 / 3], [9, 1 / 3], [12, 2 / 3], [6, 2 / 3], [2, 2 / 3], [8, 2 / 3]]) {
+      const pv = placidusCuspPoleJS(c[h - 1], lat, eps, frac);
+      if (pv !== null) poles[h] = Math.abs(pv);
+    }
+  }
+  return { system, ramc, lat, eps, asc, mc, cusps: c, poles };
+}
+
+function computeHousesFromAscMcJS(asc, mc, eps = 23.5, system = "regiomontanus") {
+  const sol = solveLat(norm360(asc), norm360(mc), eps);
+  if (!sol.feasible || sol.lat === null) throw new Error(`Cannot compute houses: (ASC=${fmtLon(asc)}, MC=${fmtLon(mc)}) is geometrically infeasible: ${sol.note}`);
+  return computeHousesJS(sol.ramc, sol.lat, eps, system);
+}
+
+function goldenMinJS(fn, lo, hi, iters = 40) {
+  const phi = (Math.sqrt(5.0) - 1.0) / 2.0;
+  let a = lo, b = hi;
+  let c = b - phi * (b - a), d = a + phi * (b - a);
+  let fc = fn(c), fd = fn(d);
+  for (let i = 0; i < iters; i++) {
+    if (fc < fd) { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = fn(c); }
+    else { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = fn(d); }
+  }
+  const x = 0.5 * (a + b);
+  return [x, fn(x)];
+}
+
+function identifyHouseSystemJS(cuspsGiven, eps = 23.5, latitude = null, ramc = null, latBounds = [-64.0, 64.0], systems = null) {
+  const parsed = {};
+  for (const [k, v] of Object.entries(cuspsGiven)) {
+    const h = Number(k);
+    if (!Number.isInteger(h) || h < 1 || h > 12) throw new Error(`House number must be in 1..12, got ${k}.`);
+    parsed[h] = typeof v === "string" ? parseLon(v) : norm360(Number(v));
+  }
+  const hs = Object.keys(parsed).map(Number).sort((x, y) => x - y);
+  if (hs.length < 2) throw new Error("Provide at least 2 house cusps (ideally ASC, MC, and at least one intermediate cusp).");
+  let baseRamc, ascMcLat = null;
+  if (ramc !== null && ramc !== undefined) baseRamc = norm360(ramc);
+  else if (10 in parsed) baseRamc = raOf(parsed[10], eps);
+  else if (4 in parsed) baseRamc = norm360(raOf(parsed[4], eps) - 180.0);
+  else throw new Error("Cannot infer RAMC without House 10 (MC), House 4 (IC), or an explicit RAMC.");
+  if (1 in parsed && (10 in parsed || 4 in parsed)) {
+    const mcVal = (10 in parsed) ? parsed[10] : norm360(parsed[4] + 180.0);
+    const sol = solveLat(parsed[1], mcVal, eps);
+    if (sol.feasible && sol.lat !== null) ascMcLat = sol.lat;
+  }
+  const targets = systems || HOUSE_SYSTEMS_JS;
+  const fits = [];
+  for (const sys of targets) {
+    const evalAtLat = phiTry => {
+      let hc;
+      try { hc = computeHousesJS(baseRamc, phiTry, eps, sys); } catch (e) { return [1e9, null]; }
+      const errs = hs.map(h => signedDiff(parsed[h], hc.cusps[h - 1]));
+      return [Math.sqrt(errs.reduce((a, e) => a + e * e, 0) / errs.length), hc];
+    };
+    let bestLat, bestRms, bestHc, note;
+    if (latitude !== null && latitude !== undefined) {
+      bestLat = latitude;
+      [bestRms, bestHc] = evalAtLat(bestLat);
+      note = `Evaluated at fixed latitude ${latitude.toFixed(2)}°`;
+    } else {
+      const [lo, hi] = latBounds;
+      let bestCoarseLat = ascMcLat !== null ? ascMcLat : 36.0;
+      let bestCoarseRms = 1e9;
+      const steps = Math.max(12, pyRound(hi - lo));
+      for (let i = 0; i <= steps; i++) {
+        const phiG = lo + (hi - lo) * i / steps;
+        const [rG] = evalAtLat(phiG);
+        if (rG < bestCoarseRms) { bestCoarseRms = rG; bestCoarseLat = phiG; }
+      }
+      if (ascMcLat !== null && lo <= ascMcLat && ascMcLat <= hi) {
+        const [rExact] = evalAtLat(ascMcLat);
+        if (rExact < bestCoarseRms) { bestCoarseRms = rExact; bestCoarseLat = ascMcLat; }
+      }
+      const winLo = Math.max(lo, bestCoarseLat - 2.0), winHi = Math.min(hi, bestCoarseLat + 2.0);
+      [bestLat] = goldenMinJS(x => evalAtLat(x)[0], winLo, winHi, 36);
+      [bestRms, bestHc] = evalAtLat(bestLat);
+      note = `Best-fit latitude ${bestLat.toFixed(2)}°`;
+      if (ascMcLat !== null) note += ` (ASC/MC exact: ${ascMcLat.toFixed(2)}°)`;
+    }
+    if (bestHc === null || bestRms >= 1e8) {
+      fits.push({ system: sys, label: HOUSE_SYSTEM_LABELS_JS[sys], feasible: false, impliedLat: bestLat, impliedRamc: baseRamc, rms: 999.0, maxAbs: 999.0, residuals: {}, computed: {}, note: "Infeasible at target latitude (polar singularity)." });
+      continue;
+    }
+    const residuals = {}, computed = {};
+    hs.forEach(h => { residuals[h] = signedDiff(parsed[h], bestHc.cusps[h - 1]); computed[h] = bestHc.cusps[h - 1]; });
+    const maxErr = Math.max(...hs.map(h => Math.abs(residuals[h])));
+    fits.push({ system: sys, label: HOUSE_SYSTEM_LABELS_JS[sys], feasible: true, impliedLat: bestLat, impliedRamc: baseRamc, rms: bestRms, maxAbs: maxErr, residuals, computed, note });
+  }
+  fits.sort((a, b) => (a.feasible === b.feasible ? 0 : (a.feasible ? -1 : 1)) || a.rms - b.rms || a.maxAbs - b.maxAbs);
+  return { givenCusps: parsed, eps, ascMcLat, ramc: baseRamc, rankings: fits };
+}
+
+const HOUSE_PRESETS_JS = {
+  regiomontanus1559: {
+    label: "Regiomontanus, Tabulae Directionum Prob. XIV (1467 / Tübingen 1559, p. 39)",
+    ramc: "82;10", lat: 48.0, eps: 23.5, system: "regiomontanus",
+    printed: { 10: "22°40′ Gemini", 11: "01°28′ Leo", 12: "01°04′ Virgo", 1: "24°14′ Virgo", 2: "17°01′ Libra", 3: "15°24′ Scorpio" },
+    note: "Regiomontanus worked with integer-degree poles (29° and 44°) where exact poles are 29°02′ and 43°53′.",
+  },
+  partridge_cromwell: {
+    label: "John Partridge (1790, p. 183), Oliver Cromwell nativity, Huntingdon",
+    ramc: "67.2", lat: 52.0 + 22.0 / 60.0, eps: 23.5, system: "placidus",
+    printedPoles: { 1: 52 + 22 / 60, 2: 41 + 44 / 60, 12: 41 + 44 / 60, 3: 24 + 8 / 60, 11: 24 + 8 / 60 },
+    note: "Partridge tabulates Huntingdon Placidus house poles: 1st 52°22′, 2nd/12th 41°44′, 3rd/11th 24°08′.",
+  },
+  morin1661: {
+    label: "J.-B. Morin, Astrologia Gallica Book XVII (1661, pp. 479/484), Paris",
+    ramc: "284;27", lat: 48.0 + 50.0 / 60.0, eps: 23.5, system: "regiomontanus",
+    note: "Morin's Paris comparison of rational (Regiomontanus) and Campanus cusps.",
+  },
+  morin1661_campanus: {
+    label: "J.-B. Morin, Astrologia Gallica Book XVII (1661), Paris, Campanus contrast",
+    ramc: "284;27", lat: 48.0 + 50.0 / 60.0, eps: 23.5, system: "campanus",
+    note: "Same Paris nativity divided by Campanus' prime-vertical method.",
+  },
+};
+
+function matchHousePreset(ramc, lat, eps, system) {
+  for (const [key, p] of Object.entries(HOUSE_PRESETS_JS)) {
+    if (p.system === system && Math.abs(parseSexagOrNum(p.ramc) - ramc) < 1e-9 && Math.abs(p.lat - lat) < 1e-9 && Math.abs(p.eps - eps) < 1e-9) return { key, preset: p };
+  }
+  return null;
+}
+function parseSexagOrNum(s) { return String(s).includes(";") ? parseSexagJS(s) : Number(s); }
+
+const HOUSE_INV_PRESETS_JS = {
+  regiomontanus1559: "10 = 22° Gemini 40'\n11 = 1° Leo 28'\n12 = 1° Virgo 04'\n1 = 24° Virgo 14'\n2 = 17° Libra 01'\n3 = 15° Scorpio 24'",
+};
+
+function houseCuspsTableRows(hc, matched) {
+  let rows = "";
+  const printedParsed = matched && matched.preset.printed ? Object.fromEntries(Object.entries(matched.preset.printed).map(([h, v]) => [h, parseLon(v)])) : null;
+  for (let h = 1; h <= 12; h++) {
+    const pole = hc.poles[h];
+    let printedCell = "", resCell = "";
+    if (printedParsed) {
+      if (printedParsed[h] !== undefined) {
+        const r = signedDiff(printedParsed[h], hc.cusps[h - 1]) * 60;
+        printedCell = `<td class="mono">${escHtml(fmtLon(printedParsed[h]))}</td>`;
+        resCell = `<td class="mono">${fsgn(r, 1)}′</td>`;
+      } else { printedCell = `<td class="mono">—</td>`; resCell = `<td class="mono">—</td>`; }
+    }
+    rows += `<tr><td class="mono">${h}</td><td class="mono"><strong>${escHtml(fmtLon(hc.cusps[h - 1]))}</strong></td><td class="mono">${fnum(hc.cusps[h - 1], 4)}°</td><td class="mono">${pole === undefined ? "—" : fnum(pole, 2) + "°"}</td>${printedCell}${resCell}</tr>`;
+  }
+  return { rows, hasPrinted: !!printedParsed };
+}
+
+function houseFootnoteText(hc, matched) {
+  const bits = [];
+  bits.push(`${FOOTNOTE_TAG}, houses: ${HOUSE_SYSTEM_LABELS_JS[hc.system]}; φ = ${latLabel(hc.lat)}, RAMC = ${fnum(hc.ramc, 4)}° (${formatSexagJS(hc.ramc, 1)}), ε = ${fnum(hc.eps, 4)}°`);
+  bits.push(`ASC ${fmtLon(hc.asc)}, MC ${fmtLon(hc.mc)}`);
+  bits.push(`cusps 1–12: ${hc.cusps.map(c => fmtLon(c)).join("; ")}`);
+  const pk = Object.keys(hc.poles).map(Number).sort((a, b) => a - b).filter(k => [2, 3, 11, 12].includes(k));
+  if (pk.length && hc.system !== "whole_sign" && hc.system !== "equal" && hc.system !== "porphyry" && hc.system !== "alcabitius") {
+    bits.push(`house poles ${pk.map(k => `H${k} ${fnum(hc.poles[k], 2)}°`).join(", ")}`);
+  }
+  if (matched && matched.preset.printed) {
+    const maxRes = Math.max(...Object.entries(matched.preset.printed).map(([h, v]) => Math.abs(signedDiff(parseLon(v), hc.cusps[Number(h) - 1]) * 60)));
+    bits.push(`reproducing ${matched.preset.label}; maximum residual against the printed cusps ${fnum(maxRes, 1)}′`);
+  } else if (matched) {
+    bits.push(`reproducing ${matched.preset.label}`);
+  }
+  return bits.join("; ") + ". Spherical trigonometry in double precision; browser and Python results agree to better than 1e-7°.";
+}
+
+function runHousesCompute() {
+  const out = document.getElementById("houses-out");
+  try {
+    const ramc = parseAngleLoose(document.getElementById("houses-ramc").value, "RAMC");
+    const lat = parseStrictFloat(document.getElementById("houses-lat").value, "Latitude φ", -89.9, 89.9);
+    const eps = parseStrictFloat(document.getElementById("houses-eps").value, "Obliquity ε", 0.1, 45.0);
+    const system = document.getElementById("houses-system").value;
+    const hc = computeHousesJS(ramc, lat, eps, system);
+    const matched = matchHousePreset(norm360(ramc), lat, eps, system);
+    const { rows, hasPrinted } = houseCuspsTableRows(hc, matched);
+    let compareRows = "";
+    for (const sys of HOUSE_SYSTEMS_JS) {
+      try {
+        const h2 = computeHousesJS(ramc, lat, eps, sys);
+        compareRows += `<tr${sys === system ? ' style="background:var(--accent-soft);"' : ""}><td>${escHtml(HOUSE_SYSTEM_LABELS_JS[sys])}</td>${[10, 11, 12, 1, 2, 3].map(h => `<td class="mono">${escHtml(fmtLon(h2.cusps[h - 1]))}</td>`).join("")}</tr>`;
+      } catch (e) {
+        compareRows += `<tr><td>${escHtml(HOUSE_SYSTEM_LABELS_JS[sys])}</td><td colspan="6">Not defined at this latitude.</td></tr>`;
+      }
+    }
+    const note = matched ? `<div class="callout ok"><strong>${escHtml(matched.preset.label)}</strong><br>${escHtml(matched.preset.note)}</div>` : "";
+    const chart = chartBoxHtml({
+      asc: hc.asc, mc: hc.mc, cusps: hc.cusps, planets: [],
+      title: `${HOUSE_SYSTEM_LABELS_JS[system]} · φ ${latLabel(lat)}`,
+      caption: `${HOUSE_SYSTEM_LABELS_JS[system]}; RAMC ${fnum(hc.ramc, 2)}°, ε ${fnum(eps, 2)}°.`,
+    });
+    out.innerHTML = `${note}<div class="callout ok"><strong>ASC:</strong> <code>${escHtml(fmtLon(hc.asc))}</code> · <strong>MC:</strong> <code>${escHtml(fmtLon(hc.mc))}</code> · <strong>RAMC:</strong> <code>${fnum(hc.ramc, 4)}°</code> · <strong>System:</strong> ${escHtml(HOUSE_SYSTEM_LABELS_JS[system])}</div>` +
+      chart +
+      `<div class="table-wrap"><table><thead><tr><th>House</th><th>Cusp</th><th>Decimal</th><th>Pole φₚ</th>${hasPrinted ? "<th>Printed</th><th>Printed − computed</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>` +
+      `<h3>All Eight Systems Compared (Cusps 10, 11, 12, 1, 2, 3)</h3><div class="table-wrap"><table><thead><tr><th>System</th><th>10</th><th>11</th><th>12</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>${compareRows}</tbody></table></div>` +
+      footnoteHtml(houseFootnoteText(hc, matched));
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function loadHousePreset(key) {
+  const p = HOUSE_PRESETS_JS[key];
+  if (!p) return;
+  document.getElementById("houses-ramc").value = p.ramc;
+  document.getElementById("houses-lat").value = p.lat;
+  document.getElementById("houses-eps").value = p.eps;
+  document.getElementById("houses-system").value = p.system;
+  runHousesCompute();
+}
+
+function runHouseInverter() {
+  const out = document.getElementById("houses-inv-out");
+  try {
+    const lines = String(document.getElementById("houses-inv-input").value ?? "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+    if (!lines.length) throw new Error("Enter at least two House = Longitude rows.");
+    const cusps = {};
+    lines.forEach(l => {
+      const i = l.indexOf("=");
+      if (i < 0) throw new Error(`Expected House = Longitude in "${l}".`);
+      const h = parseStrictInt(l.slice(0, i), "House number", 1, 12);
+      if (h in cusps) throw new Error(`Duplicate house ${h}.`);
+      cusps[h] = parseLon(l.slice(i + 1).trim());
+    });
+    const eps = parseStrictFloat(document.getElementById("houses-inv-eps").value, "Obliquity ε", 0.1, 45.0);
+    const latRaw = String(document.getElementById("houses-inv-lat").value ?? "").trim();
+    const lat = latRaw === "" ? null : parseStrictFloat(latRaw, "Latitude φ", -89.9, 89.9);
+    const rep = identifyHouseSystemJS(cusps, eps, lat);
+    const hs = Object.keys(rep.givenCusps).map(Number).sort((a, b) => a - b);
+    const best = rep.rankings[0];
+    const rows = rep.rankings.map((r, i) => {
+      const resid = r.feasible ? hs.map(h => `${h}: ${fsgn(r.residuals[h] * 60, 1)}′`).join(" · ") : "—";
+      return `<tr${i === 0 ? ' style="background:var(--accent-soft);"' : ""}><td class="mono">${i + 1}</td><td>${escHtml(r.label)}</td><td class="mono">${r.feasible ? latLabel(r.impliedLat) : "—"}</td><td class="mono">${r.feasible ? fnum(r.rms * 60, 2) + "′" : "—"}</td><td class="mono">${r.feasible ? fnum(r.maxAbs * 60, 2) + "′" : "—"}</td><td class="mono">${escHtml(resid)}</td></tr>`;
+    }).join("");
+    const ascMc = rep.ascMcLat !== null ? ` · <strong>(ASC, MC) latitude:</strong> <code>${latLabel(rep.ascMcLat)}</code>` : "";
+    const fn = `${FOOTNOTE_TAG}, house-system identification (after J. D. North, Horoscopes and History, 1986): ${hs.length} manuscript cusps (${hs.map(h => `H${h} ${fmtLon(rep.givenCusps[h])}`).join("; ")}) tested against eight systems at ε = ${fnum(eps, 4)}°, RAMC ${fnum(rep.ramc, 4)}°; best fit ${best.label} at φ = ${latLabel(best.impliedLat)}, RMS residual ${fnum(best.rms * 60, 2)}′, maximum ${fnum(best.maxAbs * 60, 2)}′${rep.rankings[1] && rep.rankings[1].feasible ? `; runner-up ${rep.rankings[1].label}, RMS ${fnum(rep.rankings[1].rms * 60, 2)}′` : ""}. Systems are ranked from 0°00′ outward without statistical filtering.`;
+    out.innerHTML = `<div class="callout ok"><strong>Best match:</strong> ${escHtml(best.label)} at <code>${latLabel(best.impliedLat)}</code>, RMS <code>${fnum(best.rms * 60, 2)}′</code>, maximum <code>${fnum(best.maxAbs * 60, 2)}′</code>${ascMc}<br><span class="note">RAMC read from the supplied cusps: ${fnum(rep.ramc, 4)}°.</span></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Rank</th><th>System</th><th>Fitted latitude</th><th>RMS</th><th>Max</th><th>Residuals (text − computed)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+/* --- v0.3 ZIJ SOLAR MODELS, DISHAS & van DALEN LNEC (mirrors sidera.zij) --- */
+const ZIJ_MODEL_KEYS_JS = ["ptolemy_almagest", "ptolemy_handy_tables", "khwarizmi_sindhind", "battani_sabi", "alfonsine_toledo", "ilkhani_paradosis"];
+const ZIJ_MODELS_JS = {
+  ptolemy_almagest: {
+    key: "ptolemy_almagest", name: "Ptolemy, Almagest (AD 150)", tradition: "Greek / Alexandrian",
+    epochJdNoon: 1448638.0, meridianEast: 29.90, obliquity: s60JS(23, 51, 20), obliquitySexag: "23;51,20",
+    meanSunEpoch: s60JS(330, 45), meanSunDaily: s60JS(0, 59, 8, 17, 13, 12, 31),
+    apogeeEpoch: s60JS(65, 30), apogeePrec: 0.0, ecc: s60JS(2, 29, 30), maxEq: s60JS(2, 23),
+    method: "eccentric", frame: "tropical", displacement: 0.0, trepAmp: 0.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+  ptolemy_handy_tables: {
+    key: "ptolemy_handy_tables", name: "Ptolemy, Handy Tables (Procheiroi Kanones)", tradition: "Greek / Byzantine",
+    epochJdNoon: 1603398.0, meridianEast: 29.90, obliquity: s60JS(23, 51, 20), obliquitySexag: "23;51,20",
+    meanSunEpoch: norm360(s60JS(330, 45) + 154760.0 * s60JS(0, 59, 8, 17, 13, 12, 31)), meanSunDaily: s60JS(0, 59, 8, 17, 13, 12, 31),
+    apogeeEpoch: 66.0, apogeePrec: 0.0, ecc: s60JS(2, 29, 30), maxEq: s60JS(2, 23),
+    method: "eccentric", frame: "tropical", displacement: 0.0, trepAmp: 0.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+  khwarizmi_sindhind: {
+    key: "khwarizmi_sindhind", name: "al-Khwarizmi, Zij al-Sindhind (Maslama Recension)", tradition: "Indo-Islamic / Andalusian",
+    epochJdNoon: 1948439.0, meridianEast: 75.78, obliquity: s60JS(23, 51), obliquitySexag: "23;51",
+    meanSunEpoch: s60JS(113, 25, 48), meanSunDaily: s60JS(0, 59, 8, 10, 21, 33, 30),
+    apogeeEpoch: s60JS(82, 39), apogeePrec: 0.0, ecc: s60JS(2, 20, 15), maxEq: s60JS(2, 14),
+    method: "sine", frame: "sidereal", displacement: 0.0, trepAmp: 0.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+  battani_sabi: {
+    key: "battani_sabi", name: "al-Battani, Zij al-Sabi (Raqqa, ca. AD 900)", tradition: "Abbasid / Ptolemaic Reform",
+    epochJdNoon: 2042538.0, meridianEast: 39.01, obliquity: s60JS(23, 35), obliquitySexag: "23;35",
+    meanSunEpoch: s60JS(343, 49), meanSunDaily: s60JS(0, 59, 8, 20, 46, 56, 14),
+    apogeeEpoch: s60JS(82, 17), apogeePrec: 1.0 / (66.0 * 365.25), ecc: s60JS(2, 4, 45), maxEq: s60JS(1, 59, 10),
+    method: "eccentric", frame: "tropical", displacement: 0.0, trepAmp: 0.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+  alfonsine_toledo: {
+    key: "alfonsine_toledo", name: "Alfonsine Tables (Toledo, AD 1252)", tradition: "Medieval & Renaissance Latin",
+    epochJdNoon: 2178503.0, meridianEast: -4.02, obliquity: s60JS(23, 33, 30), obliquitySexag: "23;33,30",
+    meanSunEpoch: s60JS(77, 25), meanSunDaily: s60JS(0, 59, 8, 19, 37, 19, 13, 56),
+    apogeeEpoch: s60JS(88, 40), apogeePrec: 360.0 / (49000.0 * 365.25), ecc: s60JS(2, 16), maxEq: s60JS(2, 10),
+    method: "eccentric", frame: "tropical", displacement: 0.0, trepAmp: 9.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+  ilkhani_paradosis: {
+    key: "ilkhani_paradosis", name: "Zij-i Ilkhani (Maragha 1272) / Byzantine Paradosis (1352)", tradition: "Ilkhanid Persian / Byzantine Greek",
+    epochJdNoon: 2185656.0, meridianEast: 46.29, obliquity: s60JS(23, 30), obliquitySexag: "23;30",
+    meanSunEpoch: s60JS(287, 37), meanSunDaily: s60JS(0, 59, 8, 19, 44, 10, 32),
+    apogeeEpoch: s60JS(88, 40), apogeePrec: 1.0 / (70.0 * 365.25), ecc: s60JS(2, 6, 9), maxEq: s60JS(2, 0, 30),
+    method: "eccentric", frame: "tropical", displacement: s60JS(2, 1), trepAmp: 0.0, trepPeriod: 7000.0, trepZero: 16.0,
+  },
+};
+
+function zijModelJS(model) {
+  const m = typeof model === "string" ? ZIJ_MODELS_JS[model] : model;
+  if (!m) throw new Error(`Unknown zij model "${model}".`);
+  return m;
+}
+
+function zijSolarEquationJS(anomalyDeg, model) {
+  const m = zijModelJS(model);
+  const k = rad(norm360(anomalyDeg));
+  if (m.method === "sine") return -m.maxEq * Math.sin(k);
+  const e = m.ecc;
+  return -deg(Math.atan2(e * Math.sin(k), 60.0 + e * Math.cos(k)));
+}
+
+function zijDeclinationJS(lonDeg, obliquityDeg) {
+  let val = Math.sin(rad(norm360(lonDeg))) * Math.sin(rad(obliquityDeg));
+  val = Math.max(-1.0, Math.min(1.0, val));
+  return deg(Math.asin(val));
+}
+
+function zijSolarPositionJS(jdUt, model = "ptolemy_almagest") {
+  const m = zijModelJS(model);
+  const jdLocal = jdUt + m.meridianEast / 360.0;
+  const dt = jdLocal - m.epochJdNoon;
+  const meanLon = norm360(m.meanSunEpoch + dt * m.meanSunDaily);
+  let apogee = norm360(m.apogeeEpoch + dt * m.apogeePrec);
+  if (m.trepAmp > 0.0) {
+    const yrNow = 2000.0 + (jdUt - 2451545.0) / 365.25;
+    const yrEp = 2000.0 + (m.epochJdNoon - 2451545.0) / 365.25;
+    const trepNow = m.trepAmp * Math.sin(2.0 * Math.PI * (yrNow - m.trepZero) / m.trepPeriod);
+    const trepEp = m.trepAmp * Math.sin(2.0 * Math.PI * (yrEp - m.trepZero) / m.trepPeriod);
+    apogee = norm360(apogee + (trepNow - trepEp));
+  }
+  const anomaly = norm360(meanLon - apogee);
+  const eq = zijSolarEquationJS(anomaly, m);
+  const displaced = m.displacement > 0.0 ? eq + m.displacement : null;
+  const trueLon = norm360(meanLon + eq);
+  const dec = zijDeclinationJS(trueLon, m.obliquity);
+  return { modelKey: m.key, modelName: m.name, jd: jdUt, meanLon, apogee, anomaly, equation: eq, displacedEquation: displaced, trueLon, declination: dec, frame: m.frame };
+}
+
+function compareZijSolarJS(jdUt, referenceSkyLon = null) {
+  const rows = ZIJ_MODEL_KEYS_JS.map(k => {
+    const r = zijSolarPositionJS(jdUt, k);
+    if (referenceSkyLon !== null && referenceSkyLon !== undefined) r.diffVsSky = signedDiff(r.trueLon, referenceSkyLon);
+    return r;
+  });
+  if (referenceSkyLon !== null && referenceSkyLon !== undefined) rows.sort((a, b) => Math.abs(a.diffVsSky) - Math.abs(b.diffVsSky));
+  return rows;
+}
+
+function gauricoPrecession1530JS(ptolemyStarLon) { return norm360(ptolemyStarLon + s60JS(19, 50)); }
+
+function classifyTableResidualJS(residualArcmin, quantumArcmin = 1.0, scribalThresholdArcmin = 15.0) {
+  const a = Math.abs(residualArcmin);
+  if (a <= 0.55 * quantumArcmin) return "exact";
+  if (a <= 1.55 * quantumArcmin) return "rounding";
+  if (a <= scribalThresholdArcmin) return "computational";
+  return "scribal";
+}
+
+function fitObliquityFromDeclinationsJS(entries, quantumArcmin = 1.0, epsMin = 23.25, epsMax = 24.05, stepArcsec = 10.0) {
+  if (entries.length < 2) throw new Error("Provide at least 2 (longitude, declination) entries.");
+  if (!(quantumArcmin > 0)) throw new Error(`Table quantum must be above 0 (got ${quantumArcmin}).`);
+  const qDeg = quantumArcmin / 60.0, stepDeg = stepArcsec / 3600.0;
+  const nSteps = Math.max(2, pyRound((epsMax - epsMin) / stepDeg));
+  const evalEps = eps => {
+    let errCnt = 0, ss = 0.0;
+    for (const [lam, textDec] of entries) {
+      const pred = zijDeclinationJS(lam, eps);
+      const predRounded = pyRound(pred / qDeg) * qDeg;
+      const diff = textDec - pred;
+      ss += diff * diff;
+      if (Math.abs(textDec - predRounded) > 0.55 * qDeg) errCnt += 1;
+    }
+    return [errCnt, ss];
+  };
+  let bestLsqEps = epsMin, bestLsqSs = 1e18, bestLnecErr = entries.length + 1, lnecCandidates = [];
+  for (let i = 0; i <= nSteps; i++) {
+    const eps = epsMin + i * stepDeg;
+    const [errCnt, ss] = evalEps(eps);
+    if (ss < bestLsqSs) { bestLsqSs = ss; bestLsqEps = eps; }
+    if (errCnt < bestLnecErr) { bestLnecErr = errCnt; lnecCandidates = [[eps, ss]]; }
+    else if (errCnt === bestLnecErr) lnecCandidates.push([eps, ss]);
+  }
+  const lnecEps = lnecCandidates[Math.floor(lnecCandidates.length / 2)][0];
+  const rows = [];
+  const counts = { exact: 0, rounding: 0, computational: 0, scribal: 0 };
+  let sqSum = 0.0;
+  for (const [lam, textDec] of entries) {
+    const pred = zijDeclinationJS(lam, lnecEps);
+    const resArcmin = (textDec - pred) * 60.0;
+    const cls = classifyTableResidualJS(resArcmin, quantumArcmin);
+    counts[cls] += 1;
+    sqSum += resArcmin * resArcmin;
+    rows.push({ argument: lam, text: textDec, model: pred, residualArcmin: resArcmin, cls });
+  }
+  const ranks = [];
+  const seen = new Set();
+  for (const key of ZIJ_MODEL_KEYS_JS) {
+    const m = ZIJ_MODELS_JS[key];
+    if (seen.has(m.obliquitySexag)) continue;
+    seen.add(m.obliquitySexag);
+    const [errCnt] = evalEps(m.obliquity);
+    ranks.push({ key, sexag: m.obliquitySexag, diffArcmin: Math.abs(m.obliquity - lnecEps) * 60.0, exact: entries.length - errCnt });
+  }
+  ranks.sort((a, b) => (b.exact - a.exact) || (a.diffArcmin - b.diffArcmin));
+  return {
+    nEntries: entries.length, quantumArcmin, lsqEps: bestLsqEps, lnecEps,
+    lnecExact: entries.length - bestLnecErr, lnecErr: bestLnecErr,
+    rmsArcmin: Math.sqrt(sqSum / entries.length), counts, nearest: ranks, rows,
+  };
+}
+
+function fitSolarEquationTableJS(entries, quantumArcmin = 1.0) {
+  if (entries.length < 3) throw new Error("Provide at least 3 (anomaly, value) entries.");
+  const qDeg = quantumArcmin / 60.0;
+  const vals = entries.map(e => e[1]);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  let disp = 0.0;
+  if (minV >= -0.05 && maxV > 2.8) disp = 0.5 * (minV + maxV);
+  const centered = entries.map(([k, v]) => [k, v - disp]);
+  const predictAt = (method, qmax, eR60, kDeg) => {
+    const kr = rad(norm360(kDeg));
+    return method === "sine" ? -qmax * Math.sin(kr) : -deg(Math.atan2(eR60 * Math.sin(kr), 60.0 + eR60 * Math.cos(kr)));
+  };
+  let best = null;
+  for (const method of ["eccentric", "sine"]) {
+    const nStep = pyRound((2.6 - 1.5) * 360);
+    for (let step = 0; step <= nStep; step++) {
+      const qmax = 1.5 + step / 360.0;
+      const eR60 = 60.0 * Math.sin(rad(qmax));
+      let errCnt = 0, ss = 0.0;
+      for (const [kDeg, y] of centered) {
+        let pred = predictAt(method, qmax, eR60, kDeg);
+        if (Math.abs(y - pred) > Math.abs(y + pred)) pred = -pred;
+        const predR = pyRound(pred / qDeg) * qDeg;
+        const d = y - pred;
+        ss += d * d;
+        if (Math.abs(y - predR) > 0.55 * qDeg) errCnt += 1;
+      }
+      if (best === null || errCnt < best.errCnt || (errCnt === best.errCnt && ss < best.ss)) best = { errCnt, ss, method, qmax };
+    }
+  }
+  const eR60 = 60.0 * Math.sin(rad(best.qmax));
+  const rows = [];
+  const counts = { exact: 0, rounding: 0, computational: 0, scribal: 0 };
+  for (const [kDeg, origV] of entries) {
+    const y = origV - disp;
+    let pred = predictAt(best.method, best.qmax, eR60, kDeg);
+    if (Math.abs(y - pred) > Math.abs(y + pred)) pred = -pred;
+    const resArcmin = (y - pred) * 60.0;
+    const cls = classifyTableResidualJS(resArcmin, quantumArcmin);
+    counts[cls] += 1;
+    rows.push({ argument: kDeg, text: origV, model: pred + disp, residualArcmin: resArcmin, cls });
+  }
+  const ranks = ZIJ_MODEL_KEYS_JS.map(key => ({ key, sexag: formatSexagJS(ZIJ_MODELS_JS[key].maxEq, 2), diffArcmin: Math.abs(ZIJ_MODELS_JS[key].maxEq - best.qmax) * 60.0 }));
+  ranks.sort((a, b) => a.diffArcmin - b.diffArcmin);
+  return { nEntries: entries.length, displacement: disp, method: best.method, lnecMaxEq: best.qmax, lnecExact: entries.length - best.errCnt, lnecErr: best.errCnt, counts, nearest: ranks, rows };
+}
+
+const BYZANTINE_PERSIAN_GLOSSARY_JS = [
+  { greek: "ἀλμανσοῦντα", arabic_persian: "al-mabsūṭa", meaning: "collected / single-year mean motion table" },
+  { greek: "ἀλουασάτ", arabic_persian: "al-wasaṭ", meaning: "mean longitude / mean motion" },
+  { greek: "ἀλουασὰτ μουαδάλ", arabic_persian: "al-wasaṭ al-muʿaddal", meaning: "adjusted / equated mean motion" },
+  { greek: "αὔτζ", arabic_persian: "awj", meaning: "apogee" },
+  { greek: "μαρκάζ", arabic_persian: "markaz", meaning: "centrum (argument from apogee)" },
+  { greek: "χασσά", arabic_persian: "ḥiṣṣa", meaning: "anomaly (epicyclic argument)" },
+  { greek: "ταδὶλ ἀουάλ", arabic_persian: "taʿdīl awwal", meaning: "first equation (equation of center)" },
+  { greek: "ταδὶλ ἀχήρ", arabic_persian: "taʿdīl al-ākhir", meaning: "second equation (equation of anomaly)" },
+  { greek: "δακάϊκ ἀλνισπά", arabic_persian: "daqāʾiq al-nisba", meaning: "proportional minutes (interpolation factor)" },
+  { greek: "τακουήμ", arabic_persian: "taqwīm", meaning: "true longitude / ephemeris" },
+  { greek: "μπουχτ", arabic_persian: "buht", meaning: "true daily velocity" },
+  { greek: "ἀρτζ", arabic_persian: "ʿarḍ", meaning: "celestial latitude" },
+  { greek: "μέϊλ", arabic_persian: "mayl", meaning: "solar declination" },
+  { greek: "ματάλε", arabic_persian: "maṭāliʿ", meaning: "ascensions (right / oblique)" },
+  { greek: "ἰκτιλάφ", arabic_persian: "ikhtilāf", meaning: "parallax / discrepancy" },
+  { greek: "ἰτζτιμά", arabic_persian: "ijtimāʿ", meaning: "conjunction (new moon / syzygy)" },
+  { greek: "ἰστικπάλ", arabic_persian: "istiqbāl", meaning: "opposition (full moon)" },
+  { greek: "τζαζάϊρ χαλιδάτ", arabic_persian: "jazāʾir khālidāt", meaning: "Fortunate Isles (prime meridian 0°)" },
+  { greek: "Τυβήνη", arabic_persian: "Dvin / Tabrīz (72° E)", meaning: "Paradosis reference meridian (72° E of Fortunate Isles)" },
+  { greek: "ζήτζ", arabic_persian: "zīj", meaning: "astronomical handbook with numerical tables" },
+];
+
+/* --- ZIJ BROWSER HANDLERS --- */
+const ZIJ_PRESET_DATES = {
+  hadrian: [76, 1, 24, 6, "julian"],
+  antoninus: [139, 5, 17, 12, "julian"],
+  alfonso: [1252, 6, 1, 12, "julian"],
+  ilkhani: [1272, 1, 1, 12, "julian"],
+};
+
+function zijEraLabel(y, m, d, h, cal) {
+  const yl = y <= 0 ? `${1 - y} BC` : `AD ${y}`;
+  return `${yl}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} ${fnum(h, 2)} h UT (${cal})`;
+}
+
+function runZijCompare() {
+  const out = document.getElementById("zij-out");
+  try {
+    const y = parseStrictInt(document.getElementById("zij-year").value, "Year");
+    const m = parseStrictInt(document.getElementById("zij-month").value, "Month", 1, 12);
+    const d = parseStrictInt(document.getElementById("zij-day").value, "Day", 1, 31);
+    const rawH = String(document.getElementById("zij-hour").value ?? "").trim();
+    const h = rawH === "" ? 0.0 : parseStrictFloat(rawH, "Hour UT", 0, 24, true, false);
+    const cal = document.getElementById("zij-cal").value;
+    validateCalendarDate(y, m, d, cal);
+    const jd = eraToJd(cal, y, m, d, h);
+    const refRaw = String(document.getElementById("zij-ref").value ?? "").trim();
+    const ref = refRaw === "" ? null : parseLon(refRaw);
+    const rows = compareZijSolarJS(jd, ref);
+    const body = rows.map(r => {
+      const mm = ZIJ_MODELS_JS[r.modelKey];
+      return `<tr><td><strong>${escHtml(mm.name)}</strong><br><span class="note">${escHtml(mm.tradition)} · ε ${escHtml(mm.obliquitySexag)}</span></td>` +
+        `<td class="mono"><strong>${escHtml(fmtLon(r.trueLon))}</strong></td><td class="mono">${escHtml(fmtLon(r.meanLon))}</td>` +
+        `<td class="mono">${escHtml(formatSexagJS(r.equation, 2))}${r.displacedEquation !== null ? `<br>displaced ${escHtml(formatSexagJS(r.displacedEquation, 2))}` : ""}</td>` +
+        `<td class="mono">${escHtml(formatSexagJS(r.declination, 2))} (${fsgn(r.declination, 3)}°)</td>` +
+        `<td>${escHtml(r.frame)}</td>${ref !== null ? `<td class="mono">${fsgn(r.diffVsSky, 3)}°</td>` : ""}</tr>`;
+    }).join("");
+    const fn = `${FOOTNOTE_TAG}, zīj solar comparison at JD ${fnum(jd, 4)} (${zijEraLabel(y, m, d, h, cal)}): ` +
+      rows.map(r => `${ZIJ_MODELS_JS[r.modelKey].name} λ = ${fmtLon(r.trueLon)}${ref !== null ? ` (${fsgn(r.diffVsSky, 3)}° from the reference ${fmtLon(ref)})` : ""}`).join("; ") +
+      `. Parameters after Toomer 1984, van Dalen 2013 and 2018, Chabas and Goldstein 2003 and Bardi 2018; mean motion at each zīj's own meridian; the al-Khwārizmī set is sidereal, so differences from a tropical reference include its frame offset.`;
+    out.innerHTML = `<div class="callout ok"><strong>JD UT:</strong> <code>${fnum(jd, 4)}</code> · ${escHtml(zijEraLabel(y, m, d, h, cal))}${ref !== null ? ` · <strong>Reference:</strong> <code>${escHtml(fmtLon(ref))}</code> (sorted by closeness)` : ""}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Zīj parameter set</th><th>True longitude</th><th>Mean longitude</th><th>Equation (sexagesimal)</th><th>Declination</th><th>Frame</th>${ref !== null ? "<th>Δ vs reference</th>" : ""}</tr></thead><tbody>${body}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function zijDemoDeclinationTable(eps, slipIndex, slipArcmin) {
+  const lines = [];
+  let idx = 0;
+  for (let lam = 5; lam <= 90; lam += 5) {
+    let arcmin = Math.round(zijDeclinationJS(lam, eps) * 60);
+    if (idx === slipIndex) arcmin += slipArcmin;
+    lines.push(`${lam} = ${formatSexagJS(arcmin / 60, 1)}`);
+    idx += 1;
+  }
+  return lines.join("\n");
+}
+function zijDemoEquationTable(model, displaced) {
+  const m = ZIJ_MODELS_JS[model];
+  const lines = [];
+  for (let k = 15; k <= 345; k += 15) {
+    const v = zijSolarEquationJS(k, m) + (displaced ? m.displacement : 0.0);
+    lines.push(`${k} = ${formatSexagJS(Math.round(v * 60) / 60, 1)}`);
+  }
+  return lines.join("\n");
+}
+
+function classBadgeHtml(cls) {
+  const map = { exact: "ok", rounding: "tens", computational: "cursive", scribal: "rasm" };
+  return `<span class="badge ${map[cls] || "tens"}">${escHtml(cls)}</span>`;
+}
+function countsLine(counts) {
+  return ["exact", "rounding", "computational", "scribal"].map(k => `${counts[k]} ${k}`).join(", ");
+}
+
+function runZijCrack() {
+  const out = document.getElementById("zij-dec-out");
+  try {
+    const entries = parseTablePairs(document.getElementById("zij-dec-input").value, "declination");
+    const q = parseStrictFloat(document.getElementById("zij-dec-quantum").value, "Table quantum", 0, 60, false, true);
+    const rep = fitObliquityFromDeclinationsJS(entries, q);
+    const ranks = rep.nearest.map(r => `<tr><td>${escHtml(ZIJ_MODELS_JS[r.key].name)}</td><td class="mono">${escHtml(r.sexag)}</td><td class="mono">${fnum(r.diffArcmin, 2)}′</td><td class="mono">${r.exact} / ${rep.nEntries}</td></tr>`).join("");
+    const rows = rep.rows.map(r => `<tr${r.cls === "scribal" ? ' style="background:var(--accent-soft);"' : ""}><td class="mono">${fnum(r.argument, 2)}°</td><td class="mono">${escHtml(formatSexagJS(r.text, 2))}</td><td class="mono">${escHtml(formatSexagJS(r.model, 2))}</td><td class="mono">${fsgn(r.residualArcmin, 2)}′</td><td>${classBadgeHtml(r.cls)}</td></tr>`).join("");
+    const best = rep.nearest[0];
+    const fn = `${FOOTNOTE_TAG}, declination-table analysis after B. van Dalen (LNEC, least number of errors criterion): ${rep.nEntries} entries at a ${fnum(q, 2)}′ quantum give ε = ${fnum(rep.lnecEps, 4)}° (${formatSexagJS(rep.lnecEps, 2)}) with ${rep.lnecExact} of ${rep.nEntries} entries reproduced, against ${fnum(rep.lsqEps, 4)}° (${formatSexagJS(rep.lsqEps, 2)}) by least squares; residual RMS ${fnum(rep.rmsArcmin, 2)}′; classes: ${countsLine(rep.counts)}; nearest historical obliquity ${best.sexag} (${ZIJ_MODELS_JS[best.key].name}), ${fnum(best.diffArcmin, 2)}′ away. Search grid 23°15′–24°03′ in 10″ steps.`;
+    out.innerHTML = `<div class="callout ok"><strong>LNEC obliquity:</strong> <code>${formatSexagJS(rep.lnecEps, 2)}</code> (${fnum(rep.lnecEps, 4)}°) · <strong>Least squares:</strong> <code>${formatSexagJS(rep.lsqEps, 2)}</code> (${fnum(rep.lsqEps, 4)}°) · <strong>Reproduced:</strong> ${rep.lnecExact} of ${rep.nEntries} · <strong>RMS:</strong> ${fnum(rep.rmsArcmin, 2)}′<br>${escHtml(countsLine(rep.counts))}</div>` +
+      `<h3>Nearest Historical Obliquities</h3><div class="table-wrap"><table><thead><tr><th>Zīj</th><th>ε</th><th>Distance from LNEC</th><th>Entries reproduced</th></tr></thead><tbody>${ranks}</tbody></table></div>` +
+      `<h3>Entry-by-Entry Residuals</h3><div class="table-wrap"><table><thead><tr><th>Argument</th><th>Table</th><th>Model</th><th>Residual</th><th>Class</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runZijEquationCrack() {
+  const out = document.getElementById("zij-eq-out");
+  try {
+    const entries = parseTablePairs(document.getElementById("zij-eq-input").value, "equation");
+    const rep = fitSolarEquationTableJS(entries, 1.0);
+    const ranks = rep.nearest.slice(0, 3).map(r => `<tr><td>${escHtml(ZIJ_MODELS_JS[r.key].name)}</td><td class="mono">${escHtml(r.sexag)}</td><td class="mono">${fnum(r.diffArcmin, 2)}′</td></tr>`).join("");
+    const rows = rep.rows.map(r => `<tr${r.cls === "scribal" ? ' style="background:var(--accent-soft);"' : ""}><td class="mono">${fnum(r.argument, 2)}°</td><td class="mono">${escHtml(formatSexagJS(r.text, 2))}</td><td class="mono">${escHtml(formatSexagJS(r.model, 2))}</td><td class="mono">${fsgn(r.residualArcmin, 2)}′</td><td>${classBadgeHtml(r.cls)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, solar-equation table analysis: ${rep.nEntries} entries fit the ${rep.method} equation with maximum ${formatSexagJS(rep.lnecMaxEq, 2)} (${fnum(rep.lnecMaxEq, 4)}°), ${rep.lnecExact} of ${rep.nEntries} reproduced at the 1′ quantum; detected displacement ${rep.displacement > 0 ? formatSexagJS(rep.displacement, 2) + " (" + fnum(rep.displacement, 4) + "°)" : "none"}; classes: ${countsLine(rep.counts)}; nearest historical maximum ${rep.nearest[0].sexag} (${ZIJ_MODELS_JS[rep.nearest[0].key].name}). Search from 1°30′ to 2°36′ in 10″ steps.`;
+    out.innerHTML = `<div class="callout ok"><strong>Method:</strong> ${escHtml(rep.method)} · <strong>Maximum equation:</strong> <code>${formatSexagJS(rep.lnecMaxEq, 2)}</code> (${fnum(rep.lnecMaxEq, 4)}°) · <strong>Displacement:</strong> ${rep.displacement > 0 ? `<code>${formatSexagJS(rep.displacement, 2)}</code>` : "none"} · <strong>Reproduced:</strong> ${rep.lnecExact} of ${rep.nEntries}<br>${escHtml(countsLine(rep.counts))}</div>` +
+      `<h3>Nearest Historical Maxima</h3><div class="table-wrap"><table><thead><tr><th>Zīj</th><th>Maximum</th><th>Distance</th></tr></thead><tbody>${ranks}</tbody></table></div>` +
+      `<h3>Entry-by-Entry Residuals</h3><div class="table-wrap"><table><thead><tr><th>Anomaly</th><th>Table</th><th>Model</th><th>Residual</th><th>Class</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runZijSexag() {
+  const out = document.getElementById("zij-sexag-out");
+  try {
+    const raw = String(document.getElementById("zij-sexag-in").value ?? "").trim();
+    const places = parseStrictInt(document.getElementById("zij-sexag-places").value, "Fractional places", 0, 8);
+    const isSexag = raw.includes(";");
+    const dec = isSexag ? parseSexagJS(raw) : parseStrictFloat(raw, "Value");
+    const sx = formatSexagJS(dec, places);
+    const fn = `${FOOTNOTE_TAG}, DISHAS sexagesimal conversion: ${isSexag ? raw : fnum(dec, 10)} = ${isSexag ? fnum(dec, 10) : sx} in ${isSexag ? "decimal" : "semicolon-comma sexagesimal"} notation; re-formatted at ${places} fractional place${places === 1 ? "" : "s"} as ${sx} (rounding error ${Math.abs(parseSexagJS(sx) - dec).toExponential(2)} of a unit).`;
+    out.innerHTML = `<div class="callout ok"><strong>Decimal:</strong> <code>${fnum(dec, 10)}</code> · <strong>Sexagesimal (${places} places):</strong> <code>${escHtml(sx)}</code></div>` + footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function renderZijGlossary() {
+  const el = document.getElementById("zij-glossary");
+  if (!el) return;
+  el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Byzantine Greek</th><th>Arabic / Persian</th><th>Meaning</th></tr></thead><tbody>` +
+    BYZANTINE_PERSIAN_GLOSSARY_JS.map(g => `<tr><td>${escHtml(g.greek)}</td><td class="mono">${escHtml(g.arabic_persian)}</td><td>${escHtml(g.meaning)}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+}
+
+/* --- v0.4 PRIMARY DIRECTIONS (mirrors sidera.directions) --- */
+const OMEGA_EARTH_DEG_PER_MIN_JS = 360.985647366 / 1440.0;
+const TROPICAL_YEAR_DAYS_JS = 365.24219;
+const JULIAN_YEAR_DAYS_JS = 365.25;
+const NAIBOD_DEG_PER_YEAR_JS = 360.0 / TROPICAL_YEAR_DAYS_JS;
+const CARDANO_DEG_PER_YEAR_JS = 59.0 / 60.0 + 12.0 / 3600.0;
+const ANGLE_OFFSETS_JS = { ASC: 90.0, MC: 0.0, DSC: 270.0, IC: 180.0 };
+const PTOLEMAIC_ASPECTS_JS = [0.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 180.0];
+const ASPECT_NAMES_JS = {
+  0: "conjunction", 30: "semisextile", 45: "semisquare", 60: "sextile",
+  72: "quintile", 90: "square", 120: "trine", 135: "sesquiquadrate",
+  144: "biquintile", 150: "quincunx", 180: "opposition",
+};
+const POLE_SYSTEM_LABELS_JS = {
+  cardinal: "Cardinal ascensional times",
+  semi_arc: "Ptolemy–Placidus semi-arc",
+  regiomontanus: "Regiomontanus circles of position",
+};
+const MOTION_LABELS_JS = {
+  direct: "Direct",
+  converse_true: "True converse",
+  converse_prenatal: "Naive converse (negated arc)",
+};
+const TIME_KEY_LABELS_JS = {
+  naibod: "Naibod (0°59′08.33″/yr)",
+  ptolemy_equatorial: "Ptolemy (1°/tropical yr)",
+  ptolemy_julian: "Ptolemy (1°/Julian yr)",
+  ptolemy_360: "Ptolemy (1°/360 d)",
+  cardano: "Cardano (0°59′12″/yr)",
+  placidus_solar_rate: "Placidus solar RA rate",
+  custom: "Custom key",
+};
+
+function fmtDmsJS(degVal, signed = false) {
+  if (!Number.isFinite(degVal)) return "n/a";
+  let sign = "";
+  if (signed) sign = degVal >= 0 ? "+" : "−";
+  else if (degVal < 0) sign = "−";
+  const totMin = pyRound(Math.abs(degVal) * 60.0);
+  const d = Math.floor(totMin / 60), m = totMin % 60;
+  return `${sign}${d}°${String(m).padStart(2, "0")}′`;
+}
+
+function makeCircumpolarErr(msg) {
+  const err = new Error(msg);
+  err.isCircumpolar = true;
+  return err;
+}
+
+function makeChartCtxJS(opts = {}) {
+  const ramc = Number(opts.ramc);
+  const lat = Number(opts.lat);
+  const eps = opts.eps === undefined ? 23.4392911 : Number(opts.eps);
+  const ayanamsa = opts.ayanamsa === undefined ? 0.0 : Number(opts.ayanamsa);
+  if (!Number.isFinite(ramc)) throw new Error("RAMC must be finite.");
+  if (!Number.isFinite(lat) || !(lat > -89.9 && lat < 89.9)) throw new Error(`Latitude must lie strictly inside (-89.9, 89.9), got ${lat}.`);
+  if (!Number.isFinite(eps) || !(eps > 0.0 && eps < 45.0)) throw new Error(`Obliquity must lie in (0, 45), got ${eps}.`);
+  if (!Number.isFinite(ayanamsa)) throw new Error("Ayanamsa must be finite.");
+  return {
+    ramc: norm360(ramc),
+    lat,
+    eps,
+    ayanamsa,
+    jdUt: opts.jdUt ?? null,
+    sunLon: opts.sunLon ?? null,
+    sunSpeed: opts.sunSpeed ?? NAIBOD_DEG_PER_YEAR_JS,
+    label: String(opts.label || ""),
+  };
+}
+
+function makeAngleBodyJS(name) {
+  const key = String(name || "").trim().toUpperCase();
+  if (!(key in ANGLE_OFFSETS_JS)) throw new Error(`Unknown angle "${name}"; expected ASC, MC, DSC, or IC.`);
+  return { name: key, lon: 0.0, lat: 0.0, ra: null, dec: null, isAngle: true };
+}
+
+function makeBodyPosJS(name, lon = 0.0, lat = 0.0, ra = null, dec = null, isAngle = false) {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) throw new Error(`Coordinates for ${name} must be finite.`);
+  if (lat < -90.0 || lat > 90.0) throw new Error(`Latitude for ${name} must lie in [-90, 90], got ${lat}.`);
+  const hasRa = ra !== null && ra !== undefined;
+  const hasDec = dec !== null && dec !== undefined;
+  if (hasRa !== hasDec) throw new Error(`RA and Dec for ${name} must be given together.`);
+  return { name: String(name), lon: norm360(lon), lat, ra: hasRa ? norm360(ra) : null, dec: hasDec ? dec : null, isAngle: !!isAngle };
+}
+
+function angleLonInCtxJS(ctx, name) {
+  const key = String(name || "").toUpperCase();
+  const mcLon = norm360(mcFromRamc(ctx.ramc, ctx.eps) - (ctx.ayanamsa || 0.0));
+  const ascLon = norm360(ascFromRamc(ctx.ramc, ctx.lat, ctx.eps) - (ctx.ayanamsa || 0.0));
+  if (key === "ASC") return ascLon;
+  if (key === "DSC") return norm360(ascLon + 180.0);
+  if (key === "MC") return mcLon;
+  if (key === "IC") return norm360(mcLon + 180.0);
+  throw new Error(`Unknown angle "${name}".`);
+}
+
+function eclipticToEquatorialJS(lonDeg, latDeg, epsDeg) {
+  const lam = rad(norm360(lonDeg)), bet = rad(latDeg), eps = rad(epsDeg);
+  const cb = Math.cos(bet);
+  const x = cb * Math.cos(lam);
+  const y = cb * Math.sin(lam) * Math.cos(eps) - Math.sin(bet) * Math.sin(eps);
+  const z = cb * Math.sin(lam) * Math.sin(eps) + Math.sin(bet) * Math.cos(eps);
+  const rxy = Math.hypot(x, y);
+  const ra = rxy < 1e-15 ? 0.0 : norm360(deg(Math.atan2(y, x)));
+  const dec = deg(Math.atan2(z, rxy));
+  return [ra, dec];
+}
+
+function equatorialToEclipticJS(raDeg, decDeg, epsDeg) {
+  const a = rad(norm360(raDeg)), d = rad(decDeg), eps = rad(epsDeg);
+  const cd = Math.cos(d);
+  const x = cd * Math.cos(a);
+  const y = cd * Math.sin(a) * Math.cos(eps) + Math.sin(d) * Math.sin(eps);
+  const z = -cd * Math.sin(a) * Math.sin(eps) + Math.sin(d) * Math.cos(eps);
+  const rxy = Math.hypot(x, y);
+  const lon = rxy < 1e-15 ? 0.0 : norm360(deg(Math.atan2(y, x)));
+  const lat = deg(Math.atan2(z, rxy));
+  return [lon, lat];
+}
+
+function ascensionalDifferencePD(decDeg, poleDeg) {
+  const x = Math.tan(rad(poleDeg)) * Math.tan(rad(decDeg));
+  if (Math.abs(x) >= 1.0) {
+    throw makeCircumpolarErr(`Circumpolar point: |tan(${poleDeg.toFixed(4)}°) tan(${decDeg.toFixed(4)}°)| = ${Math.abs(x).toFixed(6)} ≥ 1.`);
+  }
+  return deg(Math.asin(x));
+}
+
+function semiArcsJS(decDeg, latDeg) {
+  const x = Math.tan(rad(latDeg)) * Math.tan(rad(decDeg));
+  if (x >= 1.0) return [180.0, 0.0];
+  if (x <= -1.0) return [0.0, 180.0];
+  const ad = deg(Math.asin(x));
+  return [90.0 + ad, 90.0 - ad];
+}
+
+function obliqueAscensionEqJS(raDeg, decDeg, poleDeg) {
+  return norm360(raDeg - ascensionalDifferencePD(decDeg, poleDeg));
+}
+
+function obliqueDescensionEqJS(raDeg, decDeg, poleDeg) {
+  return norm360(raDeg + ascensionalDifferencePD(decDeg, poleDeg));
+}
+
+function bodyLonInCtxJS(body, ctx) {
+  return body.isAngle ? angleLonInCtxJS(ctx, body.name) : norm360(body.lon);
+}
+
+function bodyHasOverrideJS(body) {
+  return body.ra !== null && body.ra !== undefined && body.dec !== null && body.dec !== undefined;
+}
+
+function equatorialOfJS(body, ctx, useLat = true) {
+  if (body.isAngle) return [norm360(ctx.ramc + ANGLE_OFFSETS_JS[body.name.toUpperCase()]), 0.0];
+  if (bodyHasOverrideJS(body)) return [norm360(body.ra), body.dec];
+  const lonTrop = norm360(body.lon + (ctx.ayanamsa || 0.0));
+  return eclipticToEquatorialJS(lonTrop, useLat ? (body.lat || 0.0) : 0.0, ctx.eps);
+}
+
+function promEqJS(prom, ctx, useLat = true) {
+  if (prom.isAngle) {
+    const lonTrop = norm360(angleLonInCtxJS(ctx, prom.name) + (ctx.ayanamsa || 0.0));
+    return eclipticToEquatorialJS(lonTrop, 0.0, ctx.eps);
+  }
+  return equatorialOfJS(prom, ctx, useLat);
+}
+
+function mundanePhaseJS(raDeg, decDeg, ctx, ramcOverride = null) {
+  const ramc = (ramcOverride === null || ramcOverride === undefined) ? ctx.ramc : ramcOverride;
+  const [dsa, nsa] = semiArcsJS(decDeg, ctx.lat);
+  if (dsa <= 0.0 || nsa <= 0.0) throw makeCircumpolarErr("Mundane phase is not defined for a circumpolar point.");
+  const hu = signedDiff(ramc, raDeg);
+  if (Math.abs(hu) <= dsa) return norm360(90.0 * hu / dsa);
+  const hl = signedDiff(ramc + 180.0, raDeg);
+  return norm360(180.0 + 90.0 * hl / nsa);
+}
+
+function dthetaToPhaseJS(raDeg, decDeg, psiTargetDeg, ctx) {
+  const [dsa, nsa] = semiArcsJS(decDeg, ctx.lat);
+  if (dsa <= 0.0 || nsa <= 0.0) throw makeCircumpolarErr("Mundane phase is not defined for a circumpolar point.");
+  const psi = norm360(psiTargetDeg);
+  if (psi <= 90.0 || psi >= 270.0) {
+    const s = psi <= 90.0 ? psi : psi - 360.0;
+    return norm360(raDeg + (s / 90.0) * dsa - ctx.ramc);
+  }
+  return norm360(raDeg + ((psi - 180.0) / 90.0) * nsa - norm360(ctx.ramc + 180.0));
+}
+
+function regioPoleJS(offsetDeg, latDeg) {
+  return deg(Math.atan(Math.tan(rad(latDeg)) * Math.sin(rad(offsetDeg))));
+}
+
+function regioPositionJS(raDeg, decDeg, ctx, ramcOverride = null) {
+  const ramc = (ramcOverride === null || ramcOverride === undefined) ? ctx.ramc : ramcOverride;
+  const da = rad(signedDiff(raDeg, ramc));
+  const phi = rad(ctx.lat), d = rad(decDeg);
+  const y = Math.cos(phi) * Math.cos(d) * Math.sin(da);
+  const x = Math.cos(phi) * Math.cos(d) * Math.cos(da) + Math.sin(phi) * Math.sin(d);
+  const deq = deg(Math.atan2(y, x));
+  const pole = regioPoleJS(deq, ctx.lat);
+  return [norm360(ramc + deq), pole, deq];
+}
+
+function aspectNameJS(aspectDeg) {
+  const a = signedDiff(aspectDeg, 0.0);
+  const mag = pyRound(Math.abs(a));
+  const base = ASPECT_NAMES_JS[mag] || `${Number(Math.abs(a).toPrecision(6))}°`;
+  if (mag === 0 || mag === 180) return base;
+  return `${a > 0 ? "sinister" : "dexter"} ${base}`;
+}
+
+function aspectPointJS(body, aspectDeg, rayMode = "body_lat_zero_rays", oppMode = "zero", ctx = null) {
+  const mode = String(rayMode || "body_lat_zero_rays").toLowerCase();
+  const opp = String(oppMode || "zero").toLowerCase();
+  if (mode === "in_mundo") throw new Error("In-mundo aspects are not ecliptic points; use mundaneAspectArcJS.");
+  const a = signedDiff(aspectDeg, 0.0);
+  let baseLon, beta;
+  if (body.isAngle) {
+    if (!ctx) throw new Error("Aspects of an angle need the chart context.");
+    baseLon = angleLonInCtxJS(ctx, body.name);
+    beta = 0.0;
+  } else {
+    baseLon = body.lon;
+    beta = body.lat || 0.0;
+  }
+  const isConj = Math.abs(a) < 1e-9;
+  if (isConj && bodyHasOverrideJS(body) && !body.isAngle) {
+    if (mode === "ecliptic_zero") return makeBodyPosJS(body.name, norm360(baseLon), 0.0);
+    return body;
+  }
+  let lat;
+  if (mode === "ecliptic_zero") {
+    lat = 0.0;
+  } else if (mode === "body_lat_zero_rays") {
+    if (isConj) lat = beta;
+    else if (Math.abs(Math.abs(a) - 180.0) < 1e-9) lat = opp === "negated" ? -beta : 0.0;
+    else lat = 0.0;
+  } else if (mode === "bianchini") {
+    lat = beta * Math.cos(rad(a));
+  } else {
+    throw new Error(`Unknown ray latitude mode "${rayMode}".`);
+  }
+  const name = isConj ? body.name : `${aspectNameJS(a)} ${body.name}`;
+  return makeBodyPosJS(name, norm360(baseLon + a), lat);
+}
+
+function zodiacalParallelLongitudesJS(decDeg, epsDeg, contra = false) {
+  const target = contra ? -decDeg : decDeg;
+  let s = Math.sin(rad(target)) / Math.sin(rad(epsDeg));
+  if (Math.abs(s) > 1.0 + 1e-15) return [];
+  s = Math.max(-1.0, Math.min(1.0, s));
+  const l1 = norm360(deg(Math.asin(s)));
+  const l2 = norm360(180.0 - deg(Math.asin(s)));
+  return Math.abs(signedDiff(l1, l2)) < 1e-9 ? [l1] : [l1, l2].sort((a, b) => a - b);
+}
+
+function directKernelJS(sEq, pEq, ctx, system, sAngle = null) {
+  const [sRa, sDec] = sEq, [pRa, pDec] = pEq;
+  if (system === "cardinal") {
+    if (sAngle === "MC" || sAngle === "IC") return norm360(pRa - sRa);
+    if (sAngle === "ASC") return norm360(obliqueAscensionEqJS(pRa, pDec, ctx.lat) - sRa);
+    if (sAngle === "DSC") return norm360(obliqueDescensionEqJS(pRa, pDec, ctx.lat) - sRa);
+    return norm360(obliqueAscensionEqJS(pRa, pDec, ctx.lat) - obliqueAscensionEqJS(sRa, sDec, ctx.lat));
+  }
+  if (system === "semi_arc") {
+    return dthetaToPhaseJS(pRa, pDec, mundanePhaseJS(sRa, sDec, ctx), ctx);
+  }
+  if (system === "regiomontanus") {
+    const [foot, pole] = regioPositionJS(sRa, sDec, ctx);
+    return norm360(obliqueAscensionEqJS(pRa, pDec, pole) - foot);
+  }
+  throw new Error(`Unknown pole system "${system}".`);
+}
+
+function directionArcJS(sig, prom, ctx, system = "semi_arc", motion = "direct", sigUseLat = true, promUseLat = true) {
+  const sys = String(system).toLowerCase();
+  const mot = String(motion).toLowerCase();
+  const sEq = equatorialOfJS(sig, ctx, sigUseLat);
+  const sAngle = sig.isAngle ? sig.name.toUpperCase() : null;
+  const pEq = promEqJS(prom, ctx, promUseLat);
+  if (mot === "direct") return directKernelJS(sEq, pEq, ctx, sys, sAngle);
+  if (mot === "converse_true") return directKernelJS(pEq, sEq, ctx, sys, null);
+  if (mot === "converse_prenatal") return norm360(-directKernelJS(sEq, pEq, ctx, sys, sAngle));
+  throw new Error(`Unknown motion "${motion}".`);
+}
+
+function mundaneAspectArcJS(sig, prom, aspectDeg, ctx, system = "semi_arc", motion = "direct") {
+  const sys = String(system).toLowerCase();
+  const mot = String(motion).toLowerCase();
+  const sEq = equatorialOfJS(sig, ctx, true);
+  const pEq = promEqJS(prom, ctx, true);
+  const a = signedDiff(aspectDeg, 0.0);
+  const kernel = (mover, fixed, asp) => {
+    if (sys === "regiomontanus") {
+      const [, , dFixed] = regioPositionJS(fixed[0], fixed[1], ctx);
+      const dT = dFixed - asp;
+      const poleT = regioPoleJS(dT, ctx.lat);
+      return norm360(obliqueAscensionEqJS(mover[0], mover[1], poleT) - (ctx.ramc + dT));
+    }
+    return dthetaToPhaseJS(mover[0], mover[1], mundanePhaseJS(fixed[0], fixed[1], ctx) + asp, ctx);
+  };
+  if (mot === "direct") return kernel(pEq, sEq, a);
+  if (mot === "converse_true") return kernel(sEq, pEq, -a);
+  if (mot === "converse_prenatal") return norm360(-kernel(pEq, sEq, a));
+  throw new Error(`Unknown motion "${motion}".`);
+}
+
+function mundaneParallelArcJS(sig, prom, ctx, motion = "direct", contra = false) {
+  const mot = String(motion).toLowerCase();
+  const sEq = equatorialOfJS(sig, ctx, true);
+  const pEq = promEqJS(prom, ctx, true);
+  const mirror = psi => norm360(contra ? (180.0 - psi) : -psi);
+  if (mot === "direct") return dthetaToPhaseJS(pEq[0], pEq[1], mirror(mundanePhaseJS(sEq[0], sEq[1], ctx)), ctx);
+  if (mot === "converse_true") return dthetaToPhaseJS(sEq[0], sEq[1], mirror(mundanePhaseJS(pEq[0], pEq[1], ctx)), ctx);
+  if (mot === "converse_prenatal") return norm360(-dthetaToPhaseJS(pEq[0], pEq[1], mirror(mundanePhaseJS(sEq[0], sEq[1], ctx)), ctx));
+  throw new Error(`Unknown motion "${motion}".`);
+}
+
+function raptParallelHitsJS(b1, b2, ctx, includeContra = true) {
+  const e1 = promEqJS(b1, ctx, true);
+  const e2 = promEqJS(b2, ctx, true);
+  const arcs = [e1, e2].map(e => {
+    const [dsa, nsa] = semiArcsJS(e[1], ctx.lat);
+    if (dsa <= 0.0 || nsa <= 0.0) throw makeCircumpolarErr("Rapt parallels are not defined for a circumpolar body.");
+    return [dsa, nsa];
+  });
+  const bps = [0.0, 360.0];
+  for (const e of [e1, e2]) {
+    for (const psi of [90.0, 270.0]) {
+      const t = dthetaToPhaseJS(e[0], e[1], psi, ctx);
+      if (t > 0.0 && t < 360.0) bps.push(t);
+    }
+  }
+  bps.sort((a, b) => a - b);
+  const targets = [["parallel", 0.0]];
+  if (includeContra) targets.push(["contraparallel", 180.0]);
+  const hits = [];
+  const seen = [];
+  for (let i = 0; i < bps.length - 1; i++) {
+    const t0 = bps[i], t1 = bps[i + 1];
+    if (t1 - t0 < 1e-12) continue;
+    const mid = 0.5 * (t0 + t1);
+    const slopes = [], psis = [];
+    for (let j = 0; j < 2; j++) {
+      const e = j === 0 ? e1 : e2;
+      const [dsa, nsa] = arcs[j];
+      const psi = mundanePhaseJS(e[0], e[1], ctx, ctx.ramc + mid);
+      const upper = psi <= 90.0 || psi >= 270.0;
+      slopes.push(90.0 / (upper ? dsa : nsa));
+      psis.push(psi);
+    }
+    const s = slopes[0] + slopes[1];
+    const sumMid = psis[0] + psis[1];
+    for (const [kind, tgt] of targets) {
+      const lo = sumMid + s * (t0 - mid);
+      const hi = sumMid + s * (t1 - mid);
+      const nLo = Math.ceil((lo - tgt) / 360.0 - 1e-12);
+      const nHi = Math.floor((hi - tgt) / 360.0 + 1e-12);
+      for (let n = nLo; n <= nHi; n++) {
+        let t = mid + (tgt + 360.0 * n - sumMid) / s;
+        if (t < t0 - 1e-9 || t >= t1 - 1e-12 || t >= 360.0) continue;
+        t = Math.max(0.0, t);
+        if (seen.some(([k, tt]) => k === kind && Math.abs(t - tt) < 1e-7)) continue;
+        seen.push([kind, t]);
+        const p1 = mundanePhaseJS(e1[0], e1[1], ctx, ctx.ramc + t);
+        const p2 = mundanePhaseJS(e2[0], e2[1], ctx, ctx.ramc + t);
+        const axis = kind === "parallel"
+          ? ((p1 <= 90.0 || p1 >= 270.0) ? "MC" : "IC")
+          : (p1 >= 180.0 ? "ASC" : "DSC");
+        hits.push({ body1: b1.name, body2: b2.name, kind, axis, arcDeg: t, psi1Deg: p1, psi2Deg: p2 });
+      }
+    }
+  }
+  hits.sort((a, b) => a.arcDeg - b.arcDeg);
+  return hits;
+}
+
+function solarRaRateJS(sunLonDeg, epsDeg, lonSpeed = NAIBOD_DEG_PER_YEAR_JS) {
+  const [, dec] = eclipticToEquatorialJS(sunLonDeg, 0.0, epsDeg);
+  return Math.cos(rad(epsDeg)) / Math.pow(Math.cos(rad(dec)), 2) * lonSpeed;
+}
+
+function staticDaysPerDegreeJS(key, ctx = null, customDegPerYr = null) {
+  const k = String(key || "naibod").toLowerCase();
+  if (k === "ptolemy_equatorial") return TROPICAL_YEAR_DAYS_JS;
+  if (k === "ptolemy_julian") return JULIAN_YEAR_DAYS_JS;
+  if (k === "ptolemy_360") return 360.0;
+  if (k === "naibod") return TROPICAL_YEAR_DAYS_JS / NAIBOD_DEG_PER_YEAR_JS;
+  if (k === "cardano") return TROPICAL_YEAR_DAYS_JS / CARDANO_DEG_PER_YEAR_JS;
+  if (k === "custom") {
+    if (!Number.isFinite(customDegPerYr) || customDegPerYr <= 0) throw new Error("Custom time key requires a positive degrees-per-year rate.");
+    return TROPICAL_YEAR_DAYS_JS / customDegPerYr;
+  }
+  if (k === "placidus_solar_rate") {
+    if (!ctx || ctx.sunLon === null || ctx.sunLon === undefined) throw new Error("Placidus solar rate key requires a Sun position in the body list.");
+    const lonTrop = norm360(ctx.sunLon + (ctx.ayanamsa || 0.0));
+    return TROPICAL_YEAR_DAYS_JS / solarRaRateJS(lonTrop, ctx.eps, ctx.sunSpeed ?? NAIBOD_DEG_PER_YEAR_JS);
+  }
+  throw new Error(`Time key "${key}" requires ephemeris solar motion (available via the Python CLI).`);
+}
+
+function arcToDaysJS(arcDeg, key = "naibod", ctx = null, customDegPerYr = null) {
+  return arcDeg * staticDaysPerDegreeJS(key, ctx, customDegPerYr);
+}
+function arcToYearsJS(arcDeg, key = "naibod", ctx = null, customDegPerYr = null) {
+  return arcToDaysJS(arcDeg, key, ctx, customDegPerYr) / TROPICAL_YEAR_DAYS_JS;
+}
+function daysToArcJS(days, key = "naibod", ctx = null, customDegPerYr = null) {
+  return days / staticDaysPerDegreeJS(key, ctx, customDegPerYr);
+}
+function yearsToArcJS(years, key = "naibod", ctx = null, customDegPerYr = null) {
+  return daysToArcJS(years * TROPICAL_YEAR_DAYS_JS, key, ctx, customDegPerYr);
+}
+
+function safeYearsJS(arcDeg, spec, ctx) {
+  try { return arcToYearsJS(arcDeg, spec.key || "naibod", ctx, spec.customDegPerYr ?? null); }
+  catch (e) { return null; }
+}
+
+function directPairJS(sig, prom, ctx, spec = {}) {
+  const system = String(spec.system || "semi_arc").toLowerCase();
+  const motion = String(spec.motion || "direct").toLowerCase();
+  const rayMode = String(spec.rayMode || "body_lat_zero_rays").toLowerCase();
+  const oppMode = String(spec.oppMode || "zero").toLowerCase();
+  const key = String(spec.key || "naibod").toLowerCase();
+  const asp = signedDiff(spec.aspectDeg ?? 0.0, 0.0);
+  let arc, label, pLon = null, pLat = null, note;
+  if (rayMode === "in_mundo") {
+    arc = mundaneAspectArcJS(sig, prom, asp, ctx, system, motion);
+    label = Math.abs(asp) < 1e-9 ? prom.name : `${aspectNameJS(asp)} ${prom.name}`;
+    note = "in mundo";
+  } else {
+    const pt = aspectPointJS(prom, asp, rayMode, oppMode, ctx);
+    const useLat = rayMode !== "ecliptic_zero";
+    arc = directionArcJS(sig, pt, ctx, system, motion, useLat, true);
+    label = pt.name;
+    pLon = pt.lon;
+    pLat = pt.lat;
+    note = "in zodiaco";
+  }
+  return {
+    significator: sig.name, promissor: label, aspectDeg: asp,
+    system, motion, rayMode, arcDeg: arc,
+    years: safeYearsJS(arc, { key, customDegPerYr: spec.customDegPerYr }, ctx),
+    key, promissorLon: pLon, promissorLat: pLat, note,
+  };
+}
+
+function compareDirectionMethodsJS(sig, prom, ctx, spec = {}) {
+  const out = {};
+  for (const sys of ["cardinal", "semi_arc", "regiomontanus"]) {
+    out[sys] = directPairJS(sig, prom, ctx, { ...spec, system: sys });
+  }
+  return out;
+}
+
+function eclipticFromOaPD(oaDeg, poleDeg, epsDeg) {
+  let lon = ascFromRamc(norm360(oaDeg - 90.0), poleDeg, epsDeg);
+  const [ra, dec] = eclipticToEquatorialJS(lon, 0.0, epsDeg);
+  if (Math.abs(signedDiff(obliqueAscensionEqJS(ra, dec, poleDeg), oaDeg)) > 1e-6) {
+    lon = norm360(lon + 180.0);
+  }
+  return lon;
+}
+
+function regiomontanusInverseJS(sig, arcDeg, ctx, motion = "converse_true") {
+  const mot = String(motion || "converse_true").toLowerCase();
+  const [sRa, sDec] = equatorialOfJS(sig, ctx, true);
+  const [dsa, nsa] = semiArcsJS(sDec, ctx.lat);
+  let pole, deq, oaS, target, shiftedRa;
+  if (mot === "converse_true") {
+    const movedRamc = norm360(ctx.ramc + arcDeg);
+    [, pole, deq] = regioPositionJS(sRa, sDec, ctx, movedRamc);
+    oaS = obliqueAscensionEqJS(sRa, sDec, pole);
+    target = norm360(oaS - arcDeg);
+    shiftedRa = norm360(sRa - arcDeg);
+  } else if (mot === "direct") {
+    let foot;
+    [foot, pole, deq] = regioPositionJS(sRa, sDec, ctx);
+    oaS = foot;
+    target = norm360(foot + arcDeg);
+    shiftedRa = sRa;
+  } else {
+    throw new Error("Regiomontanus inversion supports direct and converse_true motions.");
+  }
+  const lonTrop = eclipticFromOaPD(target, pole, ctx.eps);
+  return {
+    dsaDeg: dsa, nsaDeg: nsa, sigRaDeg: sRa, sigDecDeg: sDec,
+    shiftedRaDeg: shiftedRa, meridianDistanceDeg: deq, poleDeg: pole,
+    oaSigUnderPoleDeg: oaS, targetOaDeg: target, lonDeg: norm360(lonTrop - (ctx.ayanamsa || 0.0)),
+  };
+}
+
+function birthTimeSensitivityJS(sig, prom, ctx, spec = {}, minutes = 4.0) {
+  const d = OMEGA_EARTH_DEG_PER_MIN_JS * minutes;
+  const base = directPairJS(sig, prom, ctx, spec);
+  const early = directPairJS(sig, prom, { ...ctx, ramc: norm360(ctx.ramc - d) }, spec);
+  const late = directPairJS(sig, prom, { ...ctx, ramc: norm360(ctx.ramc + d) }, spec);
+  const slope = minutes ? signedDiff(late.arcDeg, early.arcDeg) / (2.0 * minutes) : 0.0;
+  return {
+    minutes, dramcDeg: d, arcDeg: base.arcDeg, arcEarlyDeg: early.arcDeg, arcLateDeg: late.arcDeg,
+    dArcPerMin: slope, years: base.years, yearsEarly: early.years, yearsLate: late.years,
+  };
+}
+
+function scanDirectionsJS(sigs, proms, ctx, spec = {}, aspects = PTOLEMAIC_ASPECTS_JS, maxArcDeg = 90.0, motions = null) {
+  const motList = motions ? motions.map(m => String(m).toLowerCase()) : [String(spec.motion || "direct").toLowerCase()];
+  const hits = [];
+  for (const sig of sigs) {
+    for (const prom of proms) {
+      if (prom.name === sig.name) continue;
+      for (const asp of aspects) {
+        for (const mot of motList) {
+          let h;
+          try { h = directPairJS(sig, prom, ctx, { ...spec, aspectDeg: asp, motion: mot }); }
+          catch (e) { if (e && e.isCircumpolar) continue; throw e; }
+          if (h.arcDeg <= maxArcDeg) hits.push(h);
+        }
+      }
+    }
+  }
+  hits.sort((a, b) => (a.arcDeg - b.arcDeg) || a.significator.localeCompare(b.significator) || a.promissor.localeCompare(b.promissor));
+  return hits;
+}
+
+function boundSpanAtJS(lonDeg, sys = "egyptian", isDay = true) {
+  const l = norm360(lonDeg), s = Math.floor(l / 30) % 12, rem = l - 30 * s;
+  const key = String(sys || "egyptian").toLowerCase();
+  let tbl;
+  if (key === "ptolemaic") tbl = PTOLEMAIC_BOUNDS_JS;
+  else if (key === "chaldean") tbl = isDay ? CHALDEAN_BOUNDS_JS : CHALDEAN_BOUNDS_NIGHT_JS;
+  else if (key === "egyptian") tbl = EGYPTIAN_BOUNDS_JS;
+  else throw new Error(`Unknown bound system "${sys}".`);
+  let prev = 0;
+  for (const [endDeg, lord] of tbl[s]) {
+    if (rem < endDeg || endDeg === 30) {
+      return { lord, sign: SIGNS[s], startLon: norm360(30 * s + prev), endLon: norm360(30 * s + endDeg) };
+    }
+    prev = endDeg;
+  }
+  const last = tbl[s][4];
+  return { lord: last[1], sign: SIGNS[s], startLon: norm360(30 * s + tbl[s][3][0]), endLon: norm360(30 * s + 30) };
+}
+
+function distributeThroughBoundsJS(sig, ctx, boundSys = "egyptian", spec = {}, maxArcDeg = 90.0, isDay = true, partners = [], partnerAspects = PTOLEMAIC_ASPECTS_JS) {
+  const system = String(spec.system || "semi_arc").toLowerCase();
+  const rayMode = String(spec.rayMode || "body_lat_zero_rays").toLowerCase();
+  const useLat = rayMode !== "ecliptic_zero";
+  const lamS = bodyLonInCtxJS(sig, ctx);
+  const arcTo = lon => directionArcJS(sig, makeBodyPosJS("b", norm360(lon), 0.0), ctx, system, "direct", useLat, true);
+  const partnerHits = [];
+  for (const body of partners) {
+    if (body.name === sig.name) continue;
+    for (const asp of partnerAspects) {
+      let h;
+      try { h = directPairJS(sig, body, ctx, { ...spec, aspectDeg: asp, motion: "direct" }); }
+      catch (e) { if (e && e.isCircumpolar) continue; throw e; }
+      if (h.arcDeg <= maxArcDeg) partnerHits.push([h.promissor, h.arcDeg]);
+    }
+  }
+  partnerHits.sort((a, b) => a[1] - b[1]);
+  const eras = [];
+  let span = boundSpanAtJS(lamS, boundSys, isDay);
+  let arcStart = 0.0, curLon = lamS, travelled = 0.0;
+  while (travelled < 360.0) {
+    const endLon = norm360(span.endLon);
+    let arcEnd;
+    try { arcEnd = arcTo(endLon); }
+    catch (e) { if (e && e.isCircumpolar) break; throw e; }
+    if (arcEnd < arcStart - 1e-9) break;
+    const cap = Math.min(arcEnd, maxArcDeg);
+    const inside = partnerHits.filter(([, a]) => a >= arcStart && a < cap);
+    eras.push({
+      lord: span.lord, sign: span.sign,
+      startLon: eras.length ? norm360(span.startLon) : lamS,
+      endLon, arcStartDeg: arcStart, arcEndDeg: arcEnd,
+      yearsStart: safeYearsJS(arcStart, spec, ctx),
+      yearsEnd: safeYearsJS(arcEnd, spec, ctx),
+      partners: inside,
+    });
+    if (arcEnd >= maxArcDeg) break;
+    travelled += norm360(endLon - curLon) || 30.0;
+    curLon = endLon;
+    arcStart = arcEnd;
+    span = boundSpanAtJS(endLon + 1e-9, boundSys, isDay);
+  }
+  return eras;
+}
+
+/* --- PRIMARY DIRECTIONS BROWSER PRESETS & HANDLERS --- */
+const CROMWELL_BODIES_TEXT = [
+  "Saturn = RA 192;04 Dec -2;00",
+  "Jupiter = RA 106;23 Dec 22;24",
+  "Mars = RA 9;59 Dec 3;09",
+  "Sun = RA 41;26 Dec 16;05",
+  "Venus = RA 57;26 Dec 20;41",
+  "Mercury = RA 43;45 Dec 17;04",
+  "Moon = RA 164;52 Dec 3;47",
+].join("\n");
+
+const DIR_PRESETS_JS = {
+  cromwell_sun_jupiter: {
+    label: "Partridge (1790, pp. 183, 185) — Cromwell: Sun to dexter square Jupiter in mundo (printed 4°54′)",
+    ramc: "237;40", lat: 52 + 22 / 60, eps: "23.5", aya: 0, bodies: CROMWELL_BODIES_TEXT,
+    sig: "Sun", prom: "Jupiter", aspect: "-90", system: "semi_arc", motion: "direct", ray: "in_mundo", key: "naibod",
+    raptA: "Sun", raptB: "Mars", scanSigs: "ASC, MC",
+  },
+  cromwell_moon_mars: {
+    label: "Partridge (1790, pp. 185–193) — Cromwell: Moon to square Mars in mundo, converse (printed 69°17′)",
+    ramc: "237;40", lat: 52 + 22 / 60, eps: "23.5", aya: 0, bodies: CROMWELL_BODIES_TEXT,
+    sig: "Moon", prom: "Mars", aspect: "90", system: "semi_arc", motion: "converse_true", ray: "in_mundo", key: "naibod",
+    raptA: "Sun", raptB: "Mars", scanSigs: "Sun, Moon",
+  },
+  cromwell_mc_jupiter: {
+    label: "Partridge (1790, pp. 185–193) — Cromwell: Midheaven to opposition Jupiter (printed 48°44′)",
+    ramc: "237;40", lat: 52 + 22 / 60, eps: "23.5", aya: 0, bodies: CROMWELL_BODIES_TEXT,
+    sig: "MC", prom: "Jupiter", aspect: "180", system: "semi_arc", motion: "direct", ray: "in_mundo", key: "naibod",
+    raptA: "Sun", raptB: "Mars", scanSigs: "ASC, MC",
+  },
+  morin_louis14: {
+    label: "Morin, Astrologia Gallica (1661, Book XXII, p. 555) — Louis XIV: Ascendant converse to corrected Moon square (Morin 8°57′)",
+    ramc: "151;44", lat: 49.0, eps: "23;31,30", aya: 0,
+    bodies: "Square Moon (printed) = RA 211;54 Dec -17;30\nSquare Moon (exact) = 5° Scorpio 42' lat -4;17",
+    sig: "ASC", prom: "Square Moon (printed)", aspect: "0", system: "regiomontanus", motion: "converse_true", ray: "body_lat_zero_rays", key: "naibod",
+    raptA: "Square Moon (printed)", raptB: "Square Moon (exact)", scanSigs: "ASC, MC",
+  },
+  balbillus_l71: {
+    label: "Balbillus L −71 (Gansten 2012, GRBS 52, p. 600) — Saturn to Mars at Alexandria 31° N (rising times ~37°, semi-arc 45–47°)",
+    ramc: "330;35", lat: 31.0, eps: "23;51,20", aya: 0,
+    bodies: "Saturn = 4° Capricorn 00'\nMars = 14° Aquarius 00'",
+    sig: "Saturn", prom: "Mars", aspect: "0", system: "cardinal", motion: "direct", ray: "ecliptic_zero", key: "ptolemy_equatorial",
+    raptA: "Saturn", raptB: "Mars", scanSigs: "Saturn, ASC",
+  },
+};
+
+function parseSignedAngleOrDms(raw, label) {
+  let s = String(raw ?? "").trim();
+  if (!s) throw new Error(`${label} cannot be empty.`);
+  let signMult = 1.0;
+  if (/[sS]$/.test(s)) { signMult = -1.0; s = s.slice(0, -1).trim(); }
+  else if (/[nN]$/.test(s)) { s = s.slice(0, -1).trim(); }
+  return signMult * parseAngleLoose(s, label);
+}
+
+function parseDirBodies(text, ctx) {
+  const lines = String(text ?? "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) throw new Error("Enter at least one body in the chart body list.");
+  const bodies = [];
+  for (const line of lines) {
+    const eq = line.indexOf("=");
+    if (eq < 0) throw new Error(`Expected "Name = Position" in "${line}".`);
+    const name = line.slice(0, eq).trim();
+    const rhs = line.slice(eq + 1).trim();
+    if (!name) throw new Error(`Missing body name in "${line}".`);
+    if (!rhs) throw new Error(`Missing position for "${name}".`);
+    const eqMatch = /^RA\s+([^\s]+)\s+Dec\s+([^\s]+)$/i.exec(rhs);
+    if (eqMatch) {
+      const raVal = norm360(parseAngleLoose(eqMatch[1], `${name} RA`));
+      const decVal = parseSignedAngleOrDms(eqMatch[2], `${name} Dec`);
+      if (decVal < -90 || decVal > 90) throw new Error(`Declination for ${name} must lie in [-90, 90], got ${decVal}.`);
+      const [lonTrop, latEcl] = equatorialToEclipticJS(raVal, decVal, ctx.eps);
+      bodies.push(makeBodyPosJS(name, norm360(lonTrop - ctx.ayanamsa), latEcl, raVal, decVal, false));
+    } else {
+      const latSplit = /\blat\s+([^\s]+(?:\s+[NSns])?)\s*$/i.exec(rhs);
+      const lonPart = latSplit ? rhs.slice(0, latSplit.index).trim() : rhs;
+      const beta = latSplit ? parseSignedAngleOrDms(latSplit[1], `${name} latitude β`) : 0.0;
+      bodies.push(makeBodyPosJS(name, parseLon(lonPart), beta));
+    }
+  }
+  return bodies;
+}
+
+function readDirBaseCtx() {
+  const ramc = parseAngleLoose(document.getElementById("dir-ramc").value, "RAMC");
+  const lat = parseStrictFloat(document.getElementById("dir-lat").value, "Latitude φ", -89.9, 89.9, false, false);
+  const eps = parseAngleLoose(document.getElementById("dir-eps").value, "Obliquity ε");
+  if (!(eps > 0 && eps < 45)) throw new Error(`Obliquity ε must lie in (0, 45), got ${eps}.`);
+  const ayaRaw = String(document.getElementById("dir-aya").value ?? "").trim();
+  const aya = ayaRaw === "" ? 0.0 : parseStrictFloat(ayaRaw, "Ayanamsa", -90, 90);
+  return makeChartCtxJS({ ramc, lat, eps, ayanamsa: aya });
+}
+
+function readDirFrame() {
+  const baseCtx = readDirBaseCtx();
+  const bodies = parseDirBodies(document.getElementById("dir-bodies").value, baseCtx);
+  const sun = bodies.find(b => b.name.toLowerCase() === "sun");
+  const byRaw = String(document.getElementById("dir-by").value ?? "").trim();
+  let jdUt = null, birthCal = "historical";
+  if (byRaw !== "") {
+    const by = parseStrictInt(byRaw, "Birth year");
+    const bm = parseStrictInt(document.getElementById("dir-bm").value, "Birth month", 1, 12);
+    const bd = parseStrictInt(document.getElementById("dir-bd").value, "Birth day", 1, 31);
+    const bhRaw = String(document.getElementById("dir-bh").value ?? "").trim();
+    const bh = bhRaw === "" ? 0.0 : parseStrictFloat(bhRaw, "Birth hour UT", 0, 24, true, false);
+    birthCal = document.getElementById("dir-bcal").value || "historical";
+    validateCalendarDate(by, bm, bd, birthCal);
+    jdUt = eraToJd(birthCal, by, bm, bd, bh);
+  }
+  const ctx = makeChartCtxJS({ ramc: baseCtx.ramc, lat: baseCtx.lat, eps: baseCtx.eps, ayanamsa: baseCtx.ayanamsa, jdUt, sunLon: sun ? sun.lon : null });
+  return { ctx, bodies, birthCal };
+}
+
+function resolveDirPoint(nameRaw, bodies, allowAngle = true) {
+  const s = String(nameRaw ?? "").trim();
+  if (!s) throw new Error("Enter a significator or promissor name.");
+  const up = s.toUpperCase();
+  if (allowAngle && up in ANGLE_OFFSETS_JS) return makeAngleBodyJS(up);
+  const hit = bodies.find(b => b.name.toLowerCase() === s.toLowerCase());
+  if (hit) return hit;
+  throw new Error(`"${s}" is not in the body list${allowAngle ? " (and is not ASC, MC, DSC, or IC)" : ""}.`);
+}
+
+function readDirSpec() {
+  const system = document.getElementById("dir-system").value;
+  const motion = document.getElementById("dir-motion").value;
+  const rayMode = document.getElementById("dir-ray").value;
+  const oppMode = document.getElementById("dir-opp").value;
+  const aspectDeg = parseStrictFloat(document.getElementById("dir-aspect").value, "Aspect", -180, 180);
+  const key = document.getElementById("dir-key").value;
+  const customRaw = String(document.getElementById("dir-custom").value ?? "").trim();
+  const customDegPerYr = key === "custom" ? parseStrictFloat(customRaw, "Custom key (°/yr)", 0, 360, false, true) : null;
+  return { system, motion, rayMode, oppMode, aspectDeg, key, customDegPerYr };
+}
+
+function dirHitDateStr(arcDeg, spec, ctx, cal) {
+  if (ctx.jdUt === null) return "";
+  try {
+    const days = arcToDaysJS(arcDeg, spec.key, ctx, spec.customDegPerYr);
+    return jdToCal(ctx.jdUt + days, cal).str;
+  } catch (e) { return ""; }
+}
+
+function runDirPair() {
+  const out = document.getElementById("dir-out");
+  try {
+    const { ctx, bodies, birthCal } = readDirFrame();
+    const spec = readDirSpec();
+    const sig = resolveDirPoint(document.getElementById("dir-sig").value, bodies, true);
+    const prom = resolveDirPoint(document.getElementById("dir-prom").value, bodies, true);
+    const hit = directPairJS(sig, prom, ctx, spec);
+    const sens = birthTimeSensitivityJS(sig, prom, ctx, spec, 4.0);
+    const hitDate = dirHitDateStr(hit.arcDeg, spec, ctx, birthCal);
+
+    let sysRows = "";
+    for (const sys of ["cardinal", "semi_arc", "regiomontanus"]) {
+      let rowCell;
+      try {
+        const h2 = directPairJS(sig, prom, ctx, { ...spec, system: sys });
+        const dStr = dirHitDateStr(h2.arcDeg, spec, ctx, birthCal);
+        rowCell = `<td class="mono"><strong>${escHtml(fmtDmsJS(h2.arcDeg))}</strong> (${fnum(h2.arcDeg, 4)}°)</td>` +
+          `<td class="mono">${h2.years !== null ? fnum(h2.years, 2) + " yr" : "—"}</td>` +
+          `<td class="mono">${dStr ? escHtml(dStr) : "—"}</td>`;
+      } catch (e) {
+        rowCell = `<td colspan="3">${escHtml(e.message)}</td>`;
+      }
+      sysRows += `<tr${sys === spec.system ? ' style="background:var(--accent-soft);"' : ""}><td>${escHtml(POLE_SYSTEM_LABELS_JS[sys])}</td>${rowCell}</tr>`;
+    }
+
+    let motRows = "";
+    for (const mot of ["direct", "converse_true", "converse_prenatal"]) {
+      let cell;
+      try {
+        const hm = directPairJS(sig, prom, ctx, { ...spec, motion: mot });
+        cell = `<td class="mono"><strong>${escHtml(fmtDmsJS(hm.arcDeg))}</strong> (${fnum(hm.arcDeg, 4)}°)</td>` +
+          `<td class="mono">${hm.years !== null ? fnum(hm.years, 2) + " yr" : "—"}</td>`;
+      } catch (e) {
+        cell = `<td colspan="2">${escHtml(e.message)}</td>`;
+      }
+      motRows += `<tr${mot === spec.motion ? ' style="background:var(--accent-soft);"' : ""}><td>${escHtml(MOTION_LABELS_JS[mot])}</td>${cell}</tr>`;
+    }
+
+    const fn = `${FOOTNOTE_TAG}, primary direction: ${hit.significator} → ${hit.promissor} (${hit.note}, ray mode ${hit.rayMode}), ${POLE_SYSTEM_LABELS_JS[hit.system]}, ${MOTION_LABELS_JS[hit.motion]}; RAMC = ${fnum(ctx.ramc, 4)}° (${formatSexagJS(ctx.ramc, 1)}), φ = ${latLabel(ctx.lat)}, ε = ${fnum(ctx.eps, 4)}°${ctx.ayanamsa ? `, ayanamsa ${fnum(ctx.ayanamsa, 4)}°` : ""}; arc = ${fmtDmsJS(hit.arcDeg)} (${fnum(hit.arcDeg, 4)}°)${hit.years !== null ? `, ${fnum(hit.years, 2)} tropical years under ${TIME_KEY_LABELS_JS[hit.key] || hit.key}` : ""}${hitDate ? ` (${hitDate})` : ""}; ±4 min birth-time band ${fmtDmsJS(sens.arcEarlyDeg)} to ${fmtDmsJS(sens.arcLateDeg)} (slope ${fsgn(sens.dArcPerMin, 4)}°/min). True-solar RA/longitude keys use the Python CLI.`;
+
+    out.innerHTML = `<div class="callout ok"><strong>${escHtml(hit.significator)} → ${escHtml(hit.promissor)}</strong> (${escHtml(POLE_SYSTEM_LABELS_JS[hit.system])}, ${escHtml(MOTION_LABELS_JS[hit.motion])}, ${escHtml(hit.note)})<br>` +
+      `<strong>Arc:</strong> <code>${escHtml(fmtDmsJS(hit.arcDeg))}</code> (${fnum(hit.arcDeg, 4)}°)` +
+      `${hit.years !== null ? ` · <strong>Time (${escHtml(TIME_KEY_LABELS_JS[hit.key] || hit.key)}):</strong> <code>${fnum(hit.years, 2)} yr</code>` : ""}` +
+      `${hitDate ? ` · <strong>Date:</strong> <code>${escHtml(hitDate)}</code>` : ""}` +
+      `<br><span class="note">±4 min birth-time sensitivity (ΔRAMC ±${fnum(sens.dramcDeg, 3)}°): ${escHtml(fmtDmsJS(sens.arcEarlyDeg))} to ${escHtml(fmtDmsJS(sens.arcLateDeg))} (${fsgn(sens.dArcPerMin, 4)}°/min). Ephemeris true-solar keys are available via the Python CLI.</span></div>` +
+      `<h3>Pole-System Comparison</h3><div class="table-wrap"><table><thead><tr><th>System</th><th>Arc</th><th>Years</th><th>Date</th></tr></thead><tbody>${sysRows}</tbody></table></div>` +
+      `<h3>Direct vs. True Converse vs. Naive Converse</h3><div class="table-wrap"><table><thead><tr><th>Motion</th><th>Arc</th><th>Years</th></tr></thead><tbody>${motRows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runDirScan() {
+  const out = document.getElementById("dir-scan-out");
+  try {
+    const { ctx, bodies, birthCal } = readDirFrame();
+    const spec = readDirSpec();
+    const sigTokens = String(document.getElementById("dir-scan-sigs").value ?? "").split(",").map(s => s.trim()).filter(Boolean);
+    if (!sigTokens.length) throw new Error("List at least one significator to scan.");
+    const sigs = sigTokens.map(t => resolveDirPoint(t, bodies, true));
+    const maxArc = parseStrictFloat(document.getElementById("dir-scan-max").value, "Largest arc", 0, 360, false, true);
+    const aspMode = document.getElementById("dir-scan-aspects").value;
+    const aspects = aspMode === "conjunction" ? [0.0] : PTOLEMAIC_ASPECTS_JS;
+    const hits = scanDirectionsJS(sigs, bodies, ctx, spec, aspects, maxArc);
+    const shown = hits.slice(0, 60);
+    const rows = shown.map((h, idx) => {
+      const dStr = dirHitDateStr(h.arcDeg, spec, ctx, birthCal);
+      return `<tr><td class="mono">${idx + 1}</td><td><strong>${escHtml(h.significator)}</strong></td><td>${escHtml(h.promissor)}</td><td class="mono"><strong>${escHtml(fmtDmsJS(h.arcDeg))}</strong> (${fnum(h.arcDeg, 3)}°)</td><td class="mono">${h.years !== null ? fnum(h.years, 2) + " yr" : "—"}</td><td class="mono">${dStr ? escHtml(dStr) : "—"}</td></tr>`;
+    }).join("");
+    const lead = hits.length ? `nearest contact ${hits[0].significator} → ${hits[0].promissor} at ${fmtDmsJS(hits[0].arcDeg)}` : "no contacts inside the arc limit";
+    const fn = `${FOOTNOTE_TAG}, primary-direction scan (ranked from 0°00′ outward): significators ${sigs.map(s => s.name).join(", ")} against ${bodies.length} bodies up to ${fnum(maxArc, 1)}°, ${POLE_SYSTEM_LABELS_JS[spec.system]}, ${MOTION_LABELS_JS[spec.motion]}, ${spec.rayMode}; RAMC = ${fnum(ctx.ramc, 4)}°, φ = ${latLabel(ctx.lat)}, ε = ${fnum(ctx.eps, 4)}°; ${hits.length} hit${hits.length === 1 ? "" : "s"}, ${lead}.`;
+    out.innerHTML = `<div class="callout ok"><strong>${hits.length} direction${hits.length === 1 ? "" : "s"}</strong> within 0°–${fnum(maxArc, 1)}°${hits.length > shown.length ? ` (showing first ${shown.length})` : ""}, ordered from 0°00′ outward.</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>#</th><th>Significator</th><th>Promissor</th><th>Arc</th><th>Years</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="6">No hits within the chosen arc limit.</td></tr>'}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runDirRapt() {
+  const out = document.getElementById("dir-rapt-out");
+  try {
+    const { ctx, bodies, birthCal } = readDirFrame();
+    const spec = readDirSpec();
+    const b1 = resolveDirPoint(document.getElementById("dir-rapt-a").value, bodies, false);
+    const b2 = resolveDirPoint(document.getElementById("dir-rapt-b").value, bodies, false);
+    const hits = raptParallelHitsJS(b1, b2, ctx, true);
+    const rows = hits.map(h => {
+      const yrs = safeYearsJS(h.arcDeg, spec, ctx);
+      const dStr = dirHitDateStr(h.arcDeg, spec, ctx, birthCal);
+      return `<tr><td><span class="badge ${h.kind === "parallel" ? "ok" : "cursive"}">${escHtml(h.kind)}</span></td><td class="mono">${escHtml(h.axis)}</td><td class="mono"><strong>${escHtml(fmtDmsJS(h.arcDeg))}</strong> (${fnum(h.arcDeg, 4)}°)</td><td class="mono">${yrs !== null ? fnum(yrs, 2) + " yr" : "—"}</td><td class="mono">${dStr ? escHtml(dStr) : "—"}</td><td class="mono">${fnum(h.psi1Deg, 2)}° / ${fnum(h.psi2Deg, 2)}°</td></tr>`;
+    }).join("");
+    const fn = `${FOOTNOTE_TAG}, rapt parallels of ${b1.name} and ${b2.name} at RAMC = ${fnum(ctx.ramc, 4)}°, φ = ${latLabel(ctx.lat)}, ε = ${fnum(ctx.eps, 4)}°: ${hits.length} exact branch${hits.length === 1 ? "" : "es"} in [0°, 360°): ${hits.map(h => `${h.kind} about ${h.axis} at ${fmtDmsJS(h.arcDeg)}`).join("; ")}. Solved piecewise-linearly across horizon crossings.`;
+    out.innerHTML = `<div class="callout ok"><strong>${escHtml(b1.name)} &amp; ${escHtml(b2.name)}:</strong> ${hits.length} rapt parallel / contraparallel branch${hits.length === 1 ? "" : "es"} in [0°, 360°).</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Kind</th><th>Axis</th><th>Arc</th><th>Years</th><th>Date</th><th>Mundane phases (ψ₁ / ψ₂)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runDirInverse() {
+  const out = document.getElementById("dir-inv-out");
+  try {
+    const ctx = readDirBaseCtx();
+    const sigLon = parseLon(document.getElementById("dir-inv-sig").value);
+    const betaRaw = String(document.getElementById("dir-inv-beta").value ?? "").trim();
+    const beta = betaRaw === "" ? 0.0 : parseSignedAngleOrDms(betaRaw, "Latitude β");
+    const arc = parseAngleLoose(document.getElementById("dir-inv-arc").value, "Arc");
+    const motion = document.getElementById("dir-inv-motion").value;
+    const sig = makeBodyPosJS("Significator", sigLon, beta);
+    const inv = regiomontanusInverseJS(sig, arc, ctx, motion);
+    const isProb28 = Math.abs(ctx.ramc - (117 + 28 / 60)) < 0.02 && Math.abs(ctx.lat - 48.0) < 0.02 && Math.abs(sigLon - 175.0) < 0.02 && Math.abs(arc - 24.0) < 0.02 && motion === "converse_true";
+    const note28 = isProb28
+      ? `<div class="callout"><strong>Regiomontanus 1559 Problem XXVIII check:</strong> exact canon OA under pole 31° is <code>${escHtml(fmtDmsJS(inv.oaSigUnderPoleDeg))}</code>, yielding <strong><code>${escHtml(fmtLon(inv.lonDeg))}</code></strong>. The 1559 edition prints <code>173°12′</code> (subtracting the 48° ascensional difference 2°13′ rather than the 31° difference) and inverts <code>149°12′</code> under pole 31° to <code>3°30′ Virgo</code>.</div>`
+      : "";
+    const fn = `${FOOTNOTE_TAG}, Regiomontanus inversion (Tabulae Directionum Prob. XXVIII): significator ${fmtLon(sigLon)}${beta ? ` (β ${fsgn(beta, 2)}°)` : ""}, arc ${fmtDmsJS(arc)} (${fnum(arc, 4)}°), ${MOTION_LABELS_JS[motion]}; RAMC = ${fnum(ctx.ramc, 4)}°, φ = ${latLabel(ctx.lat)}, ε = ${fnum(ctx.eps, 4)}°; DSA ${fmtDmsJS(inv.dsaDeg)}, circle pole ${fmtDmsJS(inv.poleDeg, true)}, OA under pole ${fmtDmsJS(inv.oaSigUnderPoleDeg)}, target OA ${fmtDmsJS(inv.targetOaDeg)}, reached degree ${fmtLon(inv.lonDeg)}.`;
+    out.innerHTML = `<div class="callout ok"><strong>Reached ecliptic degree:</strong> <code>${escHtml(fmtLon(inv.lonDeg))}</code> (${fnum(inv.lonDeg, 4)}°) · <strong>Circle pole:</strong> <code>${escHtml(fmtDmsJS(inv.poleDeg, true))}</code> (${fsgn(inv.poleDeg, 4)}°) · <strong>DSA / NSA:</strong> <code>${escHtml(fmtDmsJS(inv.dsaDeg))}</code> / <code>${escHtml(fmtDmsJS(inv.nsaDeg))}</code></div>` +
+      note28 +
+      `<div class="table-wrap"><table><thead><tr><th>Quantity</th><th>DMS</th><th>Decimal</th></tr></thead><tbody>` +
+      `<tr><td>Significator RA / Dec</td><td class="mono">${escHtml(fmtDmsJS(inv.sigRaDeg))} / ${escHtml(fmtDmsJS(inv.sigDecDeg, true))}</td><td class="mono">${fnum(inv.sigRaDeg, 4)}° / ${fsgn(inv.sigDecDeg, 4)}°</td></tr>` +
+      `<tr><td>Circle foot offset east of MC</td><td class="mono">${escHtml(fmtDmsJS(inv.meridianDistanceDeg, true))}</td><td class="mono">${fsgn(inv.meridianDistanceDeg, 4)}°</td></tr>` +
+      `<tr><td>Pole of circle of position</td><td class="mono">${escHtml(fmtDmsJS(inv.poleDeg, true))}</td><td class="mono">${fsgn(inv.poleDeg, 4)}°</td></tr>` +
+      `<tr><td>OA of significator under pole</td><td class="mono">${escHtml(fmtDmsJS(inv.oaSigUnderPoleDeg))}</td><td class="mono">${fnum(inv.oaSigUnderPoleDeg, 4)}°</td></tr>` +
+      `<tr><td>Target OA on ecliptic</td><td class="mono">${escHtml(fmtDmsJS(inv.targetOaDeg))}</td><td class="mono">${fnum(inv.targetOaDeg, 4)}°</td></tr>` +
+      `<tr><td><strong>Reached ecliptic longitude</strong></td><td class="mono"><strong>${escHtml(fmtLon(inv.lonDeg))}</strong></td><td class="mono"><strong>${fnum(inv.lonDeg, 4)}°</strong></td></tr>` +
+      `</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function loadDirPreset(key) {
+  const p = DIR_PRESETS_JS[key];
+  if (!p) return;
+  document.getElementById("dir-ramc").value = p.ramc;
+  document.getElementById("dir-lat").value = p.lat;
+  document.getElementById("dir-eps").value = p.eps;
+  document.getElementById("dir-aya").value = p.aya;
+  document.getElementById("dir-bodies").value = p.bodies;
+  document.getElementById("dir-sig").value = p.sig;
+  document.getElementById("dir-prom").value = p.prom;
+  document.getElementById("dir-aspect").value = p.aspect;
+  document.getElementById("dir-system").value = p.system;
+  document.getElementById("dir-motion").value = p.motion;
+  document.getElementById("dir-ray").value = p.ray;
+  document.getElementById("dir-key").value = p.key;
+  document.getElementById("dir-rapt-a").value = p.raptA;
+  document.getElementById("dir-rapt-b").value = p.raptB;
+  document.getElementById("dir-scan-sigs").value = p.scanSigs;
+  runDirPair();
+  runDirScan();
+  runDirRapt();
+}
+
 /* --- TAB SWITCHING & INIT --- */
-const VALID_TABS = new Set(["home", "chain", "geom", "abjad", "conj", "almagest"]);
+const VALID_TABS = new Set(["home", "chain", "geom", "abjad", "conj", "almagest", "houses", "zij", "directions"]);
 const VALID_LENSES = new Set(["all", "persian", "greek"]);
 let CURRENT_LENS = "all";
 let CURRENT_TAB = "home";
@@ -2062,6 +4475,18 @@ function applyPresetParam(preset, valParam) {
       document.getElementById("alm-cal").value = c;
       runAlmagestCalc();
     }
+  } else if (CURRENT_TAB === "houses" && HOUSE_PRESETS_JS[preset]) {
+    loadHousePreset(preset);
+  } else if (CURRENT_TAB === "zij" && ZIJ_PRESET_DATES[preset]) {
+    const [zy, zm, zd, zh, zc] = ZIJ_PRESET_DATES[preset];
+    document.getElementById("zij-year").value = zy;
+    document.getElementById("zij-month").value = zm;
+    document.getElementById("zij-day").value = zd;
+    document.getElementById("zij-hour").value = zh;
+    document.getElementById("zij-cal").value = zc;
+    runZijCompare();
+  } else if (CURRENT_TAB === "directions" && DIR_PRESETS_JS[preset]) {
+    loadDirPreset(preset);
   } else if (CURRENT_TAB === "geom") {
     const geomPresets = {
       hadrian_l76: ["1° Aquarius 00'", "22° Scorpio 00'", "23.68"],
@@ -2172,6 +4597,162 @@ document.getElementById("btn-pal-run").addEventListener("click", runPalExplorer)
 document.getElementById("pal-script").addEventListener("change", runPalExplorer);
 document.getElementById("pal-max").addEventListener("change", runPalExplorer);
 
+/* v0.3 instruments: houses, zij */
+document.getElementById("btn-houses-run").addEventListener("click", runHousesCompute);
+document.getElementById("houses-system").addEventListener("change", runHousesCompute);
+document.querySelectorAll("[data-house-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadHousePreset(btn.dataset.housePreset));
+});
+document.getElementById("btn-houses-inv-run").addEventListener("click", runHouseInverter);
+document.querySelectorAll("[data-house-inv-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.houseInvPreset;
+    if (k === "campanus_morin") {
+      const hc = computeHousesJS(parseSexagJS("284;27"), 48 + 50 / 60, 23.5, "campanus");
+      document.getElementById("houses-inv-input").value = [10, 11, 12, 1, 2, 3].map(h => `${h} = ${fmtLon(hc.cusps[h - 1])}`).join("\n");
+      document.getElementById("houses-inv-lat").value = "";
+    } else if (HOUSE_INV_PRESETS_JS[k]) {
+      document.getElementById("houses-inv-input").value = HOUSE_INV_PRESETS_JS[k];
+      document.getElementById("houses-inv-lat").value = "";
+    }
+    document.getElementById("houses-inv-eps").value = "23.5";
+    runHouseInverter();
+  });
+});
+document.getElementById("btn-zij-run").addEventListener("click", runZijCompare);
+document.querySelectorAll("[data-zij-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const [y, m, d, h, c] = ZIJ_PRESET_DATES[btn.dataset.zijPreset];
+    document.getElementById("zij-year").value = y;
+    document.getElementById("zij-month").value = m;
+    document.getElementById("zij-day").value = d;
+    document.getElementById("zij-hour").value = h;
+    document.getElementById("zij-cal").value = c;
+    runZijCompare();
+  });
+});
+document.getElementById("btn-zij-dec-run").addEventListener("click", runZijCrack);
+document.getElementById("zij-dec-quantum").addEventListener("change", runZijCrack);
+document.querySelectorAll("[data-zij-dec-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.zijDecPreset;
+    document.getElementById("zij-dec-input").value = k === "battani"
+      ? zijDemoDeclinationTable(ZIJ_MODELS_JS.battani_sabi.obliquity, 6, -18)
+      : zijDemoDeclinationTable(ZIJ_MODELS_JS.ptolemy_almagest.obliquity, 9, 20);
+    document.getElementById("zij-dec-quantum").value = "1";
+    runZijCrack();
+  });
+});
+document.getElementById("btn-zij-eq-run").addEventListener("click", runZijEquationCrack);
+document.querySelectorAll("[data-zij-eq-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("zij-eq-input").value = btn.dataset.zijEqPreset === "displaced"
+      ? zijDemoEquationTable("ilkhani_paradosis", true)
+      : zijDemoEquationTable("ptolemy_almagest", false);
+    runZijEquationCrack();
+  });
+});
+document.getElementById("btn-zij-sexag-run").addEventListener("click", runZijSexag);
+
+/* v0.4 instrument: primary directions */
+document.getElementById("btn-dir-run").addEventListener("click", runDirPair);
+["dir-aspect", "dir-system", "dir-motion", "dir-ray", "dir-key", "dir-opp"].forEach(id => {
+  document.getElementById(id).addEventListener("change", runDirPair);
+});
+document.getElementById("btn-dir-scan").addEventListener("click", runDirScan);
+document.getElementById("dir-scan-aspects").addEventListener("change", runDirScan);
+document.getElementById("btn-dir-rapt").addEventListener("click", runDirRapt);
+document.getElementById("btn-dir-inv").addEventListener("click", runDirInverse);
+document.getElementById("dir-inv-motion").addEventListener("change", runDirInverse);
+document.querySelectorAll("[data-dir-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadDirPreset(btn.dataset.dirPreset));
+});
+document.querySelectorAll("[data-dir-inv-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.dirInvPreset === "regio1559") {
+      document.getElementById("dir-ramc").value = "117;28";
+      document.getElementById("dir-lat").value = "48";
+      document.getElementById("dir-eps").value = "23.5";
+      document.getElementById("dir-aya").value = "0";
+      document.getElementById("dir-inv-sig").value = "25° Virgo 00'";
+      document.getElementById("dir-inv-beta").value = "0";
+      document.getElementById("dir-inv-arc").value = "24";
+      document.getElementById("dir-inv-motion").value = "converse_true";
+      runDirInverse();
+    }
+  });
+});
+
+/* Scholarly footnotes and chart diagrams (delegated so re-rendered output stays wired) */
+function copyTextToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error("copy refused"));
+    } catch (err) { reject(err); }
+  });
+}
+
+function downloadChartSvg(box) {
+  const view = box.querySelector(".chart-view:not([hidden]) svg") || box.querySelector("svg");
+  if (!view) return;
+  const style = box.querySelector(".chart-view:not([hidden])");
+  const kind = style && style.dataset.style ? style.dataset.style : "wheel";
+  const ns = "http:" + "//www.w3.org/2000/svg";
+  const markup = view.outerHTML
+    .replace("<svg ", `<svg xmlns="${ns}" style="background:#fff;color:#111" `)
+    .replace(/(<svg[^>]*>)/, `$1<style>${CHART_STANDALONE_CSS}</style>`);
+  const blob = new Blob([markup], { type: "image/svg+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sidera_chart_${kind}.svg`;
+  a.click();
+}
+
+document.addEventListener("click", ev => {
+  const target = ev.target && ev.target.closest ? ev.target : null;
+  if (!target) return;
+  const copyBtn = target.closest("[data-copy-footnote]");
+  if (copyBtn) {
+    const box = copyBtn.closest(".footnote-box");
+    const textEl = box && box.querySelector(".footnote-text");
+    const fb = box && box.querySelector(".copy-feedback");
+    if (!textEl) return;
+    const say = (msg, ms) => { if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ""; }, ms); } };
+    copyTextToClipboard(textEl.textContent).then(() => say("Copied!", 1800)).catch(() => say("Clipboard unavailable. Select the footnote and copy it by hand.", 3200));
+    return;
+  }
+  const styleBtn = target.closest("[data-chart-style]");
+  if (styleBtn) {
+    const box = styleBtn.closest("[data-chart-box]");
+    if (!box) return;
+    const want = styleBtn.dataset.chartStyle;
+    box.querySelectorAll("[data-chart-style]").forEach(b => {
+      const on = b.dataset.chartStyle === want;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    box.querySelectorAll(".chart-view").forEach(v => { v.hidden = v.dataset.style !== want; });
+    return;
+  }
+  const dl = target.closest("[data-download-svg]");
+  if (dl) {
+    const box = dl.closest("[data-chart-box]");
+    if (box) downloadChartSvg(box);
+  }
+});
+
 buildAbjadGrid();
 computeConjComparison();
 runChainAudit();
@@ -2183,6 +4764,19 @@ runProfCalc();
 runAlmagestCalc();
 runHoroscopeAuditJS();
 runPalExplorer();
+document.getElementById("zij-dec-input").value = zijDemoDeclinationTable(ZIJ_MODELS_JS.ptolemy_almagest.obliquity, 9, 20);
+document.getElementById("zij-eq-input").value = zijDemoEquationTable("ptolemy_almagest", false);
+renderZijGlossary();
+runHousesCompute();
+runHouseInverter();
+runZijCompare();
+runZijCrack();
+runZijEquationCrack();
+runZijSexag();
+runDirPair();
+runDirScan();
+runDirRapt();
+runDirInverse();
 
 (function initFromQuery() {
   const qs = new URLSearchParams(window.location.search || "");

@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import re
+import sys
 from dataclasses import asdict
 from typing import Any
 
@@ -19,8 +20,39 @@ from .conjunctions import (
     meeus_mean_series,
     persian_mundane_stack,
 )
-from .core import format_hist_year, format_lon, parse_lon, signed_diff
-from .ephem import SEVEN_CLASSICAL, all_planets, julday
+from .core import format_dms, format_hist_year, format_lon, mean_obliquity, parse_lon, signed_diff
+from .courts import (
+    COSMOLOGICAL_MODELS,
+    annual_stellar_parallax_bound,
+    comet_parallax_sphere_test,
+    compare_cosmological_distances,
+    compute_decumbiture_crises,
+    jd_from_local_mean_time,
+    mars_sun_orbit_intersection,
+    planetary_hour_table,
+    planetary_hours_at,
+    ptolemaic_sphere_contiguity,
+)
+from .directions import (
+    ANGLE_NAMES,
+    PD_BENCHMARKS,
+    PD_OPEN_DISCREPANCIES,
+    BodyPosition,
+    ChartContext,
+    CircumpolarError,
+    DirectionMotion,
+    DirectionSpec,
+    PoleSystem,
+    RayLatMode,
+    TimeKey,
+    angle,
+    arc_to_years,
+    distribute_through_bounds,
+    rapt_parallel_hits,
+    run_pd_benchmarks,
+    scan_directions,
+)
+from .ephem import SEVEN_CLASSICAL, all_planets, format_jd, julday
 from .eras import gregorian_to_jd, historical_to_jd, julian_to_jd, summarize_eras
 from .forensics import (
     EXCESS_YEAR_MODELS,
@@ -40,6 +72,18 @@ from .houses import (
     identify_house_system,
 )
 from .paleography import encode_numeral, paleographic_neighbors
+from .phasis import (
+    ARCUS_VISIONIS_PLANETS,
+    BRIGHT_STARS,
+    GOAL_YEAR_PERIODS,
+    audit_goal_year_return,
+    compute_star_parans,
+    find_heliacal_events_in_year,
+    get_star,
+    heliacal_phase_status,
+    local_sidereal_deg,
+    precess_star_to_jd,
+)
 from .ptolemy import almagest_all_planets
 from .zij import (
     BYZANTINE_PERSIAN_GLOSSARY,
@@ -57,7 +101,7 @@ _CLASSICAL_MAP = {name.lower(): name for name in SEVEN_CLASSICAL}
 
 
 def _emit_json(payload: Any) -> None:
-    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
 
 
 def _check_finite(
@@ -783,6 +827,646 @@ def _cmd_zij(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_directions(args: argparse.Namespace) -> int:
+    bm_map = {b.bench_id: b for b in PD_BENCHMARKS}
+    if args.benchmark:
+        if args.benchmark == "all":
+            targets = PD_BENCHMARKS
+        elif args.benchmark in bm_map:
+            targets = (bm_map[args.benchmark],)
+        else:
+            raise ValueError(f"Unknown primary-directions benchmark {args.benchmark!r}")
+        results = run_pd_benchmarks(targets)
+        passed = sum(1 for r in results if r.passed)
+        if args.json:
+            payload: dict[str, Any] = {
+                "mode": "benchmark",
+                "benchmark": args.benchmark,
+                "total": len(results),
+                "passed": passed,
+                "all_passed": passed == len(results),
+                "results": [r.as_dict() for r in results],
+            }
+            if args.benchmark == "all":
+                payload["open_discrepancies"] = list(PD_OPEN_DISCREPANCIES)
+            _emit_json(payload)
+            return 0 if passed == len(results) else 1
+        print(f"Primary Directions Benchmarks ({passed}/{len(results)} passed):")
+        for r in results:
+            tag = "PASS" if r.passed else "FAIL"
+            print(
+                f"  [{tag}] {r.bench_id:42s} expected {format_dms(r.expected, signed=r.expected < 0):>11s}  "
+                f"computed {format_dms(r.computed, signed=r.computed < 0):>11s}  "
+                f"Δ={r.delta * 60:+6.2f}′ (tol {r.tolerance * 60:.0f}′)"
+            )
+        if args.benchmark == "all" and PD_OPEN_DISCREPANCIES:
+            print("\nOpen historical discrepancies:")
+            for d in PD_OPEN_DISCREPANCIES:
+                print(f"  - {d['id']}: printed {d['printed']} vs engine {d['engine']} [{d['source']}]")
+        return 0 if passed == len(results) else 1
+
+    if not args.date or args.lat is None or args.lon is None:
+        raise ValueError("Provide --benchmark ID (or 'all') or --date YYYY-MM-DD with --lat LAT and --lon LON.")
+
+    _check_finite("lat", args.lat, -89.9, 89.9, False, False)
+    _check_finite("lon", args.lon, -180.0, 360.0)
+    _check_finite("max-arc", args.max_arc, 0.0, 360.0, False, True)
+    if args.top < 1:
+        raise ValueError(f"--top must be >= 1, got {args.top}")
+    if args.obliquity is not None:
+        _check_finite("obliquity", args.obliquity, 0.0, 45.0, False, False)
+    if args.custom_key_rate is not None:
+        _check_finite("custom-key-rate", args.custom_key_rate, 0.0, None, False, True)
+    if args.key == "custom" and args.custom_key_rate is None:
+        raise ValueError("--key custom requires a positive --custom-key-rate (deg/year).")
+
+    cal = args.calendar.lower()
+    y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+    jd = julday(y, m, d, h, calendar=cal)
+    eps = args.obliquity if args.obliquity is not None else mean_obliquity(y + (m - 1) / 12.0)
+    ramc = local_sidereal_deg(jd, args.lon)
+    planets = all_planets(jd, zodiac="tropical", include_nodes=False)
+    sun = planets["Sun"]
+    ctx = ChartContext(
+        ramc_deg=ramc,
+        lat_deg=args.lat,
+        eps_deg=eps,
+        jd_ut=jd,
+        sun_lon_deg=sun.lon,
+        sun_speed_deg_per_day=sun.speed,
+        label=f"{args.date} {args.time} UT",
+    )
+
+    angle_map = {n.lower(): angle(n) for n in ANGLE_NAMES}
+    planet_map = {p.lower(): BodyPosition(p, st.lon, st.lat) for p, st in planets.items()}
+    all_bodies = {**angle_map, **planet_map}
+
+    def _resolve_body(raw_name: str, allow_angles: bool = True) -> BodyPosition:
+        key = raw_name.strip().lower()
+        table = all_bodies if allow_angles else planet_map
+        if key not in table:
+            valid = ", ".join((*ANGLE_NAMES, *SEVEN_CLASSICAL) if allow_angles else SEVEN_CLASSICAL)
+            raise ValueError(f"Unknown body {raw_name!r}; choose from {valid}")
+        return table[key]
+
+    if args.rapt:
+        bodies = (
+            [_resolve_body(n, allow_angles=False) for n in args.prom]
+            if args.prom
+            else [planet_map[p.lower()] for p in SEVEN_CLASSICAL]
+        )
+        if len(bodies) < 2:
+            raise ValueError("--rapt requires at least two classical planets.")
+        rapt_rows: list[dict[str, Any]] = []
+        skipped: list[str] = []
+        for i in range(len(bodies)):
+            for j in range(i + 1, len(bodies)):
+                try:
+                    hits_ij = rapt_parallel_hits(bodies[i], bodies[j], ctx)
+                except CircumpolarError:
+                    skipped.append(f"{bodies[i].name}-{bodies[j].name}")
+                    continue
+                for hit in hits_ij:
+                    if hit.arc_deg <= args.max_arc:
+                        row = hit.as_dict()
+                        try:
+                            row["years"] = arc_to_years(hit.arc_deg, args.key, ctx, args.custom_key_rate)
+                        except ValueError:
+                            row["years"] = None
+                        rapt_rows.append(row)
+        rapt_rows.sort(key=lambda r: (r["arc_deg"], r["body1"], r["body2"]))
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "rapt",
+                    "date": args.date,
+                    "time_ut": args.time,
+                    "calendar": cal,
+                    "jd_ut": jd,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "ramc_deg": ramc,
+                    "obliquity_deg": eps,
+                    "key": args.key,
+                    "max_arc_deg": args.max_arc,
+                    "count": len(rapt_rows),
+                    "hits": rapt_rows,
+                    "skipped_circumpolar": skipped,
+                }
+            )
+            return 0
+        print(
+            f"Rapt Parallels & Contraparallels — {args.date} {args.time} UT ({cal}) · "
+            f"φ={args.lat:.2f}°, λ={args.lon:.2f}°, RAMC={ramc:.2f}° [key={args.key}]"
+        )
+        for r in rapt_rows[: args.top]:
+            yrs = f"{r['years']:6.2f} yr" if r["years"] is not None else "    —  "
+            print(
+                f"  {r['arc_dms']:>9s} ({yrs})  {r['body1']:8s}–{r['body2']:8s}  "
+                f"{r['kind']:14s} about {r['axis']}"
+            )
+        if not rapt_rows:
+            print("  (No rapt parallel hits within --max-arc.)")
+        return 0
+
+    if args.bounds:
+        sig = _resolve_body(args.sig[0] if args.sig else "ASC", allow_angles=True)
+        spec = DirectionSpec(
+            system=PoleSystem(args.pole),
+            motion=DirectionMotion.DIRECT,
+            ray_mode=RayLatMode(args.ray_mode),
+            key=TimeKey(args.key),
+            custom_deg_per_year=args.custom_key_rate,
+        )
+        eras = distribute_through_bounds(sig, ctx, bound_system=args.bounds, spec=spec, max_arc_deg=args.max_arc)
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "bounds",
+                    "significator": sig.name,
+                    "bound_system": args.bounds,
+                    "date": args.date,
+                    "time_ut": args.time,
+                    "calendar": cal,
+                    "jd_ut": jd,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "ramc_deg": ramc,
+                    "pole": spec.system.value,
+                    "key": spec.key.value,
+                    "max_arc_deg": args.max_arc,
+                    "count": len(eras),
+                    "eras": [e.as_dict() for e in eras],
+                }
+            )
+            return 0
+        print(
+            f"Circumambulation of {sig.name} through {args.bounds} bounds ({spec.system.value}, {spec.key.value}) — "
+            f"{args.date} {args.time} UT"
+        )
+        for e in eras:
+            y0 = f"{e.years_start:5.2f}" if e.years_start is not None else "  —  "
+            y1 = f"{e.years_end:5.2f}" if e.years_end is not None else "  —  "
+            print(
+                f"  {e.lord:8s}  {format_lon(e.start_lon):16s} → {format_lon(e.end_lon):16s}  "
+                f"arc {format_dms(e.arc_start_deg):>8s}–{format_dms(e.arc_end_deg):>8s}  age {y0}–{y1} yr"
+            )
+        return 0
+
+    sigs = [_resolve_body(n, allow_angles=True) for n in (args.sig or ("ASC", "MC", "Sun", "Moon"))]
+    proms = [_resolve_body(n, allow_angles=True) for n in (args.prom or SEVEN_CLASSICAL)]
+    spec = DirectionSpec(
+        system=PoleSystem(args.pole),
+        motion=DirectionMotion(args.motion),
+        ray_mode=RayLatMode(args.ray_mode),
+        key=TimeKey(args.key),
+        custom_deg_per_year=args.custom_key_rate,
+    )
+    hits = scan_directions(sigs, proms, ctx, spec=spec, max_arc_deg=args.max_arc)
+    if args.json:
+        _emit_json(
+            {
+                "mode": "scan",
+                "date": args.date,
+                "time_ut": args.time,
+                "calendar": cal,
+                "jd_ut": jd,
+                "lat_deg": args.lat,
+                "lon_deg": args.lon,
+                "ramc_deg": ramc,
+                "obliquity_deg": eps,
+                "asc_deg": ctx.asc_lon_deg,
+                "asc_formatted": format_lon(ctx.asc_lon_deg),
+                "mc_deg": ctx.mc_lon_deg,
+                "mc_formatted": format_lon(ctx.mc_lon_deg),
+                "pole": spec.system.value,
+                "motion": spec.motion.value,
+                "ray_mode": spec.ray_mode.value,
+                "key": spec.key.value,
+                "max_arc_deg": args.max_arc,
+                "count": len(hits),
+                "hits": [hit.as_dict() for hit in hits],
+            }
+        )
+        return 0
+    print(
+        f"Primary Directions ({spec.system.value}, {spec.motion.value}, {spec.key.value}) — "
+        f"{args.date} {args.time} UT ({cal})"
+    )
+    print(
+        f"  φ={args.lat:.2f}°, λ={args.lon:.2f}°, RAMC={ramc:.2f}°, ε={eps:.2f}° | "
+        f"ASC {format_lon(ctx.asc_lon_deg)} · MC {format_lon(ctx.mc_lon_deg)}"
+    )
+    for hit in hits[: args.top]:
+        yrs = f"{hit.years:6.2f} yr" if hit.years is not None else "    —  "
+        print(f"  {hit.arc_dms:>9s} ({yrs})  {hit.significator:7s} → {hit.promissor:28s} [{hit.note}]")
+    if not hits:
+        print("  (No direction hits within --max-arc.)")
+    return 0
+
+
+def _cmd_phasis(args: argparse.Namespace) -> int:
+    goal_map = {k.lower(): k for k in GOAL_YEAR_PERIODS}
+    planet_vis_map = {k.lower(): k for k in ARCUS_VISIONIS_PLANETS["ptolemy"]}
+
+    def _resolve_star(raw: str):
+        try:
+            return get_star(raw)
+        except KeyError:
+            raise ValueError(
+                f"Unknown star {raw!r}; run 'sidera phasis --stars' to list the 30 catalogue stars."
+            ) from None
+
+    def _resolve_target(raw: str) -> str:
+        low = raw.strip().lower()
+        if low in planet_vis_map:
+            return planet_vis_map[low]
+        return _resolve_star(raw).name
+
+    cal = args.calendar.lower()
+
+    if args.stars:
+        star_objs = [_resolve_star(args.star)] if args.star else list(BRIGHT_STARS.values())
+        jd: float | None = None
+        if args.date:
+            y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+            jd = julday(y, m, d, h, calendar=cal)
+        rows: list[dict[str, Any]] = []
+        for s in star_objs:
+            row: dict[str, Any] = {
+                "name": s.name,
+                "designation": s.designation,
+                "ra_j2000_deg": s.ra,
+                "dec_j2000_deg": s.dec,
+                "mag": s.mag,
+                "almagest_lon_deg": s.almagest_lon,
+                "almagest_lon_str": format_lon(s.almagest_lon) if s.almagest_lon is not None else None,
+                "almagest_lat_deg": s.almagest_lat,
+                "almagest_mag": s.almagest_mag,
+                "almagest_verified": s.almagest_verified,
+                "temperament": list(s.temperament),
+                "tetrabiblos_group": s.tetrabiblos_group,
+                "note": s.note,
+            }
+            if jd is not None:
+                pos = precess_star_to_jd(s, jd)
+                row["lon_of_date_deg"] = pos.lon
+                row["lon_of_date_str"] = format_lon(pos.lon)
+                row["lat_of_date_deg"] = pos.lat
+                row["ra_of_date_deg"] = pos.ra
+                row["dec_of_date_deg"] = pos.dec
+            rows.append(row)
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "stars",
+                    "count": len(rows),
+                    "date": args.date,
+                    "jd_ut": jd,
+                    "stars": rows,
+                }
+            )
+            return 0
+        hdr = f" ({args.date})" if args.date else " (J2000 & Almagest AD 137)"
+        print(f"Bright-Star Catalogue — {len(rows)} star(s){hdr}:")
+        print(f"  {'Star':15s}  {'Desig':11s}  {'Mag':>5s}  {'Almagest (AD 137)':18s}  {'Temperament':18s}" + ("  Lon of Date" if jd is not None else ""))
+        for r in rows:
+            alm_s = r["almagest_lon_str"] or "—"
+            temp_s = "/".join(r["temperament"])
+            extra = f"  {r['lon_of_date_str']}" if jd is not None else ""
+            print(f"  {r['name']:15s}  {r['designation']:11s}  {r['mag']:+5.2f}  {alm_s:18s}  {temp_s:18s}{extra}")
+        return 0
+
+    if args.goal_year:
+        raw_body = args.goal_year.strip().lower()
+        if raw_body == "all":
+            bodies = list(GOAL_YEAR_PERIODS)
+            label_body = "all"
+        elif raw_body in goal_map:
+            bodies = [goal_map[raw_body]]
+            label_body = bodies[0]
+        else:
+            raise ValueError(
+                f"Unknown Goal-Year body {args.goal_year!r}; choose from {', '.join(GOAL_YEAR_PERIODS)}, or all."
+            )
+        date_str = args.date or "2024-06-01"
+        y, m, d, h = _parse_ymd_hms(date_str, args.time, calendar=cal)
+        jd = julday(y, m, d, h, calendar=cal)
+        returns: list[dict[str, Any]] = []
+        for b in bodies:
+            returns.extend(audit_goal_year_return(b, jd))
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "goal_year",
+                    "body": label_body,
+                    "date": date_str,
+                    "time_ut": args.time,
+                    "calendar": cal,
+                    "jd_target": jd,
+                    "count": len(returns),
+                    "returns": returns,
+                }
+            )
+            return 0
+        print(f"Babylonian Goal-Year Return Audit — {date_str} {args.time} UT ({cal}, JD {jd:.2f}):")
+        print(f"  {'Body':8s}  {'Yrs':>3s}  {'Syn':>4s}  {'Sid':>4s}  {'ΔElong':>8s}  {'ΔLon':>8s}")
+        for r in returns:
+            print(
+                f"  {r['body']:8s}  {r['years']:3d}  {r['synodic_periods']:4d}  {r['sidereal_revolutions']:4d}  "
+                f"{r['delta_elongation_deg']:+7.2f}°  {r['delta_lon_deg']:+7.2f}°"
+            )
+        return 0
+
+    if args.parans:
+        if not args.date or args.lat is None:
+            raise ValueError("--parans requires --date YYYY-MM-DD and --lat LAT.")
+        _check_finite("lat", args.lat, -89.9, 89.9, False, False)
+        if args.lon is not None:
+            _check_finite("lon", args.lon, -180.0, 360.0)
+        _check_finite("orb", args.orb, 0.0, 15.0, False, True)
+        if args.obliquity is not None:
+            _check_finite("obliquity", args.obliquity, 0.0, 45.0, False, False)
+        y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+        jd = julday(y, m, d, h, calendar=cal)
+        star_filter = [_resolve_star(args.star).name] if args.star else None
+        parans = compute_star_parans(
+            jd,
+            args.lat,
+            obliquity_deg=args.obliquity,
+            orb_deg=args.orb,
+            lon_deg=args.lon,
+            stars=star_filter,
+        )
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "parans",
+                    "date": args.date,
+                    "time_ut": args.time,
+                    "calendar": cal,
+                    "jd_ut": jd,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "orb_deg": args.orb,
+                    "count": len(parans),
+                    "parans": parans,
+                }
+            )
+            return 0
+        print(
+            f"Bright-Star Paranatellonta (Parans) — {args.date} {args.time} UT ({cal}) · "
+            f"φ={args.lat:.2f}°, orb≤{args.orb:.2f}° ({len(parans)} match(es))"
+        )
+        for p in parans[:30]:
+            print(
+                f"  {p['star']:15s} {p['star_angle']:16s} with {p['planet']:8s} {p['planet_angle']:16s} "
+                f"orb={p['orb_deg']:.3f}° ({p['orb_minutes_time']:.1f} min)"
+            )
+        if not parans:
+            print("  (No parans found within orb.)")
+        return 0
+
+    if not args.date or args.lat is None:
+        raise ValueError(
+            "Provide --stars, --goal-year BODY, --parans --date YYYY-MM-DD --lat LAT, or --date YYYY-MM-DD --lat LAT."
+        )
+    _check_finite("lat", args.lat, -89.9, 89.9, False, False)
+    lon = 0.0 if args.lon is None else _check_finite("lon", args.lon, -180.0, 360.0)
+    if args.arcus_visionis is not None:
+        _check_finite("arcus-visionis", args.arcus_visionis, 0.0, 45.0, False, False)
+    y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+    jd = julday(y, m, d, h, calendar=cal)
+
+    if args.year_scan:
+        target = _resolve_target(args.star) if args.star else "Sirius"
+        res = find_heliacal_events_in_year(
+            target, y, args.lat, lon, av_override=args.arcus_visionis, calendar=cal
+        )
+        if args.json:
+            _emit_json({"mode": "heliacal_year", "calendar": cal, **res})
+            return 0
+        print(
+            f"Heliacal Visibility Events — {res['target']} in {format_hist_year(y)} at "
+            f"φ={args.lat:.2f}°, λ={lon:.2f}° (arcus visionis {res['arcus_visionis_deg']:.2f}°)"
+        )
+        for ev in res["events"]:
+            print(f"  {ev['phase']:22s}  {ev['date']:12s}  depression {ev['depression_deg']:5.2f}°")
+        if not res["events"]:
+            print("  (No horizon visibility transitions in this year.)")
+        return 0
+
+    targets = [_resolve_target(args.star)] if args.star else list(BRIGHT_STARS)
+    statuses = [
+        heliacal_phase_status(jd, t, args.lat, lon, av_override=args.arcus_visionis)
+        for t in targets
+    ]
+    if args.json:
+        _emit_json(
+            {
+                "mode": "heliacal",
+                "date": args.date,
+                "time_ut": args.time,
+                "calendar": cal,
+                "jd_ut": jd,
+                "lat_deg": args.lat,
+                "lon_deg": lon,
+                "count": len(statuses),
+                "targets": statuses,
+            }
+        )
+        return 0
+    print(f"Heliacal Visibility Status — {args.date} ({cal}) at φ={args.lat:.2f}°, λ={lon:.2f}°:")
+    print(f"  {'Target':15s}  {'AV':>5s}  {'Rise Depr':>10s}  {'RiseVis':7s}  {'Set Depr':>10s}  {'SetVis':6s}")
+    for st in statuses:
+        if st["never_crosses_horizon"]:
+            print(f"  {st['target']:15s}  {st['arcus_visionis_deg']:5.2f}  {'—':>10s}  {'circ/hd':7s}  {'—':>10s}  {'—':6s}")
+            continue
+        rd = st["rising"]["depression_deg"]
+        sd = st["setting"]["depression_deg"]
+        print(
+            f"  {st['target']:15s}  {st['arcus_visionis_deg']:5.2f}  {rd:+9.2f}°  "
+            f"{'yes' if st['rising_visible'] else 'no':7s}  {sd:+9.2f}°  {'yes' if st['setting_visible'] else 'no':6s}"
+        )
+    return 0
+
+
+def _cmd_courts(args: argparse.Namespace) -> int:
+    is_hours = bool(args.hours)
+    is_decum = bool(args.decumbiture)
+    is_cosmo = bool(args.cosmology)
+    is_comet = args.comet_parallax is not None
+    selected = sum([is_hours, is_decum, is_cosmo or is_comet])
+    if selected == 0:
+        raise ValueError("Provide one of --hours, --decumbiture, --cosmology, or --comet-parallax ARCMIN.")
+    if selected > 1:
+        raise ValueError("Choose only one mode: --hours, --decumbiture, or --cosmology/--comet-parallax.")
+
+    if is_hours or is_decum:
+        mode_flag = "--hours" if is_hours else "--decumbiture"
+        if not args.date or args.lat is None or args.lon is None:
+            raise ValueError(f"{mode_flag} requires --date YYYY-MM-DD, --lat LAT, and --lon LON.")
+        _check_finite("lat", args.lat, -89.9, 89.9, False, False)
+        _check_finite("lon", args.lon, -180.0, 360.0)
+        cal = args.calendar.lower()
+        y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+        if args.time_scale == "lmt":
+            jd = jd_from_local_mean_time(y, m, d, h, args.lon, calendar=cal)
+        else:
+            jd = julday(y, m, d, h, calendar=cal)
+        tz = args.lon / 15.0
+
+        if is_hours:
+            ph = planetary_hours_at(jd, args.lat, args.lon)
+            tbl = planetary_hour_table(jd, args.lat, args.lon) if args.table else None
+            if args.json:
+                payload: dict[str, Any] = {
+                    "mode": "hours",
+                    "date": args.date,
+                    "time": args.time,
+                    "time_scale": args.time_scale,
+                    "calendar": cal,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "planetary_hour": ph.as_dict(),
+                    "sunrise_local": format_jd(ph.sunrise_jd, calendar=cal, tz_hours=tz),
+                    "sunset_local": format_jd(ph.sunset_jd, calendar=cal, tz_hours=tz),
+                    "hour_start_local": format_jd(ph.hour_start_jd, calendar=cal, tz_hours=tz),
+                    "hour_end_local": format_jd(ph.hour_end_jd, calendar=cal, tz_hours=tz),
+                }
+                if tbl is not None:
+                    payload["table"] = tbl
+                _emit_json(payload)
+                return 0
+            half = "day" if ph.is_day else "night"
+            print(
+                f"Seasonal & Planetary Hours — {args.date} {args.time} {args.time_scale.upper()} ({cal}) · "
+                f"φ={args.lat:.2f}°, λ={args.lon:.2f}°"
+            )
+            print(f"  Civil weekday   : {ph.civil_weekday}")
+            print(f"  Planetary day   : {ph.planetary_day_name} (ruler: {ph.planetary_day_ruler})")
+            print(
+                f"  Seasonal hour   : {ph.seasonal_hour} ({half}, {ph.seasonal_hours_elapsed:.2f} elapsed, "
+                f"{ph.hour_length_minutes:.1f} min/hr)"
+            )
+            print(f"  Hour ruler      : {ph.hour_ruler} (hour {ph.hour_of_planetary_day} of 24)")
+            print(f"  Sunrise / Sunset: {format_jd(ph.sunrise_jd, calendar=cal, tz_hours=tz)} / {format_jd(ph.sunset_jd, calendar=cal, tz_hours=tz)}")
+            print(
+                f"  Hour window     : {format_jd(ph.hour_start_jd, calendar=cal, tz_hours=tz)} → "
+                f"{format_jd(ph.hour_end_jd, calendar=cal, tz_hours=tz)}"
+            )
+            if tbl is not None:
+                print("\n  Full 24-hour planetary day:")
+                for row in tbl:
+                    tag = "Day  " if row["is_day"] else "Night"
+                    print(
+                        f"    #{row['hour']:2d} ({tag} {row['seasonal_hour']:2d})  {row['ruler']:8s}  "
+                        f"{format_jd(row['start_jd'], calendar=cal, tz_hours=tz)}"
+                    )
+            return 0
+
+        _check_finite("orb", args.orb, 0.0, 30.0, False, True)
+        res = compute_decumbiture_crises(jd, args.lat, args.lon, aspect_orb_deg=args.orb)
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "decumbiture",
+                    "date": args.date,
+                    "time": args.time,
+                    "time_scale": args.time_scale,
+                    "calendar": cal,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "aspect_orb_deg": args.orb,
+                    "moon_lon_onset_str": format_lon(res["moon_lon_onset"]),
+                    **res,
+                }
+            )
+            return 0
+        print(
+            f"Medical Decumbiture & Galenic Critical Days — {args.date} {args.time} {args.time_scale.upper()} ({cal}) · "
+            f"φ={args.lat:.2f}°, λ={args.lon:.2f}°"
+        )
+        ph_on = res["planetary_hour_onset"]
+        ph_str = f"{ph_on['hour_ruler']} ({'day' if ph_on['is_day'] else 'night'} hr {ph_on['seasonal_hour']})" if ph_on else "N/A"
+        print(f"  Onset Moon: {format_lon(res['moon_lon_onset'])} | Onset planetary hour: {ph_str}")
+        print(f"\n  {'Arc':>4s}  {'Day':>6s}  {'Kind':10s}  {'Local Date':31s}  {'Moon':16s}  {'Tally':>5s}  Aspects")
+        for st in res["stations"]:
+            asp = ", ".join(f"{a['aspect']} {a['planet']}" for a in st["aspects"]) or "—"
+            print(
+                f"  {st['arc_deg']:3d}°  {st['days_after_onset']:6.2f}  {st['kind']:10s}  "
+                f"{st['date_local']:31s}  {format_lon(st['moon_lon']):16s}  {st['tally']:+5d}  {asp}"
+            )
+        return 0
+
+    comet_res: dict[str, Any] | None = None
+    if is_comet:
+        _check_finite("comet-parallax", args.comet_parallax, 0.0, 5400.0, False, True)
+        comet_res = comet_parallax_sphere_test(
+            args.comet_parallax, is_upper_bound=not args.exact_parallax
+        )
+
+    if is_cosmo:
+        _check_finite("stellar-parallax-limit", args.stellar_parallax_limit, 0.0, 60.0, False, True)
+        models_json: dict[str, dict[str, Any]] = {}
+        for k, m in COSMOLOGICAL_MODELS.items():
+            entry: dict[str, Any] = {}
+            for fk, fv in m.items():
+                if isinstance(fv, tuple):
+                    entry[fk] = list(fv)
+                elif isinstance(fv, float) and math.isinf(fv):
+                    entry[fk] = "infinite"
+                else:
+                    entry[fk] = fv
+            models_json[k] = entry
+        distances = compare_cosmological_distances()
+        contiguity = ptolemaic_sphere_contiguity()
+        mars_sun = mars_sun_orbit_intersection()
+        stellar_bound = annual_stellar_parallax_bound(limit_arcmin=args.stellar_parallax_limit)
+        if args.json:
+            payload = {
+                "mode": "cosmology",
+                "models": models_json,
+                "distances": distances,
+                "ptolemaic_contiguity": contiguity,
+                "mars_sun_intersection": mars_sun,
+                "annual_stellar_parallax": stellar_bound,
+            }
+            if comet_res is not None:
+                payload["comet_parallax_test"] = comet_res
+            _emit_json(payload)
+            return 0
+        print("Cosmological Distance & Celestial-Sphere Comparator (Ptolemy · Copernicus · Tycho · Bruno):")
+        print(f"  {'Body':8s}  {'Ptolemy (R_E)':20s}  {'Copernicus (AU)':>15s}  {'Modern (AU)':>11s}")
+        for row in distances:
+            ptol_s = f"{row['ptolemy_min_re']:7.1f}–{row['ptolemy_max_re']:<7.1f}"
+            cop_s = f"{row['copernicus_radius_au']:.4f}" if row.get("copernicus_radius_au") is not None else "—"
+            mod_s = f"{row['modern_radius_au']:.4f}" if row.get("modern_radius_au") is not None else "—"
+            print(f"  {row['body']:8s}  {ptol_s:20s}  {cop_s:>15s}  {mod_s:>11s}")
+        print(
+            f"\n  Tycho Mars–Sun intersection: intersects={mars_sun['orbits_intersect']} "
+            f"(Mars least distance {mars_sun['mars_least_distance_au']:.4f} AU < 1 AU; solid spheres possible: {mars_sun['solid_spheres_possible']})"
+        )
+        print(
+            f"  Annual stellar parallax < {stellar_bound['limit_arcmin']:.2f}′ ⇒ stars > "
+            f"{stellar_bound['min_star_distance_au']:.0f} AU ({stellar_bound['min_star_distance_re']:.0f} R_E)"
+        )
+        if comet_res is not None:
+            print(f"  Comet parallax ({comet_res['horizontal_parallax_arcmin']:.2f}′): {comet_res['verdict']}")
+        return 0
+
+    assert comet_res is not None
+    if args.json:
+        _emit_json({"mode": "comet_parallax", **comet_res})
+        return 0
+    print(f"Comet Parallax Sphere Test (horizontal parallax = {comet_res['horizontal_parallax_arcmin']:.2f}′):")
+    print(f"  Distance ({comet_res['distance_kind']}) : {comet_res['distance_re']:.2f} Earth radii")
+    print(f"  Lunar shell top          : {comet_res['moon_shell_top_re']:.2f} R_E (parallax {comet_res['moon_shell_top_parallax_arcmin']:.2f}′)")
+    print(f"  Supralunar               : {comet_res['supralunar']} ({comet_res['ptolemaic_region']})")
+    print(f"  Verdict                  : {comet_res['verdict']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     json_parent = argparse.ArgumentParser(add_help=False)
     json_parent.add_argument(
@@ -996,16 +1680,127 @@ def build_parser() -> argparse.ArgumentParser:
     zj.add_argument("--glossary", action="store_true", help="Print the 20-term Byzantine Greek / Perso-Arabic zij column glossary (Bardi 2018)")
     zj.set_defaults(func=_cmd_zij)
 
+    dr = sub.add_parser(
+        "directions",
+        parents=[json_parent],
+        help="Compute spherical Primary Directions, rapt parallels, circumambulation through bounds, or run historical benchmarks.",
+    )
+    dr.add_argument(
+        "--benchmark",
+        choices=("all",) + tuple(b.bench_id for b in PD_BENCHMARKS),
+        default=None,
+        help="Run 'all' or one named benchmark from PD_BENCHMARKS (Balbillus, Regiomontanus, Morin, Partridge)",
+    )
+    dr.add_argument("--date", default=None, help="YYYY-MM-DD (or -YYYY-MM-DD for astronomical BC)")
+    dr.add_argument("--time", default="12:00", help="HH:MM[:SS] UT (default 12:00)")
+    dr.add_argument("--calendar", default="historical", choices=("historical", "julian", "gregorian"))
+    dr.add_argument("--lat", type=float, default=None, help="Geographic latitude in degrees (-89.9..89.9)")
+    dr.add_argument("--lon", type=float, default=None, help="Geographic longitude in degrees (east positive)")
+    dr.add_argument("--obliquity", type=float, default=None, help="Explicit ecliptic obliquity in degrees")
+    dr.add_argument(
+        "--pole",
+        default="semi_arc",
+        choices=tuple(s.value for s in PoleSystem),
+        help="Primary-direction pole system (default semi_arc)",
+    )
+    dr.add_argument(
+        "--motion",
+        default="direct",
+        choices=tuple(m.value for m in DirectionMotion),
+        help="Direction motion (default direct)",
+    )
+    dr.add_argument(
+        "--ray-mode",
+        default="body_lat_zero_rays",
+        choices=tuple(r.value for r in RayLatMode),
+        help="Aspect-ray latitude convention (default body_lat_zero_rays)",
+    )
+    dr.add_argument(
+        "--key",
+        default="naibod",
+        choices=tuple(k.value for k in TimeKey),
+        help="Time key converting equatorial arc to years (default naibod)",
+    )
+    dr.add_argument("--custom-key-rate", type=float, default=None, help="Degrees per year when --key custom is chosen")
+    dr.add_argument("--rapt", action="store_true", help="Compute rapt parallels and contraparallels instead of pair scans")
+    dr.add_argument(
+        "--bounds",
+        choices=("egyptian", "ptolemaic", "chaldean"),
+        default=None,
+        help="Circumambulate the first significator (default ASC) through the specified bound system",
+    )
+    dr.add_argument("--sig", nargs="*", help="Significators (default: ASC MC Sun Moon)")
+    dr.add_argument("--prom", nargs="*", help="Promissors (default: seven classical planets)")
+    dr.add_argument("--max-arc", type=float, default=90.0, help="Maximum equatorial arc in degrees (default 90)")
+    dr.add_argument("--top", type=int, default=25, help="Maximum hits shown in text output (default 25)")
+    dr.set_defaults(func=_cmd_directions)
+
+    ph = sub.add_parser(
+        "phasis",
+        parents=[json_parent],
+        help="Compute fixed-star heliacal phases, bright-star parans, 30-star Almagest/J2000 catalogue, or Babylonian Goal-Year audits.",
+    )
+    ph.add_argument("--date", default=None, help="YYYY-MM-DD (or -YYYY-MM-DD for astronomical BC)")
+    ph.add_argument("--time", default="12:00", help="HH:MM[:SS] UT (default 12:00)")
+    ph.add_argument("--calendar", default="historical", choices=("historical", "julian", "gregorian"))
+    ph.add_argument("--lat", type=float, default=None, help="Observer geographic latitude in degrees")
+    ph.add_argument("--lon", type=float, default=None, help="Observer geographic longitude in degrees (east positive)")
+    ph.add_argument("--obliquity", type=float, default=None, help="Explicit obliquity in degrees (for --parans)")
+    ph.add_argument("--orb", type=float, default=1.0, help="RAMC orb in degrees for --parans (default 1.0)")
+    ph.add_argument("--star", default=None, help="Filter to a single star (or classical planet for heliacal visibility)")
+    ph.add_argument("--arcus-visionis", type=float, default=None, help="Override arcus visionis threshold in degrees")
+    ph.add_argument("--year-scan", action="store_true", help="Scan the full calendar year of --date for heliacal phase transitions")
+    ph.add_argument("--parans", action="store_true", help="Find bright-star paranatellonta (parans) with the 7 classical planets")
+    ph.add_argument("--stars", action="store_true", help="Display the 30-star Almagest/J2000 bright-star catalogue")
+    ph.add_argument("--goal-year", default=None, metavar="BODY", help="Audit Babylonian Goal-Year return(s) for BODY (Saturn, Jupiter, Mars, Venus, Mercury, Moon, or all)")
+    ph.set_defaults(func=_cmd_phasis)
+
+    ct = sub.add_parser(
+        "courts",
+        parents=[json_parent],
+        help="Compute seasonal/planetary hours, Galenic medical decumbiture critical days, or cosmological sphere & comet parallax tests.",
+    )
+    ct.add_argument("--hours", action="store_true", help="Compute seasonal (unequal) and Chaldean planetary hours")
+    ct.add_argument("--table", action="store_true", help="Include the full 24-hour planetary-day table with --hours")
+    ct.add_argument("--decumbiture", action="store_true", help="Compute Galenic critici dies (critical days) from illness onset")
+    ct.add_argument("--cosmology", action="store_true", help="Compare Ptolemaic nested spheres, Copernican AU radii, Tychonic intersection, and stellar parallax")
+    ct.add_argument("--comet-parallax", type=float, default=None, metavar="ARCMIN", help="Test horizontal parallax in arcminutes against Ptolemy's lunar and planetary shells")
+    ct.add_argument("--exact-parallax", action="store_true", help="Treat --comet-parallax as an exact measurement instead of an upper bound")
+    ct.add_argument("--stellar-parallax-limit", type=float, default=1.0, help="Annual stellar parallax upper limit in arcminutes for --cosmology (default 1.0)")
+    ct.add_argument("--date", default=None, help="YYYY-MM-DD (or -YYYY-MM-DD for astronomical BC)")
+    ct.add_argument("--time", default="12:00", help="HH:MM[:SS] clock time (default 12:00)")
+    ct.add_argument("--time-scale", default="lmt", choices=("lmt", "ut"), help="Interpret --time as local mean time (lmt, default) or UT (ut)")
+    ct.add_argument("--calendar", default="historical", choices=("historical", "julian", "gregorian"))
+    ct.add_argument("--lat", type=float, default=None, help="Observer geographic latitude in degrees")
+    ct.add_argument("--lon", type=float, default=None, help="Observer geographic longitude in degrees (east positive)")
+    ct.add_argument("--orb", type=float, default=6.0, help="Lunar aspect orb in degrees for --decumbiture (default 6.0)")
+    ct.set_defaults(func=_cmd_courts)
+
     return p
+
+
+def _normalize_negative_dates(argv: list[str]) -> list[str]:
+    """Attach negative BC dates to '--date=' so argparse does not mistake them for flags."""
+    out: list[str] = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--date" and i + 1 < len(argv) and argv[i + 1].startswith("-") and _DATE_RE.match(argv[i + 1]):
+            out.append(f"--date={argv[i + 1]}")
+            i += 2
+        else:
+            out.append(argv[i])
+            i += 1
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(_normalize_negative_dates(raw_argv))
     args.json = bool(getattr(args, "json_root", False) or getattr(args, "json_sub", False))
     try:
         return int(args.func(args))
-    except ValueError as exc:
+    except (ValueError, KeyError) as exc:
         raise SystemExit(f"sidera: error: {exc}") from None
 
 
