@@ -24,4 +24,6 @@ jobs:
       - name: Run unit tests
         run: pytest -v
       - name: Smoke-test reproducible historical verification
-        run: python examples/verify_dykes_rd_pe.py
+        run: |
+          python examples/verify_dykes_rd_pe.py
+          python examples/verify_greek_latin_horoscopes.py

@@ -331,20 +331,23 @@ def test_browser_js_matches_all_benchmark_horoscope_presets():
     js = _run_node_json(harness)
 
     assert set(js.keys()) == set(BENCHMARK_HOROSCOPES.keys())
+    # Pure analytical JS-vs-Python formulas match to < 1e-9 deg; precomputed
+    # Swiss Ephemeris Moshier values differ by ~2e-9 deg across ARM64 vs x86_64 libm.
+    sky_tol = 1e-6
     for key in BENCHMARK_HOROSCOPES:
         rep = audit_benchmark(key)
         j = js[key]
         assert abs(j["jd"] - rep.jd_ut) < 1e-9, f"{key} JD mismatch"
         assert j["script"] == rep.script
-        assert abs(j["medShift"] - rep.median_shift_deg) < 1e-9, f"{key} median_shift mismatch"
-        assert abs(j["rmsSky"] - rep.rms_vs_sky_deg) < 1e-9, f"{key} rms_vs_sky mismatch"
-        assert abs(j["rmsShift"] - rep.rms_after_median_shift_deg) < 1e-9, f"{key} rms_shifted mismatch"
+        assert abs(j["medShift"] - rep.median_shift_deg) < sky_tol, f"{key} median_shift mismatch"
+        assert abs(j["rmsSky"] - rep.rms_vs_sky_deg) < sky_tol, f"{key} rms_vs_sky mismatch"
+        assert abs(j["rmsShift"] - rep.rms_after_median_shift_deg) < sky_tol, f"{key} rms_shifted mismatch"
         if rep.latitude_solution and rep.latitude_solution.feasible and rep.latitude_solution.latitude_deg is not None:
             assert abs(j["lat"] - rep.latitude_solution.latitude_deg) < 1e-9
         for row in rep.planets:
             b = row.body
             assert abs(signed_diff(j["text"][b], row.text_lon_deg)) < 1e-9, f"{key} {b} text mismatch"
-            assert abs(signed_diff(j["sky"][b], row.sky_lon_deg)) < 1e-9, f"{key} {b} sky mismatch"
+            assert abs(signed_diff(j["sky"][b], row.sky_lon_deg)) < sky_tol, f"{key} {b} sky mismatch"
             assert abs(signed_diff(j["alm"][b], row.almagest_lon_deg)) < 1e-9, f"{key} {b} almagest mismatch"
 
 
