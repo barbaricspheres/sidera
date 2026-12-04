@@ -522,7 +522,7 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
 
 
 def test_package_version_and_exports_complete():
-    assert sidera.__version__ == "0.2.1"
+    assert sidera.__version__ == "0.3.0-dev"
     assert len(sidera.__all__) == len(set(sidera.__all__))
     for name in sidera.__all__:
         assert hasattr(sidera, name), f"__all__ symbol {name!r} missing from sidera"

@@ -31,8 +31,24 @@ from .forensics import (
 )
 from .geography import ingress_capital_band
 from .horoscopes import BENCHMARK_HOROSCOPES, audit_benchmark, audit_horoscope
+from .houses import (
+    HOUSE_BENCHMARKS,
+    HOUSE_SYSTEM_LABELS,
+    HouseSystem,
+    compute_houses,
+    compute_houses_from_asc_mc,
+    identify_house_system,
+)
 from .paleography import encode_numeral, paleographic_neighbors
 from .ptolemy import almagest_all_planets
+from .zij import (
+    BYZANTINE_PERSIAN_GLOSSARY,
+    ZIJ_MODELS,
+    compare_zij_solar,
+    format_sexagesimal,
+    parse_sexagesimal,
+    zij_solar_position,
+)
 
 _DATE_RE = re.compile(r"^(-?)(\d+)-(\d{1,2})-(\d{1,2})$")
 _TIME_RE = re.compile(r"^(\d{1,2})(?::(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?)?$")
@@ -649,6 +665,124 @@ def _cmd_bounds(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_houses(args: argparse.Namespace) -> int:
+    _check_finite("obliquity", args.obliquity, 0.1, 45.0, True, True)
+    if args.identify or args.benchmark or args.cusp:
+        cusps_in: dict[int, str | float] = {}
+        lat_fix = args.lat
+        ramc_fix = args.ramc
+        eps = args.obliquity
+        if args.benchmark:
+            bm = HOUSE_BENCHMARKS[args.benchmark]
+            if "cusps" not in bm:
+                hc_ref = compute_houses(bm["ramc_deg"], bm["latitude_deg"], bm["obliquity_deg"], bm["expected_system"])
+                cusps_in = {h: hc_ref.cusp(h) for h in (1, 2, 3, 10, 11, 12)}
+            else:
+                cusps_in = dict(bm["cusps"])
+            eps = bm["obliquity_deg"]
+            if ramc_fix is None and "ramc_deg" in bm:
+                ramc_fix = bm["ramc_deg"]
+        if args.cusp:
+            for item in args.cusp:
+                k, v = _split_kv(item, "HOUSE=LON")
+                h_num = int(k)
+                parse_lon(v)
+                cusps_in[h_num] = v
+        rep = identify_house_system(cusps_in, obliquity_deg=eps, latitude_deg=lat_fix, ramc_deg=ramc_fix)
+        if args.json:
+            _emit_json(rep.to_dict())
+            return 0
+        print(f"House-System Forensic Identification (ε = {rep.obliquity_deg:.2f}°, RAMC = {rep.ramc_deg:.2f}°)")
+        if rep.asc_mc_latitude_deg is not None:
+            print(f"  Exact (ASC, MC) latitude: {rep.asc_mc_latitude_deg:.2f}°")
+        print(f"\n{'System':15s}  {'RMS':>7s}  {'Max|Δ|':>7s}  {'Fit φ':>7s}  Label")
+        for r in rep.rankings:
+            if not r.feasible:
+                print(f"{r.system.value:15s}  {'N/A':>7s}  {'N/A':>7s}  {'—':>7s}  {r.note}")
+            else:
+                print(
+                    f"{r.system.value:15s}  {r.rms_error_deg:6.2f}°  {r.max_abs_error_deg:6.2f}°  "
+                    f"{r.implied_latitude_deg:6.2f}°  {r.system_label}"
+                )
+        return 0
+
+    if args.asc and args.mc:
+        hc = compute_houses_from_asc_mc(args.asc, args.mc, obliquity_deg=args.obliquity, system=args.system)
+    elif args.ramc is not None and args.lat is not None:
+        _check_finite("ramc", args.ramc)
+        _check_finite("lat", args.lat, -89.9, 89.9, True, True)
+        hc = compute_houses(args.ramc, args.lat, obliquity_deg=args.obliquity, system=args.system)
+    else:
+        raise ValueError("Provide either (--ramc and --lat), (--asc and --mc), or --identify with --cusp / --benchmark.")
+
+    if args.json:
+        _emit_json(hc.to_dict())
+        return 0
+    print(f"{HOUSE_SYSTEM_LABELS[hc.system]} · RAMC {hc.ramc_deg:.2f}° · φ {hc.latitude_deg:.2f}° · ε {hc.obliquity_deg:.2f}°")
+    for i in range(1, 13):
+        pole_s = f"  (pole {hc.poles[i]:.2f}°)" if i in hc.poles else ""
+        print(f"  House {i:2d}: {format_lon(hc.cusp(i)):18s}{pole_s}")
+    return 0
+
+
+def _cmd_zij(args: argparse.Namespace) -> int:
+    if args.glossary:
+        if args.json:
+            _emit_json({"glossary": list(BYZANTINE_PERSIAN_GLOSSARY)})
+            return 0
+        print("Byzantine Greek / Perso-Arabic Zij Column Glossary (Bardi 2018):")
+        for row in BYZANTINE_PERSIAN_GLOSSARY:
+            print(f"  {row['greek']:24s}  {row['arabic_persian']:22s}  {row['meaning']}")
+        return 0
+
+    if args.sexag is not None:
+        raw = args.sexag.strip()
+        if ";" in raw:
+            dec = parse_sexagesimal(raw)
+            sex = format_sexagesimal(dec, places=4)
+        else:
+            dec = float(raw)
+            sex = format_sexagesimal(dec, places=4)
+        if args.json:
+            _emit_json({"input": raw, "decimal": dec, "sexagesimal": sex})
+            return 0
+        print(f"{raw}  =  decimal {dec:.8f}  =  DISHAS {sex}")
+        return 0
+
+    if not args.date:
+        raise ValueError("Provide --date YYYY-MM-DD (or --sexag VALUE, or --glossary).")
+    cal = args.calendar.lower()
+    y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+    jd = julday(y, m, d, h, calendar=cal)
+
+    if args.compare:
+        sky_sun = all_planets(jd)["Sun"].lon
+        rows = compare_zij_solar(jd, reference_sky_lon=sky_sun)
+        if args.json:
+            _emit_json({"jd_ut": jd, "sky_sun_deg": sky_sun, "sky_sun_str": format_lon(sky_sun), "models": rows})
+            return 0
+        print(f"Historical Zij Solar Comparison — {args.date} {args.time} UT (Modern Sky Sun: {format_lon(sky_sun)})")
+        print(f"{'Model':20s}  {'True Sun':18s}  {'ΔSky':>7s}  {'Eq':>8s}  {'Dec':>8s}  Frame")
+        for r in rows:
+            print(
+                f"{r['model_key']:20s}  {r['true_lon_str']:18s}  {r['diff_vs_sky_deg']:+6.2f}°  "
+                f"{r['equation_sexag']:>8s}  {r['declination_sexag']:>8s}  {r['frame']}"
+            )
+        return 0
+
+    res = zij_solar_position(jd, model=args.model)
+    if args.json:
+        _emit_json(res.to_dict())
+        return 0
+    print(f"{res.model_name} — {args.date} {args.time} UT (JD {jd:.4f})")
+    print(f"  Mean Sun : {format_lon(res.mean_lon_deg)} | Apogee : {res.apogee_deg:.2f}° | Anomaly : {res.anomaly_deg:.2f}°")
+    print(f"  Equation : {format_sexagesimal(res.equation_deg, places=2)} ({res.equation_deg:+.4f}°)")
+    if res.displaced_equation_deg is not None:
+        print(f"  Displaced: {format_sexagesimal(res.displaced_equation_deg, places=2)} (positive table entry)")
+    print(f"  True Sun : {format_lon(res.true_lon_deg)} ({res.frame}) | Declination : {format_sexagesimal(res.declination_deg, places=2)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     json_parent = argparse.ArgumentParser(add_help=False)
     json_parent.add_argument(
@@ -831,6 +965,36 @@ def build_parser() -> argparse.ArgumentParser:
     bd.add_argument("--system", default="all", choices=("all", "egyptian", "ptolemaic", "chaldean"))
     bd.add_argument("--sect", default="day", choices=("day", "night"), help="Chart sect (selects diurnal/nocturnal Chaldean bounds and triplicity order)")
     bd.set_defaults(func=_cmd_bounds)
+
+    hs = sub.add_parser(
+        "houses",
+        parents=[json_parent],
+        help="Compute historical 12-cusp houses or forensically identify which house system produced manuscript cusps.",
+    )
+    hs.add_argument("--ramc", type=float, default=None, help="RAMC in degrees")
+    hs.add_argument("--lat", type=float, default=None, help="Geographic latitude in degrees")
+    hs.add_argument("--asc", default=None, help="Ascendant longitude (alternative to --ramc/--lat)")
+    hs.add_argument("--mc", default=None, help="Midheaven longitude (alternative to --ramc/--lat)")
+    hs.add_argument("--obliquity", type=float, default=23.5, help="Ecliptic obliquity in degrees (default 23.5)")
+    hs.add_argument("--system", default="regiomontanus", choices=tuple(s.value for s in HouseSystem))
+    hs.add_argument("--identify", action="store_true", help="Rank all 8 historical house systems against --cusp or --benchmark")
+    hs.add_argument("--benchmark", choices=tuple(sorted(HOUSE_BENCHMARKS)), default=None)
+    hs.add_argument("--cusp", nargs="*", help="Manuscript house cusps as H=LON pairs, e.g. 1='24°14′ Vir' 10='22°40′ Gem'")
+    hs.set_defaults(func=_cmd_houses)
+
+    zj = sub.add_parser(
+        "zij",
+        parents=[json_parent],
+        help="Compute historical zij solar positions, compare 6 zij traditions, convert DISHAS sexagesimals, or print Byzantine-Persian glossary.",
+    )
+    zj.add_argument("--date", default=None, help="YYYY-MM-DD (or -YYYY-MM-DD for astronomical BC)")
+    zj.add_argument("--time", default="12:00", help="HH:MM UT (default 12:00)")
+    zj.add_argument("--calendar", default="historical", choices=("historical", "julian", "gregorian"))
+    zj.add_argument("--model", default="ptolemy_almagest", choices=tuple(sorted(ZIJ_MODELS)))
+    zj.add_argument("--compare", action="store_true", help="Compare all 6 historical zij models side-by-side against Swiss Ephemeris")
+    zj.add_argument("--sexag", default=None, help="Convert DISHAS sexagesimal (e.g. '0;59,8,19,36') or decimal number")
+    zj.add_argument("--glossary", action="store_true", help="Print the 20-term Byzantine Greek / Perso-Arabic zij column glossary (Bardi 2018)")
+    zj.set_defaults(func=_cmd_zij)
 
     return p
 

@@ -720,6 +720,9 @@
             <option value="hadrian_l76" selected>Emperor Hadrian — Antigonus of Nicaea (L 76, AD 76)</option>
             <option value="antigonus_l40">Antigonus of Nicaea 2nd Nativity (L 40, AD 40)</option>
             <option value="ptolemy_antoninus_139">Ptolemy Almagest Reference Chart (AD 139, Antoninus Yr 2)</option>
+            <option value="seyrig_gem_215">Paris Seyrig Gem — Hor. gr. 215.VI.23 (AD 215, Beirut)</option>
+            <option value="tarutius_rome_oct754">Tarutius — Horoscope of Rome (754 BCE Oct 4 · Solinus / Lydus)</option>
+            <option value="parilia_rome_apr753">Parilia Rome Contrast Chart (753 BCE Apr 21 · +16° Sidereal)</option>
             <option value="conjunction_1504">1504 Great Conjunction in Cancer (True Sky vs. Almagest)</option>
             <option value="custom">Enter Custom Manuscript Chart (Offline Almagest Audit)</option>
           </select>
@@ -1738,6 +1741,27 @@ const HOROSCOPE_PRESETS = {
     asc: null, mc: null,
     text: { Sun: 60 + 13 + 6/60, Moon: 210 + 5 + 51/60, Mercury: 30 + 28 + 24/60, Venus: 30 + 6 + 17/60, Mars: 120 + 17 + 12/60, Jupiter: 90 + 16 + 28/60, Saturn: 90 + 16 + 27/60 },
     sky:  { Sun: 73.10028692288725, Moon: 215.85248779842956, Mercury: 58.400537622696454, Venus: 36.28895995982151, Mars: 137.20529590538683, Jupiter: 106.47316982424881, Saturn: 106.44999804646946 }
+  },
+  seyrig_gem_215: {
+    label: "Paris Seyrig Gem (Hor. gr. 215.VI.23 · AD 215-06-23, Beirut)",
+    year: 215, month: 6, day: 22, hour: 23.40, cal: "julian", jd: julianToJd(215, 6, 22, 23.40), script: "greek", eps: 23.668607,
+    asc: "11° Taurus 00'", mc: null,
+    text: { Sun: 91, Moon: 198, Mercury: 111, Venus: 92, Mars: 79, Jupiter: 197, Saturn: 177 },
+    sky:  { Sun: 89.37368463770468, Moon: 194.5121325995791, Mercury: 108.36043903492751, Venus: 82.7860387905398, Mars: 73.29755679392969, Jupiter: 197.87931820504954, Saturn: 177.01609725448918 }
+  },
+  tarutius_rome_oct754: {
+    label: "L. Tarutius Firmanus — Horoscope of Rome (754 BCE Oct 4 · Solinus / Lydus)",
+    year: -753, month: 10, day: 4, hour: 7.5833333333, cal: "julian", jd: julianToJd(-753, 10, 4, 7.5833333333), script: "greek", eps: 23.786502,
+    asc: "15° Scorpio 00'", mc: null,
+    text: { Sun: 45, Moon: 195, Mercury: 225, Venus: 225, Mars: 225, Jupiter: 345, Saturn: 225 },
+    sky:  { Sun: 183.03496589738128, Moon: 206.24126964055208, Mercury: 175.4115479434295, Venus: 211.5987921179665, Mars: 197.01894008688012, Jupiter: 347.50393352560866, Saturn: 214.43392656692308 }
+  },
+  parilia_rome_apr753: {
+    label: "Parilia Foundation of Rome Contrast Chart (753 BCE Apr 21 · +16° Sidereal)",
+    year: -752, month: 4, day: 21, hour: 4.6666666667, cal: "julian", jd: julianToJd(-752, 4, 21, 4.6666666667), script: "greek", eps: 23.786795,
+    asc: null, mc: null,
+    text: { Sun: 39, Moon: 327, Mercury: 21, Venus: 16, Mars: 6, Jupiter: 27, Saturn: 242 },
+    sky:  { Sun: 22.779517953413432, Moon: 311.52032245254867, Mercury: 4.98716665096583, Venus: 359.8069088049725, Mars: 350.3680426348838, Jupiter: 10.896730508465069, Saturn: 225.50044937897508 }
   }
 };
 

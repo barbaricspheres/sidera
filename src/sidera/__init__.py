@@ -1,6 +1,6 @@
 """Sidera: Computational verification and forensic tools for historical horoscopes and astral tables."""
 
-__version__ = "0.2.1"
+__version__ = "0.3.0-dev"
 
 from .abjad import (
     ABJAD_TENS,
@@ -96,11 +96,14 @@ from .eras import (
     JD_YAZDIJIRD_MIDNIGHT,
     PERSIAN_MONTHS,
     AlexandrianDate,
+    ByzantineDate,
     VagueYearDate,
     alexandrian_to_jd,
+    byzantine_to_jd,
     gregorian_to_jd,
     historical_to_jd,
     jd_to_alexandrian,
+    jd_to_byzantine,
     jd_to_calendar,
     jd_to_nabonassar,
     jd_to_philip,
@@ -160,6 +163,18 @@ from .paleography import (
     roman_decode,
     roman_encode,
 )
+from .houses import (
+    HOUSE_BENCHMARKS,
+    HOUSE_SYSTEM_LABELS,
+    HouseCusps,
+    HouseForensicReport,
+    HouseSystem,
+    HouseSystemFit,
+    compute_houses,
+    compute_houses_from_asc_mc,
+    ecliptic_from_ra,
+    identify_house_system,
+)
 from .ptolemy import (
     JD_UT_NABONASSAR_EPOCH,
     PLANET_PARAMS,
@@ -170,6 +185,26 @@ from .ptolemy import (
     almagest_sun,
     babylonian_sidereal_offset_deg,
     sexagesimal,
+)
+from .zij import (
+    BYZANTINE_PERSIAN_GLOSSARY,
+    ZIJ_MODELS,
+    ObliquityFitReport,
+    SolarEquationFitReport,
+    TableResidualRow,
+    ZijModel,
+    ZijSolarResult,
+    classify_table_residual,
+    compare_zij_solar,
+    fit_obliquity_from_declinations,
+    fit_solar_equation_table,
+    format_sexagesimal,
+    gaurico_precession_1530,
+    parse_sexagesimal,
+    s60,
+    zij_declination,
+    zij_solar_equation,
+    zij_solar_position,
 )
 
 __all__ = [
@@ -321,4 +356,35 @@ __all__ = [
     "visibility_phase",
     "whole_sign_house",
     "yazdijird_to_jd",
+    "BYZANTINE_PERSIAN_GLOSSARY",
+    "ByzantineDate",
+    "HOUSE_BENCHMARKS",
+    "HOUSE_SYSTEM_LABELS",
+    "HouseCusps",
+    "HouseForensicReport",
+    "HouseSystem",
+    "HouseSystemFit",
+    "ObliquityFitReport",
+    "SolarEquationFitReport",
+    "TableResidualRow",
+    "ZIJ_MODELS",
+    "ZijModel",
+    "ZijSolarResult",
+    "byzantine_to_jd",
+    "classify_table_residual",
+    "compare_zij_solar",
+    "compute_houses",
+    "compute_houses_from_asc_mc",
+    "ecliptic_from_ra",
+    "fit_obliquity_from_declinations",
+    "fit_solar_equation_table",
+    "format_sexagesimal",
+    "gaurico_precession_1530",
+    "identify_house_system",
+    "jd_to_byzantine",
+    "parse_sexagesimal",
+    "s60",
+    "zij_declination",
+    "zij_solar_equation",
+    "zij_solar_position",
 ]

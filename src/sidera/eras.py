@@ -285,6 +285,47 @@ def alexandrian_to_jd(diocletian_year: int, month: int, day: int, hour: float = 
     return thoth1 + (month - 1) * 30 + (day - 1) + hour / 24.0
 
 
+@dataclass(frozen=True)
+class ByzantineDate:
+    """Byzantine Annus Mundi (1 Sept 5509 BCE) and Incarnation Era (Bardi 2018)."""
+
+    annus_mundi: int        # Year 1 begins 1 Sept 5509 BCE (astronomical -5508)
+    julian_year: int
+    month: int
+    day: int
+    indiction: int          # 1..15 Byzantine indiction cycle
+    incarnation_year: int   # 25 Dec 5500 BCE era (9 yr 116 d offset per Linkoping kl. f. 10)
+
+    def format(self) -> str:
+        return f"Byzantine AM {self.annus_mundi} (Indiction {self.indiction})"
+
+
+def jd_to_byzantine(jd: float) -> ByzantineDate:
+    """Convert JD to Byzantine Annus Mundi (year starts Julian Sept 1; 5509 BCE = AM 1)."""
+    jy, jm, jday, _ = jd_to_calendar(jd, calendar="julian")
+    # Sept 1..Dec 31 belong to AM = jy + 5509; Jan 1..Aug 31 belong to AM = jy + 5508
+    am = (jy + 5509) if jm >= 9 else (jy + 5508)
+    indiction = ((am - 1) % 15) + 1
+    # Byzantine Incarnation epoch (25 Dec 5500 BCE -> offset 9 yr 116 d from AM 1 Sept 5509 BCE)
+    inc_yr = (jy + 5500) if (jm == 12 and jday >= 25) else (jy + 5499)
+    return ByzantineDate(
+        annus_mundi=am,
+        julian_year=jy,
+        month=jm,
+        day=jday,
+        indiction=indiction,
+        incarnation_year=inc_yr,
+    )
+
+
+def byzantine_to_jd(annus_mundi: int, month: int, day: int, hour: float = 0.0) -> float:
+    """Convert Byzantine Annus Mundi date (Julian month/day) to JD."""
+    if not (1 <= month <= 12):
+        raise ValueError(f"Month must be 1..12, got {month}")
+    jy = (annus_mundi - 5509) if month >= 9 else (annus_mundi - 5508)
+    return julian_to_jd(jy, month, day, hour)
+
+
 def summarize_eras(jd_ut: float) -> dict[str, str]:
     """Return all major ancient and medieval era representations for a Julian Day UT."""
     jy, jm, jday, jh = jd_to_calendar(jd_ut, calendar="julian")
@@ -293,6 +334,7 @@ def summarize_eras(jd_ut: float) -> dict[str, str]:
     phi = jd_to_philip(jd_ut)
     alex = jd_to_alexandrian(jd_ut)
     yz = jd_to_yazdijird(jd_ut)
+    byz = jd_to_byzantine(jd_ut)
     j_yr = f"{1 - jy} BC" if jy <= 0 else f"AD {jy}"
     g_yr = f"{1 - gy} BC" if gy <= 0 else f"AD {gy}"
     return {
@@ -303,4 +345,5 @@ def summarize_eras(jd_ut: float) -> dict[str, str]:
         "philip": phi.format(),
         "alexandrian": alex.format(),
         "yazdijird": yz.format(),
+        "byzantine": byz.format(),
     }
