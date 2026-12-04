@@ -48,15 +48,29 @@ def _ephe_flag() -> int:
     return swe.FLG_MOSEPH | swe.FLG_SPEED
 
 
-def calendar_for_year(year: int, calendar: str = "historical") -> int:
-    """Resolve calendar flag: 'historical' uses Julian <= 1582, Gregorian > 1582."""
+def calendar_for_year(
+    year: int,
+    calendar: str = "historical",
+    month: int = 1,
+    day: int = 1,
+) -> int:
+    """Resolve calendar flag: 'historical' uses Julian before 1582-10-15, Gregorian from 1582-10-15.
+
+    Raises ValueError if a non-existent Gregorian reform gap date (1582-10-05..1582-10-14)
+    is requested under 'historical' mode.
+    """
     c = calendar.lower()
     if c == "julian":
         return swe.JUL_CAL
     if c == "gregorian":
         return swe.GREG_CAL
     if c == "historical":
-        return swe.JUL_CAL if year <= 1582 else swe.GREG_CAL
+        if year == 1582 and month == 10 and 5 <= day <= 14:
+            raise ValueError(
+                f"1582-10-{day:02d} does not exist in the historical Julian/Gregorian calendar "
+                "(skipped by the Oct 1582 Gregorian reform); specify calendar='julian' or 'gregorian'."
+            )
+        return swe.JUL_CAL if (year, month, day) < (1582, 10, 15) else swe.GREG_CAL
     raise ValueError(f"Unknown calendar mode: {calendar!r}")
 
 
@@ -68,17 +82,22 @@ def julday(
     calendar: str = "historical",
 ) -> float:
     """Convert calendar date (astronomical year numbering: 1 BC = 0) to Julian Day UT."""
-    cal = calendar_for_year(year, calendar)
+    cal = calendar_for_year(year, calendar, month=month, day=day)
     return float(swe.julday(year, month, day, hour_ut, cal))
 
 
 def revjul(jd_ut: float, calendar: str = "historical") -> tuple[int, int, int, float]:
     """Convert Julian Day UT to (year, month, day, hour_ut)."""
-    if calendar.lower() == "historical":
+    c = calendar.lower()
+    if c == "historical":
         # 1582-10-15 Gregorian = JD 2299160.5
         cal = swe.JUL_CAL if jd_ut < 2299160.5 else swe.GREG_CAL
+    elif c == "julian":
+        cal = swe.JUL_CAL
+    elif c == "gregorian":
+        cal = swe.GREG_CAL
     else:
-        cal = swe.JUL_CAL if calendar.lower() == "julian" else swe.GREG_CAL
+        raise ValueError(f"Unknown calendar mode: {calendar!r}")
     y, m, d, h = swe.revjul(jd_ut, cal)
     return int(y), int(m), int(d), float(h)
 
@@ -89,18 +108,20 @@ def format_jd(jd_ut: float, calendar: str = "historical", tz_hours: float = 0.0)
     y, m, d, h = revjul(shifted, calendar=calendar)
     total_sec = int(round(h * 3600.0))
     if total_sec >= 86400:
-        shifted += 1.0
+        shifted = julday(y, m, d, 0.0, calendar=calendar) + 1.0
         y, m, d, _ = revjul(shifted, calendar=calendar)
         total_sec -= 86400
     hh, rem = divmod(total_sec, 3600)
     mm, ss = divmod(rem, 60)
-    cal_tag = "Jul" if (calendar.lower() == "julian" or (calendar.lower() == "historical" and jd_ut < 2299160.5)) else "Greg"
+    c = calendar.lower()
+    cal_tag = "Jul" if (c == "julian" or (c == "historical" and shifted < 2299160.5)) else "Greg"
     if tz_hours == 0.0:
         tz_str = "UT"
     else:
         sign = "+" if tz_hours >= 0 else "-"
-        ah = abs(tz_hours)
-        tz_str = f"UT{sign}{int(ah):02d}:{int(round((ah - int(ah)) * 60)):02d}"
+        tz_total_min = int(round(abs(tz_hours) * 60.0))
+        tz_hh, tz_mm = divmod(tz_total_min, 60)
+        tz_str = f"UT{sign}{tz_hh:02d}:{tz_mm:02d}"
     return f"{y:+05d}-{m:02d}-{d:02d} {hh:02d}:{mm:02d}:{ss:02d} {tz_str} ({cal_tag})" if y <= 0 else f"{y:04d}-{m:02d}-{d:02d} {hh:02d}:{mm:02d}:{ss:02d} {tz_str} ({cal_tag})"
 
 

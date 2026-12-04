@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sidera"
-version = "0.1.0"
+version = "0.2.0"
 description = "Computational verification and forensic tools for pre-modern horoscopes, historical conjunction tables, and classical astronomical procedures."
 readme = "README.md"
 requires-python = ">=3.10"

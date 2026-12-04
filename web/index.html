@@ -6,20 +6,46 @@
 <title>Sidera — Historical Horoscope &amp; Conjunctional Forensics</title>
 <style>
   :root {
+    color-scheme: light dark;
     --bg: #faf8f3;
     --paper: #ffffff;
+    --input-bg: #ffffff;
     --ink: #1d242b;
     --muted: #5a646e;
     --rule: #dcd5c7;
     --accent: #7f2b2b;
     --accent-soft: #f6ebe9;
+    --btn-bg: #7f2b2b;
+    --btn-ink: #ffffff;
     --ok: #26593a;
     --ok-bg: #ebf4ee;
     --warn: #8a5612;
     --warn-bg: #fbf3e4;
+    --tens-bg: #eceff2;
+    --tens-ink: #3d4852;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171a;
+      --paper: #1c2127;
+      --input-bg: #14181d;
+      --ink: #e8ecf0;
+      --muted: #a3b0bd;
+      --rule: #343d46;
+      --accent: #f09494;
+      --accent-soft: #361d1f;
+      --btn-bg: #b23d3d;
+      --btn-ink: #ffffff;
+      --ok: #7fd49d;
+      --ok-bg: #192e22;
+      --warn: #ebb867;
+      --warn-bg: #332714;
+      --tens-bg: #2a3139;
+      --tens-ink: #cdd6df;
+    }
   }
   * { box-sizing: border-box; }
   body {
@@ -94,13 +120,13 @@
     white-space: nowrap;
   }
   a.notes-link:hover {
-    background: var(--accent);
-    color: #fff;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
   }
   nav.tabs button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--btn-bg);
+    border-color: var(--btn-bg);
+    color: var(--btn-ink);
   }
   main { padding: 24px 28px 56px; }
   section.panel { display: none; }
@@ -126,21 +152,22 @@
   }
   .note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; max-width: 100%; }
   input, select, textarea {
     font-family: var(--mono);
     font-size: 13px;
     padding: 7px 9px;
     border: 1px solid var(--rule);
     border-radius: 4px;
-    background: #fff;
+    background: var(--input-bg);
     color: var(--ink);
+    max-width: 100%;
   }
   textarea { width: 100%; min-height: 86px; resize: vertical; }
   button.btn {
-    border: 1px solid var(--accent);
-    background: var(--accent);
-    color: #fff;
+    border: 1px solid var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
     padding: 7px 14px;
     border-radius: 4px;
     cursor: pointer;
@@ -163,6 +190,7 @@
     cursor: pointer;
   }
   .presets button:hover { border-color: var(--accent); color: var(--accent); }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -188,7 +216,7 @@
   }
   .badge.rasm { background: var(--accent-soft); color: var(--accent); }
   .badge.cursive { background: var(--warn-bg); color: var(--warn); }
-  .badge.tens { background: #eceff2; color: #3d4852; }
+  .badge.tens { background: var(--tens-bg); color: var(--tens-ink); }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .callout {
     border-left: 3px solid var(--accent);
@@ -223,21 +251,26 @@
     font-size: 12px;
     text-align: center;
   }
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 14px; padding-right: 14px; }
+    .card { padding: 14px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="header-top">
-      <h1>SIDERA <span>v0.1.0 · Offline Scholarly Workbench</span></h1>
+      <h1>SIDERA <span>v0.2.0 · Offline Scholarly Workbench</span></h1>
       <a class="notes-link" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
     </div>
-    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Arabic <em>abjad</em> paleographic diagnostics, and historical conjunction tables.</p>
+    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Ptolemy <em>Almagest</em> planetary tables, multi-script paleographic diagnostics, and historical conjunction series.</p>
     <nav class="tabs" role="tablist">
-      <button class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
-      <button data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
-      <button data-tab="abjad">3. Arabic Abjad Slip Explorer</button>
-      <button data-tab="conj">4. Conjunctions &amp; Profections</button>
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-chain" class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-geom" data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-abjad" data-tab="abjad">3. Arabic Abjad Explorer</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-conj" data-tab="conj">4. Conjunctions &amp; Profections</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-almagest" data-tab="almagest">5. Almagest &amp; Greek/Latin</button>
     </nav>
   </div>
 </header>
@@ -245,19 +278,19 @@
 <main class="wrap">
 
   <!-- TAB 1: EXCESS OF REVOLUTION CHAIN AUDITOR -->
-  <section id="tab-chain" class="panel active">
+  <section id="tab-chain" class="panel active" role="tabpanel">
     <div class="card">
       <h2>Multi-Year Excess-of-Revolution Chain Auditor</h2>
       <p class="note">Enter two or more <code>YEAR = Ascendant</code> rows (one per line). Sidera computes pairwise and multi-year Oblique Ascension (OA) advances, projects forward from the root chart, and tests single-entry Arabic <em>abjad</em> / tens-digit paleographic emendations when an intermediate chart creates opposing pairwise anomalies.</p>
       <div class="presets">
-        <button data-chain-preset="musa940">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
-        <button data-chain-preset="mashaallah">Preset: Māshāʾallāh 571–749–809</button>
-        <button data-chain-preset="musaEq">Preset: Mūsā 571–749–809 (Equator)</button>
-        <button data-chain-preset="musa4c">Preset: Mūsā 571–749–809 (4th Clime)</button>
-        <button data-chain-preset="abumashar">Preset: Abū Maʿshar 571–749–809</button>
+        <button type="button" data-chain-preset="musa940">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
+        <button type="button" data-chain-preset="mashaallah">Preset: Māshāʾallāh 571–749–809</button>
+        <button type="button" data-chain-preset="musaEq">Preset: Mūsā 571–749–809 (Equator)</button>
+        <button type="button" data-chain-preset="musa4c">Preset: Mūsā 571–749–809 (4th Clime)</button>
+        <button type="button" data-chain-preset="abumashar">Preset: Abū Maʿshar 571–749–809</button>
       </div>
       <div class="row">
-        <label style="flex:1; min-width:260px;">Sequence (YEAR = Ascendant, one per line)
+        <label style="flex:1; min-width:min(260px, 100%);">Sequence (YEAR = Ascendant, one per line)
           <textarea id="chain-input">940 = 5° Gemini 30'
 941 = 17° Leo 00'
 942 = 20° Scorpio 46'</textarea>
@@ -289,7 +322,7 @@
   </section>
 
   <!-- TAB 2: LATITUDE & CLIME SOLVER -->
-  <section id="tab-geom" class="panel">
+  <section id="tab-geom" class="panel" role="tabpanel">
     <div class="card">
       <h2>ASC / MC Implied Latitude &amp; Ptolemaic Clime Solver</h2>
       <p class="note">Inverts the exact spherical identity <code>OA(ASC) = RAMC + 90°</code> directly from any manuscript Ascendant and Midheaven pair, ranks the nearest historical climes and cities, flags impossible pairs, and tests single-step <em>abjad</em> Ascendant emendations when the implied latitude falls outside classical climes.</p>
@@ -332,7 +365,7 @@
   </section>
 
   <!-- TAB 3: ARABIC ABJAD EXPLORER -->
-  <section id="tab-abjad" class="panel">
+  <section id="tab-abjad" class="panel" role="tabpanel">
     <div class="card">
       <h2>Arabic <em>Abjad</em> (<span class="ar">جُمَّل</span>) Sexagesimal Paleographic Explorer</h2>
       <p class="note">Separates strictly between <span class="badge rasm">rasm</span> (identical undotted skeleton differing solely by dots), <span class="badge cursive">cursive</span> (attested rapid-table stroke confusions in <em>zīj</em> manuscripts), and <span class="badge tens">tens / verbal</span> (±10/±20 shifts in Hindu-Arabic digits or verbal numerals). Click any cell below or type a value <code>0–59</code>.</p>
@@ -355,7 +388,7 @@
   </section>
 
   <!-- TAB 4: CONJUNCTION SERIES & PROFECTIONS -->
-  <section id="tab-conj" class="panel">
+  <section id="tab-conj" class="panel" role="tabpanel">
     <div class="card">
       <h2>Mean Saturn–Jupiter Series Comparator (185 BC – AD 2219 · 122 Rows)</h2>
       <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date, including secular T²/T³ terms) against the <strong>Constant-Rate 1901 Linear Series</strong> (Dykes, <em>Periods &amp; Epochs</em> Appendix A: 7253.4511 d / 242.9754326°). Computes live in the browser; for Swiss Ephemeris planetary dating across centuries, run <code>sidera date</code> in the Python CLI.</p>
@@ -388,10 +421,114 @@
     </div>
   </section>
 
+  <!-- TAB 5: PTOLEMY ALMAGEST, ANCIENT ERAS & GREEK/LATIN AUDITOR -->
+  <section id="tab-almagest" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Ptolemy <em>Almagest</em> (AD 150) 7-Planet Engine &amp; Historical Era Converter</h2>
+      <p class="note">Exact analytical geometry from <em>Almagest</em> Books III–XI (Nabonassar 1 epoch, eccentric Sun, prosneusis/evection Moon, equant superior/Venus models, Mercury crank mechanism, and 1°/100 Egyptian yr precession) alongside Nabonassar, Philip, Alexandrian/Diocletian, and Yazdijird III calendars.</p>
+      <div class="presets">
+        <button data-alm-preset="hadrian_l76">Preset: Emperor Hadrian (L 76 · AD 76-01-24)</button>
+        <button data-alm-preset="antigonus_l40">Preset: Antigonus of Nicaea (L 40 · AD 40-04-05)</button>
+        <button data-alm-preset="antoninus_139">Preset: Ptolemy Working Era (AD 139-05-17)</button>
+        <button data-alm-preset="conjunction_1504">Preset: 1504 Great Conjunction (AD 1504-05-25)</button>
+      </div>
+      <div class="row">
+        <label>Year (1 BC = 0)
+          <input id="alm-year" type="number" value="76" style="width:95px;">
+        </label>
+        <label>Month
+          <input id="alm-month" type="number" min="1" max="12" value="1" style="width:72px;">
+        </label>
+        <label>Day
+          <input id="alm-day" type="number" min="1" max="31" value="24" style="width:72px;">
+        </label>
+        <label>Hour UT
+          <input id="alm-hour" type="number" step="0.25" value="6" style="width:85px;">
+        </label>
+        <label>Calendar
+          <select id="alm-cal">
+            <option value="historical" selected>Historical (Jul &lt; 1582-10-15)</option>
+            <option value="julian">Proleptic Julian</option>
+            <option value="gregorian">Proleptic Gregorian</option>
+          </select>
+        </label>
+        <button class="btn" id="btn-alm-run">Compute Almagest &amp; Eras</button>
+      </div>
+      <div id="alm-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ancient Greek &amp; Medieval Latin Horoscope Forensic Auditor</h2>
+      <p class="note">Audits manuscript planetary positions against exact Ptolemy <em>Almagest</em> longitudes, pre-computed Swiss Ephemeris reference sky (on historical presets), empirical sidereal-shift norms, Egyptian / Ptolemaic / Chaldean bounds, and automatic Greek Milesian / Latin Roman / Arabic paleographic outlier checks.</p>
+      <div class="row">
+        <label>Worked Benchmark or Custom Manuscript
+          <select id="ha-preset">
+            <option value="hadrian_l76" selected>Emperor Hadrian — Antigonus of Nicaea (L 76, AD 76)</option>
+            <option value="antigonus_l40">Antigonus of Nicaea 2nd Nativity (L 40, AD 40)</option>
+            <option value="ptolemy_antoninus_139">Ptolemy Almagest Era Reference (AD 139, Antoninus Yr 2)</option>
+            <option value="conjunction_1504">1504 Great Conjunction in Cancer (True Sky vs. Almagest)</option>
+            <option value="custom">Custom Manuscript Chart (Almagest-Only Offline Audit)</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-ha-run">Audit Chart</button>
+      </div>
+      <div id="ha-custom-wrap" style="display:none; margin-bottom:12px;">
+        <p class="note">Uses the Date/Calendar above for exact analytical <em>Almagest</em> comparison (zero approximate modern sky curves). Enter <code>Planet = Longitude</code> lines below.</p>
+        <div class="row">
+          <label style="flex:1; min-width:min(260px, 100%);">Manuscript Positions (Planet = Longitude, one per line)
+            <textarea id="ha-custom-input">Sun = 8° Aquarius 00'
+Moon = 1° Aquarius 00'
+Mercury = 12° Capricorn 00'
+Venus = 12° Pisces 00'
+Mars = 22° Pisces 00'
+Jupiter = 1° Aquarius 00'
+Saturn = 10° Capricorn 00'</textarea>
+          </label>
+        </div>
+        <div class="row">
+          <label>Script
+            <select id="ha-custom-script">
+              <option value="greek" selected>Greek Milesian</option>
+              <option value="latin">Medieval Latin Roman</option>
+              <option value="arabic">Arabic Abjad</option>
+            </select>
+          </label>
+          <label>Optional ASC<input id="ha-custom-asc" placeholder="e.g. 1° Aquarius 00'" style="width:165px;"></label>
+          <label>Optional MC<input id="ha-custom-mc" placeholder="e.g. 22° Scorpio 00'" style="width:165px;"></label>
+        </div>
+      </div>
+      <div id="ha-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Greek Milesian (α–νθ) &amp; Medieval Latin Roman (i–lix) Paleographic Explorer</h2>
+      <p class="note">Separates attested papyrological/Byzantine Greek letter confusions (<code>α/δ/λ</code>, <code>ε/θ</code>, <code>β/η</code>, <code>η/ν</code>, <code>μ/ν</code>) and medieval Latin Roman-numeral manuscript errors (<code>iv↔vi</code>, <code>ix↔xi</code>, minim drops, <code>v/x</code> slips).</p>
+      <div class="row">
+        <label>Script
+          <select id="pal-script">
+            <option value="greek" selected>Greek Milesian (α–νθ)</option>
+            <option value="latin">Medieval Latin Roman (i–lix)</option>
+          </select>
+        </label>
+        <label>Value (0–59)
+          <input id="pal-val" type="number" min="0" max="59" value="12" style="width:95px;">
+        </label>
+        <label>Range
+          <select id="pal-max">
+            <option value="29">Sign Degrees (0–29)</option>
+            <option value="59" selected>Minutes / Seconds (0–59)</option>
+          </select>
+        </label>
+        <button class="btn" id="btn-pal-run">Inspect Slips</button>
+      </div>
+      <div id="pal-out"></div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
-  Sidera v0.1.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Exact spherical &amp; secular table math running 100% locally in your browser (zero network calls).
+  Sidera v0.2.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Exact spherical, Almagest &amp; secular table math running 100% locally in your browser (zero network calls).
 </footer>
 
 <script>
@@ -426,10 +563,97 @@ const CLIMES = [
   ["Clime VII (Paris, 16h)", 48.53]
 ];
 
-const norm360 = d => ((d % 360) + 360) % 360;
+const norm360 = d => { const r = ((d % 360) + 360) % 360; return r >= 360 ? 0 : r; };
 const signedDiff = (a, b) => { let d = ((a - b + 180) % 360 + 360) % 360 - 180; return d === -180 ? 180 : d; };
 const rad = d => d * Math.PI / 180;
 const deg = r => r * 180 / Math.PI;
+
+function escHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseStrictInt(raw, label, min=null, max=null) {
+  const s = String(raw ?? "").trim();
+  if (!/^-?\d+$/.test(s)) throw new Error(`${label} must be an integer (got "${s}").`);
+  const n = Number(s);
+  if (!Number.isSafeInteger(n)) throw new Error(`${label} out of integer range.`);
+  if (min !== null && n < min) throw new Error(`${label} must be ≥ ${min} (got ${n}).`);
+  if (max !== null && n > max) throw new Error(`${label} must be ≤ ${max} (got ${n}).`);
+  return n;
+}
+
+function parseStrictFloat(raw, label, min=null, max=null, inclusiveMin=true, inclusiveMax=true) {
+  const s = String(raw ?? "").trim();
+  if (!s) throw new Error(`${label} cannot be empty.`);
+  const n = Number(s);
+  if (!Number.isFinite(n)) throw new Error(`${label} must be a finite number (got "${s}").`);
+  if (min !== null && (inclusiveMin ? n < min : n <= min)) {
+    throw new Error(`${label} must be ${inclusiveMin ? "≥" : ">"} ${min} (got ${n}).`);
+  }
+  if (max !== null && (inclusiveMax ? n > max : n >= max)) {
+    throw new Error(`${label} must be ${inclusiveMax ? "≤" : "<"} ${max} (got ${n}).`);
+  }
+  return n;
+}
+
+function ordinal(n) {
+  const a = Math.abs(n) % 100;
+  if (a >= 11 && a <= 13) return `${n}th`;
+  const r = a % 10;
+  return `${n}${r === 1 ? "st" : r === 2 ? "nd" : r === 3 ? "rd" : "th"}`;
+}
+
+function daysInCalendarMonth(year, month, cal) {
+  if (month < 1 || month > 12) return 0;
+  if (month === 2) {
+    const useGreg = cal === "gregorian" || (cal === "historical" && year > 1582);
+    const isLeap = useGreg ? (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) : (((year % 4) + 4) % 4 === 0);
+    return isLeap ? 29 : 28;
+  }
+  return [0,31,28,31,30,31,30,31,31,30,31,30,31][month];
+}
+
+function validateCalendarDate(year, month, day, cal) {
+  if (cal !== "historical" && cal !== "julian" && cal !== "gregorian") {
+    throw new Error(`Unknown calendar mode "${cal}".`);
+  }
+  if (month < 1 || month > 12) throw new Error(`Month must be 1–12 (got ${month}).`);
+  const maxD = daysInCalendarMonth(year, month, cal);
+  if (day < 1 || day > maxD) throw new Error(`Day must be 1–${maxD} for ${year}-${String(month).padStart(2,"0")} (${cal}), got ${day}.`);
+  if (cal === "historical" && year === 1582 && month === 10 && day >= 5 && day <= 14) {
+    throw new Error(`1582-10-${String(day).padStart(2,"0")} does not exist in the historical calendar.`);
+  }
+}
+
+function circularMedianDeg(angles) {
+  if (!angles.length) return 0;
+  if (angles.length === 1) return signedDiff(angles[0], 0);
+  const linMed = arr => {
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[m] : 0.5 * (s[m - 1] + s[m]);
+  };
+  let c = 0, s = 0;
+  for (const a of angles) { c += Math.cos(rad(a)); s += Math.sin(rad(a)); }
+  const anchors = [...angles];
+  if (Math.hypot(c, s) > 1e-12) anchors.push(deg(Math.atan2(s, c)));
+  let bestM = 0, bestLoss = Infinity, bestAbs = Infinity;
+  for (const anchor of anchors) {
+    const unwrapped = angles.map(a => signedDiff(a, anchor));
+    const cand = signedDiff(anchor + linMed(unwrapped), 0);
+    const loss = Math.round(angles.reduce((acc, a) => acc + Math.abs(signedDiff(a, cand)), 0) * 1e10) / 1e10;
+    const absC = Math.abs(cand);
+    if (loss < bestLoss || (loss === bestLoss && absC < bestAbs)) {
+      bestLoss = loss; bestAbs = absC; bestM = cand;
+    }
+  }
+  return bestM;
+}
 
 function fmtLon(lon) {
   let l = norm360(lon);
@@ -529,6 +753,7 @@ const CONFUSIONS = [
 ];
 
 function toAbjad(v) {
+  if (!Number.isInteger(v) || v < 0 || v > 59) throw new Error(`Abjad value must be an integer 0–59 (got ${v}).`);
   if (v < 10) return ABJ_U[v];
   const t = Math.floor(v/10)*10, u = v%10;
   if (u === 0) return ABJ_T[t];
@@ -601,12 +826,16 @@ function runChainAudit() {
     const entries = lines.map(l => {
       const idx = l.indexOf("=");
       if (idx < 0) throw new Error(`Expected YEAR = Ascendant in "${l}"`);
-      return [parseInt(l.slice(0, idx).trim(), 10), parseLon(l.slice(idx+1).trim())];
+      const yr = parseStrictInt(l.slice(0, idx), "Year");
+      return [yr, parseLon(l.slice(idx+1).trim())];
     }).sort((a,b) => a[0]-b[0]);
     if (entries.length < 2) throw new Error("Enter at least 2 rows.");
-    const lat = parseFloat(document.getElementById("chain-lat").value);
-    const yrLen = parseFloat(document.getElementById("chain-model").value);
-    const eps = parseFloat(document.getElementById("chain-eps").value);
+    for (let i=0; i<entries.length-1; i++) {
+      if (entries[i+1][0] <= entries[i][0]) throw new Error(`Years must be strictly increasing (duplicate year ${entries[i][0]}).`);
+    }
+    const lat = parseStrictFloat(document.getElementById("chain-lat").value, "Latitude φ", -90, 90, false, false);
+    const yrLen = parseStrictFloat(document.getElementById("chain-model").value, "Year length", 360, 370);
+    const eps = parseStrictFloat(document.getElementById("chain-eps").value, "Obliquity ε", 0, 90, false, false);
     const expEx = (yrLen - 365.0) * 360.0;
     const oas = entries.map(([,lon]) => oaOf(lon, lat, eps));
 
@@ -666,7 +895,7 @@ function runChainAudit() {
     let emHtml = "";
     if (emends.length) {
       emHtml = `<h3>Detected Paleographic Emendations (Anti-Correlated Pairwise Anomaly)</h3>` +
-        emends.slice(0,3).map(e => `<div class="callout ok"><strong>Year ${e.ym}:</strong> <code>${fmtLon(e.am)}</code> (<span class="ar">${e.nb.origAr}</span>) → <code>${fmtLon(e.candAsc)}</code> (<span class="ar">${e.nb.candAr}</span>) <span class="badge ${badgeClass(e.nb.cls)}">${e.nb.cls}</span><br>Pairwise OA jumps improve from <code>${e.old[0].toFixed(2)}° / ${e.old[1].toFixed(2)}°</code> to <strong><code>${e.nw[0].toFixed(2)}° / ${e.nw[1].toFixed(2)}°</code></strong> (vs. expected ${expEx.toFixed(2)}°/yr).<br><span class="note">${e.nb.reason}</span></div>`).join("");
+        emends.slice(0,3).map(e => `<div class="callout ok"><strong>Year ${e.ym}:</strong> <code>${fmtLon(e.am)}</code> (<span class="ar">${escHtml(e.nb.origAr)}</span>) → <code>${fmtLon(e.candAsc)}</code> (<span class="ar">${escHtml(e.nb.candAr)}</span>) <span class="badge ${badgeClass(e.nb.cls)}">${escHtml(e.nb.cls)}</span><br>Pairwise OA jumps improve from <code>${e.old[0].toFixed(2)}° / ${e.old[1].toFixed(2)}°</code> to <strong><code>${e.nw[0].toFixed(2)}° / ${e.nw[1].toFixed(2)}°</code></strong> (vs. expected ${expEx.toFixed(2)}°/yr).<br><span class="note">${escHtml(e.nb.reason)}</span></div>`).join("");
     }
 
     out.innerHTML = `
@@ -675,12 +904,13 @@ function runChainAudit() {
         <code>${endPerYr.toFixed(2)}°/yr</code> vs. expected <code>${expEx.toFixed(2)}°/yr</code> (residual <code>${endRes>=0?'+':''}${endRes.toFixed(2)}°/yr</code>).
       </div>
       <h3>Pairwise Consecutive Steps</h3>
-      <table><thead><tr><th>Span</th><th>Ascendants</th><th>Measured OA/yr</th><th>Expected</th><th>Residual</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div class="table-wrap"><table><thead><tr><th>Span</th><th>Ascendants</th><th>Measured OA/yr</th><th>Expected</th><th>Residual</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
       ${emHtml}
       <h3>Direct Forward Projections from Root (${entries[0][0]})</h3>
-      <table><thead><tr><th>Span</th><th>Stated Ascendant</th><th>Predicted Ascendant</th><th>Pred − Stated</th></tr></thead><tbody>${projHtml}</tbody></table>`;
+      <div class="table-wrap"><table><thead><tr><th>Span</th><th>Stated Ascendant</th><th>Predicted Ascendant</th><th>Pred − Stated</th></tr></thead><tbody>${projHtml}</tbody></table></div>`;
   } catch (e) {
-    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+    LAST_CHAIN_MD = "";
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -690,13 +920,13 @@ function runGeomSolver() {
   try {
     const asc = parseLon(document.getElementById("geom-asc").value);
     const mc = parseLon(document.getElementById("geom-mc").value);
-    const eps = parseFloat(document.getElementById("geom-eps").value);
+    const eps = parseStrictFloat(document.getElementById("geom-eps").value, "Obliquity ε", 0, 90, false, false);
     const sol = solveLat(asc, mc, eps);
-    let html = `<div class="callout ${sol.feasible?'ok':''}"><strong>ASC:</strong> <code>${fmtLon(asc)}</code> · <strong>MC:</strong> <code>${fmtLon(mc)}</code> · <strong>RAMC:</strong> <code>${sol.ramc.toFixed(2)}°</code><br>${sol.note}</div>`;
+    let html = `<div class="callout ${sol.feasible?'ok':''}"><strong>ASC:</strong> <code>${fmtLon(asc)}</code> · <strong>MC:</strong> <code>${fmtLon(mc)}</code> · <strong>RAMC:</strong> <code>${sol.ramc.toFixed(2)}°</code><br>${escHtml(sol.note)}</div>`;
     if (sol.feasible && sol.lat !== null) {
       const near = CLIMES.map(([n,p])=>[n, p, Math.abs(p-sol.lat)]).sort((a,b)=>a[2]-b[2]).slice(0,5);
-      html += `<h3>Nearest Ptolemaic Climes &amp; Historical Centers</h3><table><thead><tr><th>Place / Clime</th><th>Latitude</th><th>|Δφ|</th></tr></thead><tbody>` +
-        near.map(([n,p,d])=>`<tr><td>${n}</td><td class="mono">${p.toFixed(2)}° N</td><td class="mono">${d.toFixed(2)}°</td></tr>`).join("") + `</tbody></table>`;
+      html += `<h3>Nearest Ptolemaic Climes &amp; Historical Centers</h3><div class="table-wrap"><table><thead><tr><th>Place / Clime</th><th>Latitude</th><th>|Δφ|</th></tr></thead><tbody>` +
+        near.map(([n,p,d])=>`<tr><td>${escHtml(n)}</td><td class="mono">${p.toFixed(2)}° N</td><td class="mono">${d.toFixed(2)}°</td></tr>`).join("") + `</tbody></table></div>`;
     }
     const unusual = !sol.feasible || (sol.lat !== null && (sol.lat < 15 || sol.lat > 52));
     if (unusual) {
@@ -708,43 +938,53 @@ function runGeomSolver() {
         if (cSol.feasible && cSol.lat !== null && cSol.lat >= 15 && cSol.lat <= 45) cands.push({nb, cAsc, cSol});
       }
       if (cands.length) {
-        html += `<h3>Single-Step Paleographic ASC Candidates Yielding Classical Climes (15°–45° N)</h3><table><thead><tr><th>Emended ASC</th><th>Abjad</th><th>Class</th><th>Implied φ</th><th>Basis</th></tr></thead><tbody>` +
-          cands.slice(0,6).map(c=>`<tr><td class="mono">${fmtLon(c.cAsc)}</td><td class="ar">${c.nb.origAr} → ${c.nb.candAr}</td><td><span class="badge ${badgeClass(c.nb.cls)}">${c.nb.cls}</span></td><td class="mono">${c.cSol.lat.toFixed(2)}° N</td><td>${c.nb.reason}</td></tr>`).join("") + `</tbody></table>`;
+        html += `<h3>Single-Step Paleographic ASC Candidates Yielding Classical Climes (15°–45° N)</h3><div class="table-wrap"><table><thead><tr><th>Emended ASC</th><th>Abjad</th><th>Class</th><th>Implied φ</th><th>Basis</th></tr></thead><tbody>` +
+          cands.slice(0,6).map(c=>`<tr><td class="mono">${fmtLon(c.cAsc)}</td><td class="ar">${escHtml(c.nb.origAr)} → ${escHtml(c.nb.candAr)}</td><td><span class="badge ${badgeClass(c.nb.cls)}">${escHtml(c.nb.cls)}</span></td><td class="mono">${c.cSol.lat.toFixed(2)}° N</td><td>${escHtml(c.nb.reason)}</td></tr>`).join("") + `</tbody></table></div>`;
       }
     }
     out.innerHTML = html;
   } catch (e) {
-    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
 }
 
 function runHourCheck() {
-  const h = parseFloat(document.getElementById("hr-val").value);
-  const eps = parseFloat(document.getElementById("hr-eps").value);
-  const ramc = norm360((h - 6) * 15);
-  const mc = mcFromRamc(ramc, eps);
-  const rows = [
-    ["Equator (0.0°)", 0.0],
-    ["Mecca (21.42° N)", 21.42],
-    ["Ujjain (23.18° N)", 23.18],
-    ["Baghdad (33.31° N)", 33.31],
-    ["4th Clime (36.00° N)", 36.00]
-  ].map(([n,p]) => `<tr><td>${n}</td><td class="mono">${fmtLon(ascFromRamc(ramc, p, eps))}</td><td class="mono">${fmtLon(mc)}</td></tr>`).join("");
-  document.getElementById("hr-out").innerHTML = `<table><thead><tr><th>Latitude</th><th>Rising Degree (ASC)</th><th>Midheaven (MC)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const out = document.getElementById("hr-out");
+  try {
+    const h = parseStrictFloat(document.getElementById("hr-val").value, "Hours from sunrise", -24, 48);
+    const eps = parseStrictFloat(document.getElementById("hr-eps").value, "Obliquity ε", 0, 90, false, false);
+    const ramc = norm360((h - 6) * 15);
+    const mc = mcFromRamc(ramc, eps);
+    const rows = [
+      ["Equator (0.0°)", 0.0],
+      ["Mecca (21.42° N)", 21.42],
+      ["Ujjain (23.18° N)", 23.18],
+      ["Baghdad (33.31° N)", 33.31],
+      ["4th Clime (36.00° N)", 36.00]
+    ].map(([n,p]) => `<tr><td>${escHtml(n)}</td><td class="mono">${fmtLon(ascFromRamc(ramc, p, eps))}</td><td class="mono">${fmtLon(mc)}</td></tr>`).join("");
+    out.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Latitude</th><th>Rising Degree (ASC)</th><th>Midheaven (MC)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
 }
 
 /* --- TAB 3 HANDLERS --- */
 function runAbjad(overrideVal) {
-  if (overrideVal !== undefined) document.getElementById("abjad-val").value = overrideVal;
-  const val = Math.max(0, Math.min(59, parseInt(document.getElementById("abjad-val").value, 10) || 0));
-  const maxVal = parseInt(document.getElementById("abjad-max").value, 10);
-  const [ar, tr] = toAbjad(val);
-  const nbs = abjadNeighbors(val, maxVal);
-  document.querySelectorAll(".abjad-cell").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.v,10) === val));
-  const rows = nbs.map(n => `<tr><td class="mono">${n.cand}</td><td class="ar">${n.candAr}</td><td><span class="badge ${badgeClass(n.cls)}">${n.cls}</span></td><td>${n.reason}</td></tr>`).join("");
-  document.getElementById("abjad-out").innerHTML = `
-    <div class="callout ok"><strong>${val}</strong> = <span class="ar" style="font-size:24px;">${ar}</span> <code>(${tr})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
-    <table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table>`;
+  const out = document.getElementById("abjad-out");
+  try {
+    if (overrideVal !== undefined) document.getElementById("abjad-val").value = overrideVal;
+    const maxVal = parseStrictInt(document.getElementById("abjad-max").value, "Range upper bound", 1, 59);
+    const val = parseStrictInt(document.getElementById("abjad-val").value, "Abjad value", 0, maxVal);
+    const [ar, tr] = toAbjad(val);
+    const nbs = abjadNeighbors(val, maxVal);
+    document.querySelectorAll(".abjad-cell").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.v,10) === val));
+    const rows = nbs.map(n => `<tr><td class="mono">${n.cand}</td><td class="ar">${escHtml(n.candAr)}</td><td><span class="badge ${badgeClass(n.cls)}">${escHtml(n.cls)}</span></td><td>${escHtml(n.reason)}</td></tr>`).join("");
+    out.innerHTML = `
+      <div class="callout ok"><strong>${val}</strong> = <span class="ar" style="font-size:24px;">${escHtml(ar)}</span> <code>(${escHtml(tr)})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
+      <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
 }
 
 function buildAbjadGrid() {
@@ -766,10 +1006,15 @@ function meeusJS(jd) {
   return [j, s];
 }
 
-function jdToCal(jd) {
-  const Z = Math.floor(jd + 0.5);
+function jdToCal(jd, calendar="historical") {
+  const j = jd + 0.5;
+  const Z = Math.floor(j);
+  const F = j - Z;
+  const forceJul = (calendar === false || calendar === "julian");
+  const forceGreg = (calendar === "gregorian");
+  const useGreg = forceGreg || (!forceJul && Z >= 2299161);
   let A = Z;
-  if (Z >= 2299161) {
+  if (useGreg) {
     const alpha = Math.floor((Z - 1867216.25) / 36524.25);
     A = Z + 1 + alpha - Math.floor(alpha / 4);
   }
@@ -778,11 +1023,12 @@ function jdToCal(jd) {
   const D = Math.floor(365.25 * C);
   const E = Math.floor((B - D) / 30.6001);
   const day = B - D - Math.floor(30.6001 * E);
+  const hour = F * 24.0;
   const month = E < 14 ? E - 1 : E - 13;
   const year = month > 2 ? C - 4716 : C - 4715;
   const yrLabel = year <= 0 ? `${1 - year} BC` : `AD ${year}`;
   const str = `${String(day).padStart(2,'0')} ${MONTHS_SHORT[month-1]} ${yrLabel}`;
-  return { year, month, day, str };
+  return { year, month, day, hour, str };
 }
 
 let CONJ_DATA = [];
@@ -831,7 +1077,7 @@ function renderConjTable() {
     <td class="mono">${r.dDeg.toFixed(2)}°</td>
     <td>${!r.same ? '<span class="badge rasm">SHIFT DIFF</span>' : (r.isShiftM ? '<span class="badge ok">Shift ('+r.tripM+')</span>' : '—')}</td>
   </tr>`).join("");
-  document.getElementById("conj-table-wrap").innerHTML = `<table><thead><tr><th>Row</th><th>Linear (App. A) Date</th><th>Linear Pos.</th><th>Meeus 31.A Date</th><th>Meeus Pos.</th><th>Δ Days</th><th>Δ Deg</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table>`;
+  document.getElementById("conj-table-wrap").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Row</th><th>Linear (App. A) Date</th><th>Linear Pos.</th><th>Meeus 31.A Date</th><th>Meeus Pos.</th><th>Δ Days</th><th>Δ Deg</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>`;
 }
 
 function exportConjCSV() {
@@ -844,8 +1090,8 @@ function exportConjCSV() {
 function runProfCalc() {
   const out = document.getElementById("pr-out");
   try {
-    const y0 = parseInt(document.getElementById("pr-y0").value, 10);
-    const y1 = parseInt(document.getElementById("pr-y1").value, 10);
+    const y0 = parseStrictInt(document.getElementById("pr-y0").value, "Base Year (Y₀)");
+    const y1 = parseStrictInt(document.getElementById("pr-y1").value, "Target Year (Y)");
     const baseLon = parseLon(document.getElementById("pr-lon").value);
     const qRoot = parseLon(document.getElementById("pr-qisma").value);
     const dt = y1 - y0;
@@ -853,21 +1099,540 @@ function runProfCalc() {
     const signInc = SIGNS[((s0 + dt) % 12 + 12) % 12];
     const signExc = SIGNS[((s0 + dt - 1) % 12 + 12) % 12];
     const qInc = norm360(qRoot + dt), qExc = norm360(qRoot + dt - 1);
-    out.innerHTML = `<table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
-      <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${Math.floor(qInc%30)+1}th portion)</td></tr>
-      <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${Math.floor(qExc%30)+1}th portion)</td></tr>
-    </tbody></table>`;
+    out.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Convention</th><th>Count</th><th>Profected Sign (from ${SIGNS[s0]})</th><th>1°/yr Qisma (from ${fmtLon(qRoot)})</th></tr></thead><tbody>
+      <tr><td><strong>Y − Y₀</strong> (Mūsā / Dykes: root year = sign 1)</td><td class="mono">${dt}</td><td class="mono"><strong>${signInc}</strong></td><td class="mono">${fmtLon(qInc)} (start of ${ordinal(Math.floor(qInc%30)+1)} portion)</td></tr>
+      <tr><td><strong>Y − Y₀ − 1</strong> (BRD VIII.2 truncated sign count)</td><td class="mono">${dt-1}</td><td class="mono"><strong>${signExc}</strong></td><td class="mono">${fmtLon(qExc)} (start of ${ordinal(Math.floor(qExc%30)+1)} portion)</td></tr>
+    </tbody></table></div>`;
   } catch (e) {
-    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${e.message}</div>`;
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+/* --- TAB 5: ERAS, PTOLEMY ALMAGEST (AD 150), BOUNDS & GREEK/LATIN PALEOGRAPHY --- */
+const JD_NABONASSAR_NOON = 1448638.0;
+const JD_UT_NABONASSAR_EPOCH = JD_NABONASSAR_NOON - 30.0 / 360.0;
+const JD_PHILIP_NOON = 1603398.0;
+const JD_YAZDIJIRD_MIDNIGHT = 1952062.5;
+const EGYPTIAN_MONTHS = ["Thoth","Phaophi","Athyr","Choiak","Tybi","Mechir","Phamenoth","Pharmouthi","Pachon","Payni","Epiphi","Mesore","Epagomenal"];
+const PERSIAN_MONTHS = ["Farwardin","Ardibihisht","Khurdad","Tir","Murdad","Shahrivar","Mihr","Aban","Adhar","Day","Bahman","Isfandarmudh","Epagomenal"];
+
+function sexag(d, m=0, s=0, t=0, u=0, v=0) {
+  return d + m/60 + s/3600 + t/216000 + u/12960000 + v/777600000;
+}
+
+function julianToJd(year, month, day, hour=0) {
+  let y = year, m = month;
+  if (m <= 2) { y -= 1; m += 12; }
+  return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + (day + hour/24.0) - 1524.5;
+}
+function gregorianToJd(year, month, day, hour=0) {
+  let y = year, m = month;
+  if (m <= 2) { y -= 1; m += 12; }
+  const a = Math.floor(y / 100);
+  const b = 2 - a + Math.floor(a / 4);
+  return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + (day + hour/24.0) + b - 1524.5;
+}
+function historicalToJd(year, month, day, hour=0) {
+  if (year === 1582 && month === 10 && day >= 5 && day <= 14) {
+    throw new Error(`1582-10-${String(day).padStart(2,"0")} does not exist in the historical calendar.`);
+  }
+  const before = (year < 1582) || (year === 1582 && (month < 10 || (month === 10 && day < 15)));
+  return before ? julianToJd(year, month, day, hour) : gregorianToJd(year, month, day, hour);
+}
+
+function jdToVagueEra(jd, epochMidnight, eraName, months) {
+  const dInt = Math.floor(jd - epochMidnight);
+  const yIdx = Math.floor(dInt / 365);
+  const rem = dInt - yIdx * 365;
+  const mIdx = Math.min(Math.floor(rem / 30), 12);
+  const day = (rem - mIdx * 30) + 1;
+  return `${eraName} ${yIdx + 1}, ${months[mIdx]} ${day}`;
+}
+
+function jdToAlexandrian(jd) {
+  const cal = jdToCal(jd, "julian");
+  let jy = cal.year;
+  function thoth1(y) { return julianToJd(y, 8, (((y % 4) + 4) % 4 === 3) ? 30 : 29, 0); }
+  let t1 = thoth1(jy);
+  if (jd < t1) { jy -= 1; t1 = thoth1(jy); }
+  const dOff = Math.floor(jd - t1);
+  const mIdx = Math.min(Math.floor(dOff / 30), 12);
+  const day = (dOff - mIdx * 30) + 1;
+  return `Alexandrian ${EGYPTIAN_MONTHS[mIdx]} ${day} (Diocletian ${jy - 283})`;
+}
+
+function eraToJd(era, year, month, day, hour=0, lonDeg=0) {
+  const key = String(era || "").toLowerCase();
+  if (key === "julian") return julianToJd(year, month, day, hour);
+  if (key === "gregorian") return gregorianToJd(year, month, day, hour);
+  if (key === "historical") return historicalToJd(year, month, day, hour);
+  if (key === "nabonassar" || key === "philip" || key === "yazdijird") {
+    if (month < 1 || month > 13) throw new Error(`Month must be 1..13, got ${month}`);
+    const maxD = month === 13 ? 5 : 30;
+    if (day < 1 || day > maxD) throw new Error(`Day must be 1..${maxD} for month ${month}, got ${day}`);
+    const days = (year - 1) * 365 + (month - 1) * 30 + (day - 1);
+    if (key === "nabonassar") return JD_NABONASSAR_NOON + days + hour / 24.0 - lonDeg / 360.0;
+    if (key === "philip") return JD_PHILIP_NOON + days + hour / 24.0 - lonDeg / 360.0;
+    return JD_YAZDIJIRD_MIDNIGHT + days + hour / 24.0;
+  }
+  if (key === "alexandrian" || key === "diocletian") {
+    if (month < 1 || month > 13) throw new Error(`Month must be 1..13, got ${month}`);
+    const isLeap = (((year % 4) + 4) % 4) === 3;
+    const maxD = month === 13 ? (isLeap ? 6 : 5) : 30;
+    if (day < 1 || day > maxD) throw new Error(`Day must be 1..${maxD} for Alexandrian year ${year} month ${month}, got ${day}`);
+    const jy = year + 283;
+    const thoth1 = julianToJd(jy, 8, ((((jy % 4) + 4) % 4) === 3) ? 30 : 29, 0);
+    return thoth1 + (month - 1) * 30 + (day - 1) + hour / 24.0;
+  }
+  throw new Error(`Unknown era "${era}".`);
+}
+
+const ALM_RATE_SUN = sexag(0,59,8,17,13,12) + 31.0 / Math.pow(60, 6);
+const ALM_RATE_MOON_LON = sexag(13,10,34,58,33,30) + 30.0 / Math.pow(60, 6);
+const ALM_RATE_MOON_ANOM = sexag(13,3,53,56,17,51) + 59.0 / Math.pow(60, 6);
+const ALM_PREC = 1.0 / 36500.0;
+const ALM_PLANETS = {
+  Saturn:  { lon0: sexag(296,43), anom0: sexag(34,2),   apogee0: sexag(224,10), rLon: sexag(0,2,0,33,31,28)+51/Math.pow(60,6),  rAnom: sexag(0,57,7,43,41,43)+40/Math.pow(60,6), e: sexag(3,25), r: sexag(6,30) },
+  Jupiter: { lon0: sexag(184,41), anom0: sexag(146,4),  apogee0: sexag(152,9),  rLon: sexag(0,4,59,14,26,46)+31/Math.pow(60,6), rAnom: sexag(0,54,9,2,46,26),                    e: sexag(2,45), r: sexag(11,30) },
+  Mars:    { lon0: sexag(3,32),   anom0: sexag(327,13), apogee0: sexag(106,40), rLon: sexag(0,31,26,36,53,51)+33/Math.pow(60,6),rAnom: sexag(0,27,41,40,19,20)+58/Math.pow(60,6),e: sexag(6,0),  r: sexag(39,30) },
+  Venus:   { lon0: sexag(330,45), anom0: sexag(71,7),   apogee0: sexag(46,10),  rLon: ALM_RATE_SUN,                              rAnom: sexag(0,36,59,25,53,11)+28/Math.pow(60,6),e: sexag(1,15), r: sexag(43,10) },
+  Mercury: { lon0: sexag(330,45), anom0: sexag(21,55),  apogee0: sexag(181,10), rLon: ALM_RATE_SUN,                              rAnom: sexag(3,6,24,6,59,35)+50/Math.pow(60,6),  e: sexag(3,0),  r: sexag(22,30) },
+};
+
+function almagestAllPlanets(jdUt) {
+  const t = jdUt - JD_UT_NABONASSAR_EPOCH;
+  const out = {};
+  // Sun
+  const sunMean = norm360(sexag(330,45) + ALM_RATE_SUN * t);
+  const sunAp = sexag(65,30);
+  const sk = norm360(sunMean - sunAp);
+  const skr = rad(sk);
+  const sTk = deg(Math.atan2(60*Math.sin(skr), 2.5 + 60*Math.cos(skr)));
+  out.Sun = { lon: norm360(sunAp + sTk), meanLon: sunMean, eqCtr: signedDiff(sTk, sk), eqAnom: 0 };
+
+  // Moon (Almagest Book V prosneusis)
+  const mLon = norm360(sexag(41,22) + ALM_RATE_MOON_LON * t);
+  const mAnom = norm360(sexag(268,49) + ALM_RATE_MOON_ANOM * t);
+  const d2 = rad(2 * (mLon - sunMean));
+  const eM = sexag(10,19), rM = sexag(49,41), epM = sexag(5,15);
+  const rho = eM * Math.cos(d2) + Math.sqrt(rM*rM - Math.pow(eM*Math.sin(d2), 2));
+  const c3 = deg(Math.atan2(eM*Math.sin(d2), rho + eM*Math.cos(d2)));
+  const aTrue = rad(norm360(mAnom + c3));
+  const eqA = deg(Math.atan2(-epM*Math.sin(aTrue), rho + epM*Math.cos(aTrue)));
+  out.Moon = { lon: norm360(mLon + eqA), meanLon: mLon, eqCtr: c3, eqAnom: eqA };
+
+  // Five planets
+  for (const name of ["Mercury","Venus","Mars","Jupiter","Saturn"]) {
+    const p = ALM_PLANETS[name];
+    const ap = norm360(p.apogee0 + ALM_PREC * t);
+    const ml = norm360(p.lon0 + p.rLon * t);
+    const ma = norm360(p.anom0 + p.rAnom * t);
+    const kb = norm360(ml - ap);
+    const kr = rad(kb);
+    let cx, cy;
+    if (name === "Mercury") {
+      const mx = 6 + p.e * Math.cos(kr), my = -p.e * Math.sin(kr);
+      const dx = p.e - mx, dy = -my;
+      const b = 2*(dx*Math.cos(kr) + dy*Math.sin(kr));
+      const c = dx*dx + dy*dy - 3600;
+      const rq = (-b + Math.sqrt(Math.max(0, b*b - 4*c))) / 2;
+      cx = p.e + rq * Math.cos(kr); cy = rq * Math.sin(kr);
+    } else {
+      const b = 2 * p.e * Math.cos(kr);
+      const c = p.e * p.e - 3600;
+      const rq = (-b + Math.sqrt(Math.max(0, b*b - 4*c))) / 2;
+      cx = 2 * p.e + rq * Math.cos(kr); cy = rq * Math.sin(kr);
+    }
+    const kt = deg(Math.atan2(cy, cx));
+    const pa = rad(kb + ma);
+    const ta = deg(Math.atan2(cy + p.r*Math.sin(pa), cx + p.r*Math.cos(pa)));
+    out[name] = { lon: norm360(ap + ta), meanLon: ml, eqCtr: signedDiff(kt, kb), eqAnom: signedDiff(ta, kt) };
+  }
+  return out;
+}
+
+const EGYPTIAN_BOUNDS_JS = [
+  [[6,"Jupiter"],[12,"Venus"],[20,"Mercury"],[25,"Mars"],[30,"Saturn"]],
+  [[8,"Venus"],[14,"Mercury"],[22,"Jupiter"],[27,"Saturn"],[30,"Mars"]],
+  [[6,"Mercury"],[12,"Jupiter"],[17,"Venus"],[24,"Mars"],[30,"Saturn"]],
+  [[7,"Mars"],[13,"Venus"],[19,"Mercury"],[26,"Jupiter"],[30,"Saturn"]],
+  [[6,"Jupiter"],[11,"Venus"],[18,"Saturn"],[24,"Mercury"],[30,"Mars"]],
+  [[7,"Mercury"],[17,"Venus"],[21,"Jupiter"],[28,"Mars"],[30,"Saturn"]],
+  [[6,"Saturn"],[14,"Mercury"],[21,"Jupiter"],[28,"Venus"],[30,"Mars"]],
+  [[7,"Mars"],[11,"Venus"],[19,"Mercury"],[24,"Jupiter"],[30,"Saturn"]],
+  [[12,"Jupiter"],[17,"Venus"],[21,"Mercury"],[26,"Saturn"],[30,"Mars"]],
+  [[7,"Mercury"],[14,"Jupiter"],[22,"Venus"],[26,"Saturn"],[30,"Mars"]],
+  [[7,"Mercury"],[13,"Venus"],[20,"Jupiter"],[25,"Mars"],[30,"Saturn"]],
+  [[12,"Venus"],[16,"Jupiter"],[19,"Mercury"],[28,"Mars"],[30,"Saturn"]],
+];
+const PTOLEMAIC_BOUNDS_JS = [
+  [[6,"Jupiter"],[14,"Venus"],[21,"Mercury"],[26,"Mars"],[30,"Saturn"]],
+  [[8,"Venus"],[15,"Mercury"],[22,"Jupiter"],[26,"Saturn"],[30,"Mars"]],
+  [[7,"Mercury"],[13,"Jupiter"],[20,"Venus"],[26,"Mars"],[30,"Saturn"]],
+  [[6,"Mars"],[13,"Jupiter"],[20,"Mercury"],[27,"Venus"],[30,"Saturn"]],
+  [[6,"Saturn"],[13,"Mercury"],[19,"Venus"],[25,"Jupiter"],[30,"Mars"]],
+  [[7,"Mercury"],[13,"Venus"],[18,"Jupiter"],[24,"Saturn"],[30,"Mars"]],
+  [[6,"Saturn"],[11,"Venus"],[19,"Jupiter"],[24,"Mercury"],[30,"Mars"]],
+  [[6,"Mars"],[14,"Jupiter"],[21,"Venus"],[27,"Mercury"],[30,"Saturn"]],
+  [[8,"Jupiter"],[14,"Venus"],[19,"Mercury"],[25,"Saturn"],[30,"Mars"]],
+  [[6,"Venus"],[12,"Mercury"],[19,"Jupiter"],[25,"Mars"],[30,"Saturn"]],
+  [[6,"Saturn"],[12,"Mercury"],[20,"Venus"],[25,"Jupiter"],[30,"Mars"]],
+  [[8,"Venus"],[14,"Jupiter"],[20,"Mercury"],[26,"Mars"],[30,"Saturn"]],
+];
+const CHALDEAN_BOUNDS_JS = [
+  [[8,"Jupiter"],[15,"Venus"],[21,"Saturn"],[26,"Mercury"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Saturn"],[21,"Mercury"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Saturn"],[15,"Mercury"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Saturn"],[30,"Mercury"]],
+  [[8,"Jupiter"],[15,"Venus"],[21,"Saturn"],[26,"Mercury"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Saturn"],[21,"Mercury"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Saturn"],[15,"Mercury"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Saturn"],[30,"Mercury"]],
+  [[8,"Jupiter"],[15,"Venus"],[21,"Saturn"],[26,"Mercury"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Saturn"],[21,"Mercury"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Saturn"],[15,"Mercury"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Saturn"],[30,"Mercury"]],
+];
+const CHALDEAN_BOUNDS_NIGHT_JS = [
+  [[8,"Jupiter"],[15,"Venus"],[21,"Mercury"],[26,"Saturn"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Mercury"],[21,"Saturn"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Mercury"],[15,"Saturn"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Mercury"],[30,"Saturn"]],
+  [[8,"Jupiter"],[15,"Venus"],[21,"Mercury"],[26,"Saturn"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Mercury"],[21,"Saturn"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Mercury"],[15,"Saturn"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Mercury"],[30,"Saturn"]],
+  [[8,"Jupiter"],[15,"Venus"],[21,"Mercury"],[26,"Saturn"],[30,"Mars"]],
+  [[8,"Venus"],[15,"Mercury"],[21,"Saturn"],[26,"Mars"],[30,"Jupiter"]],
+  [[8,"Mercury"],[15,"Saturn"],[21,"Mars"],[26,"Jupiter"],[30,"Venus"]],
+  [[8,"Mars"],[15,"Jupiter"],[21,"Venus"],[26,"Mercury"],[30,"Saturn"]],
+];
+function boundLordJS(lonDeg, sys="egyptian", isDay=true) {
+  if (!Number.isFinite(lonDeg)) throw new Error(`Longitude must be finite (got ${lonDeg}).`);
+  const l = norm360(lonDeg), s = Math.floor(l / 30) % 12, rem = l - 30*s;
+  const key = String(sys || "egyptian").toLowerCase();
+  let tbl;
+  if (key === "ptolemaic") tbl = PTOLEMAIC_BOUNDS_JS;
+  else if (key === "chaldean") tbl = isDay ? CHALDEAN_BOUNDS_JS : CHALDEAN_BOUNDS_NIGHT_JS;
+  else if (key === "egyptian") tbl = EGYPTIAN_BOUNDS_JS;
+  else throw new Error(`Unknown bound system "${sys}".`);
+  for (const [endDeg, ruler] of tbl[s]) {
+    if (rem < endDeg || endDeg === 30) return ruler;
+  }
+  return tbl[s][4][1];
+}
+
+const GREEK_UNITS_JS = ["","α","β","γ","δ","ε","ϛ","ζ","η","θ"];
+const GREEK_TENS_JS = {0:"",10:"ι",20:"κ",30:"λ",40:"μ",50:"ν"};
+function greekEncode(v) {
+  if (!Number.isInteger(v) || v < 0 || v > 59) throw new Error(`Greek sexagesimal value must be in 0..59 (got ${v}).`);
+  if (v === 0) return "ο̄";
+  return `${GREEK_TENS_JS[Math.floor(v/10)*10]}${GREEK_UNITS_JS[v%10]}ʹ`;
+}
+function romanEncode(v) {
+  if (!Number.isInteger(v) || v < 0 || v > 59) throw new Error(`Roman sexagesimal value must be in 0..59 (got ${v}).`);
+  if (v === 0) return "0";
+  const parts = [[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]];
+  let rem = v, out = "";
+  for (const [n, s] of parts) { while (rem >= n) { out += s; rem -= n; } }
+  return out;
+}
+
+const GREEK_UNIT_SLIPS_JS = [
+  [1,4,"majuscule_papyrus","α ↔ δ (triangular majuscule / closed alpha)"],
+  [5,9,"majuscule_papyrus","ε ↔ θ (lunate epsilon / theta crossbar)"],
+  [5,6,"byzantine_minuscule","ε ↔ ϛ (minuscule epsilon / stigma loop)"],
+  [6,7,"majuscule_papyrus","ϛ ↔ ζ (stigma / zeta diagonal stroke)"],
+  [3,6,"byzantine_minuscule","γ ↔ ϛ (tall gamma / stigma)"],
+  [3,7,"majuscule_papyrus","γ ↔ ζ (gamma / zeta top bar)"],
+  [1,2,"byzantine_minuscule","α ↔ β (cursively looped alpha / beta)"],
+  [2,8,"byzantine_minuscule","β ↔ η (minuscule beta / eta two-stroke body)"],
+  [4,9,"byzantine_minuscule","δ ↔ θ (rounded minuscule delta / theta)"],
+];
+const GREEK_CROSS_SLIPS_JS = [
+  [0,9,"majuscule_papyrus","ο ↔ θ (zero omicron / theta dot)"],
+  [1,30,"majuscule_papyrus","α ↔ λ (1 vs 30: uncial alpha / lambda)"],
+  [4,30,"majuscule_papyrus","δ ↔ λ (4 vs 30: uncial delta / lambda)"],
+  [8,50,"majuscule_papyrus","η ↔ ν (8 vs 50: eta / nu upright stroke)"],
+  [2,40,"byzantine_minuscule","β ↔ μ (2 vs 40: minuscule beta / mu)"],
+  [10,20,"tens_or_dropped","ι ↔ κ (10 vs 20: tens-digit shift)"],
+  [20,30,"tens_or_dropped","κ ↔ λ (20 vs 30: tens-digit shift)"],
+  [40,50,"majuscule_papyrus","μ ↔ ν (40 vs 50: mu / nu in minuscule & papyri)"],
+  [30,50,"majuscule_papyrus","λ ↔ ν (30 vs 50: diagonal stroke confusion)"],
+];
+
+function greekNeighborsJS(val, maxVal=59) {
+  if (!Number.isInteger(val) || val < 0 || val > maxVal || maxVal > 59) throw new Error(`Expected 0 <= ${val} <= ${maxVal} <= 59`);
+  const seen = new Map();
+  const rank = { majuscule_papyrus: 0, byzantine_minuscule: 1, tens_or_dropped: 2 };
+  const add = (cand, cls, mech) => {
+    if (cand === val || cand < 0 || cand > maxVal) return;
+    if (!seen.has(cand) || rank[cls] < rank[seen.get(cand).cls]) {
+      seen.set(cand, { orig: val, cand, origG: greekEncode(val), candG: greekEncode(cand), cls, mech });
+    }
+  };
+  const t = Math.floor(val / 10) * 10, u = val % 10;
+  for (const [a,b,cls,mech] of GREEK_UNIT_SLIPS_JS) {
+    if (u === a) add(t + b, cls, mech);
+    else if (u === b) add(t + a, cls, mech);
+  }
+  for (const [a,b,cls,mech] of GREEK_CROSS_SLIPS_JS) {
+    if (val === a) add(b, cls, mech);
+    else if (val === b) add(a, cls, mech);
+    if (a >= 10 && b >= 10 && u > 0) {
+      if (t === a) add(b + u, cls, mech);
+      else if (t === b) add(a + u, cls, mech);
+    }
+  }
+  if (val >= 10 && val < 20) add(val - 10, "tens_or_dropped", "dropped iota (ι, −10)");
+  else if (val >= 1 && val <= 9 && val + 10 <= maxVal) add(val + 10, "tens_or_dropped", "inserted iota (ι, +10)");
+  for (const d of [-20,-10,10,20]) {
+    if (val+d >= 0 && val+d <= maxVal && !seen.has(val+d)) add(val+d, "tens_or_dropped", `${d>0?"+":""}${d} tens-letter shift`);
+  }
+  return Array.from(seen.values()).sort((a,b) => rank[a.cls]-rank[b.cls] || Math.abs(a.cand-val)-Math.abs(b.cand-val) || a.cand-b.cand);
+}
+
+function latinNeighborsJS(val, maxVal=59) {
+  if (!Number.isInteger(val) || val < 0 || val > maxVal || maxVal > 59) throw new Error(`Expected 0 <= ${val} <= ${maxVal} <= 59`);
+  const seen = new Map();
+  const rank = { inversion: 0, minim_stroke: 1, tens_or_five: 2 };
+  const origG = romanEncode(val);
+  const add = (cand, cls, mech) => {
+    if (cand === val || cand < 0 || cand > maxVal) return;
+    if (!seen.has(cand) || rank[cls] < rank[seen.get(cand).cls]) {
+      seen.set(cand, { orig: val, cand, origG, candG: romanEncode(cand), cls, mech });
+    }
+  };
+  const u = val % 10;
+  if (u === 4 && val + 2 <= maxVal) add(val+2, "inversion", `${origG} ↔ ${romanEncode(val+2)} (iv/vi inversion)`);
+  else if (u === 6 && val - 2 >= 0) add(val-2, "inversion", `${origG} ↔ ${romanEncode(val-2)} (vi/iv inversion)`);
+  if (u === 9 && val + 2 <= maxVal) add(val+2, "inversion", `${origG} ↔ ${romanEncode(val+2)} (ix/xi inversion)`);
+  else if (u === 1 && val >= 11 && val - 2 >= 0) add(val-2, "inversion", `${origG} ↔ ${romanEncode(val-2)} (xi/ix inversion)`);
+  if (val >= 1) {
+    for (const d of [-1, 1]) {
+      if (val+d >= 1 && val+d <= maxVal) add(val+d, "minim_stroke", `${origG} ↔ ${romanEncode(val+d)} (minim stroke ±1)`);
+    }
+  }
+  if (u === 2 && val + 3 <= maxVal) add(val+3, "minim_stroke", "ii ↔ v/u (Gothic two-minim / v confusion, +3)");
+  else if (u === 5 && val - 3 >= 0) add(val-3, "minim_stroke", "v/u ↔ ii (Gothic v / two-minim confusion, −3)");
+  for (const [d, lbl] of [[-5,"dropped v (−5)"],[5,"inserted v / v↔x (+5)"],[-10,"dropped x (−10)"],[10,"inserted x (+10)"]]) {
+    if (val+d >= 0 && val+d <= maxVal) add(val+d, "tens_or_five", lbl);
+  }
+  return Array.from(seen.values()).sort((a,b) => rank[a.cls]-rank[b.cls] || Math.abs(a.cand-val)-Math.abs(b.cand-val) || a.cand-b.cand);
+}
+
+const HOROSCOPE_PRESETS = {
+  hadrian_l76: {
+    label: "Emperor Hadrian (Antigonus of Nicaea / Hephaistio II.18, L 76)",
+    year: 76, month: 1, day: 24, hour: 6.0, cal: "julian", jd: julianToJd(76, 1, 24, 6.0), script: "greek", eps: 23.855556,
+    asc: "1° Aquarius 00'", mc: "22° Scorpio 00'",
+    text: { Sun: 308, Moon: 301, Mercury: 282, Venus: 342, Mars: 352, Jupiter: 301, Saturn: 280 },
+    sky:  { Sun: 302.69223247050274, Moon: 297.29486043232185, Mercury: 276.91464728412853, Venus: 344.0333126855938, Mars: 349.2271634793263, Jupiter: 296.5544282752322, Saturn: 269.956458377511 }
+  },
+  antigonus_l40: {
+    label: "Antigonus of Nicaea 2nd Nativity (Hephaistio II.18, L 40)",
+    year: 40, month: 4, day: 5, hour: 10.0, cal: "julian", jd: julianToJd(40, 4, 5, 10.0), script: "greek", eps: 23.855556,
+    asc: "24° Cancer 00'", mc: null,
+    text: { Sun: 19, Moon: 75, Mercury: 6, Venus: 5, Mars: 15, Jupiter: 306, Saturn: 200 },
+    sky:  { Sun: 13.647458328384857, Moon: 70.91004216487241, Mercury: 354.9301010964584, Venus: 358.7941055954948, Mars: 8.00450022512822, Jupiter: 298.8978020460198, Saturn: 197.3865869358869 }
+  },
+  ptolemy_antoninus_139: {
+    label: "Ptolemy Almagest Era Reference (AD 139-05-17 12:00 UT, Antoninus Yr 2)",
+    year: 139, month: 5, day: 17, hour: 12.0, cal: "julian", jd: julianToJd(139, 5, 17, 12.0), script: "greek", eps: 23.855556,
+    asc: null, mc: null,
+    text: { Sun: 30 + 22 + 52/60, Moon: 60 + 14 + 21/60, Mercury: 60 + 17 + 11/60, Venus: 30 + 7 + 49/60, Mars: 240 + 5 + 35/60, Jupiter: 60 + 3 + 25/60, Saturn: 300 + 24 + 7/60 },
+    sky:  { Sun: 54.03897303171818, Moon: 75.8984004376118, Mercury: 78.21409318170728, Venus: 39.15807032003536, Mars: 246.04023244728162, Jupiter: 64.34237984317785, Saturn: 324.7750198310304 }
+  },
+  conjunction_1504: {
+    label: "Great Conjunction in Cancer (AD 1504-05-25 Julian, True Sky vs. Almagest)",
+    year: 1504, month: 5, day: 25, hour: 12.0, cal: "julian", jd: julianToJd(1504, 5, 25, 12.0), script: "latin", eps: 23.503,
+    asc: null, mc: null,
+    text: { Sun: 60 + 13 + 6/60, Moon: 210 + 5 + 51/60, Mercury: 30 + 28 + 24/60, Venus: 30 + 6 + 17/60, Mars: 120 + 17 + 12/60, Jupiter: 90 + 16 + 28/60, Saturn: 90 + 16 + 27/60 },
+    sky:  { Sun: 73.10028692288725, Moon: 215.85248779842956, Mercury: 58.400537622696454, Venus: 36.28895995982151, Mars: 137.20529590538683, Jupiter: 106.47316982424881, Saturn: 106.44999804646946 }
+  }
+};
+
+function readAlmagestDateJd() {
+  const y = parseStrictInt(document.getElementById("alm-year").value, "Year");
+  const m = parseStrictInt(document.getElementById("alm-month").value, "Month", 1, 12);
+  const d = parseStrictInt(document.getElementById("alm-day").value, "Day", 1, 31);
+  const rawH = String(document.getElementById("alm-hour").value ?? "").trim();
+  const h = rawH === "" ? 0.0 : parseStrictFloat(rawH, "Hour UT", 0, 24, true, false);
+  const cal = document.getElementById("alm-cal").value;
+  validateCalendarDate(y, m, d, cal);
+  return { y, m, d, h, cal, jd: eraToJd(cal, y, m, d, h) };
+}
+
+function runAlmagestCalc() {
+  const out = document.getElementById("alm-out");
+  try {
+    const { jd } = readAlmagestDateJd();
+    const alm = almagestAllPlanets(jd);
+    const nab = jdToVagueEra(jd, JD_NABONASSAR_NOON - 0.5, "Nabonassar", EGYPTIAN_MONTHS);
+    const phi = jdToVagueEra(jd, JD_PHILIP_NOON - 0.5, "Philip", EGYPTIAN_MONTHS);
+    const alex = jdToAlexandrian(jd);
+    const yz = jdToVagueEra(jd, JD_YAZDIJIRD_MIDNIGHT, "Yazdijird", PERSIAN_MONTHS);
+    let html = `<div class="callout ok"><strong>JD UT:</strong> <code>${jd.toFixed(4)}</code> · <strong>${escHtml(nab)}</strong> · <strong>${escHtml(phi)}</strong> · <strong>${escHtml(alex)}</strong> · <strong>${escHtml(yz)}</strong></div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Body</th><th>Almagest True Lon.</th><th>Mean Lon.</th><th>Eq. Center</th><th>Eq. Anomaly</th><th>Egyptian Bound</th><th>Ptolemaic Bound</th><th>Chaldean Bound</th></tr></thead><tbody>`;
+    for (const b of ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn"]) {
+      const p = alm[b];
+      html += `<tr><td><strong>${b}</strong></td><td class="mono"><strong>${fmtLon(p.lon)}</strong></td><td class="mono">${fmtLon(p.meanLon)}</td><td class="mono">${p.eqCtr>=0?"+":""}${p.eqCtr.toFixed(2)}°</td><td class="mono">${p.eqAnom>=0?"+":""}${p.eqAnom.toFixed(2)}°</td><td>${boundLordJS(p.lon,"egyptian")}</td><td>${boundLordJS(p.lon,"ptolemaic")}</td><td>${boundLordJS(p.lon,"chaldean")}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+    out.innerHTML = html;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function palNeighborsByScript(degInt, script, maxVal=29) {
+  if (script === "greek") return greekNeighborsJS(degInt, maxVal);
+  if (script === "latin") return latinNeighborsJS(degInt, maxVal);
+  return abjadNeighbors(degInt, maxVal).map(n => ({ orig: n.orig, cand: n.cand, origG: n.origAr, candG: n.candAr, cls: n.cls, mech: n.reason }));
+}
+
+function runHoroscopeAuditJS() {
+  const out = document.getElementById("ha-out");
+  const customWrap = document.getElementById("ha-custom-wrap");
+  try {
+    const key = document.getElementById("ha-preset").value;
+    if (customWrap) customWrap.style.display = key === "custom" ? "block" : "none";
+    if (key === "custom") {
+      const { jd } = readAlmagestDateJd();
+      const alm = almagestAllPlanets(jd);
+      const script = document.getElementById("ha-custom-script").value || "greek";
+      const lines = document.getElementById("ha-custom-input").value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) throw new Error("Enter at least one Planet = Longitude row.");
+      const canonMap = { sun:"Sun", moon:"Moon", mercury:"Mercury", venus:"Venus", mars:"Mars", jupiter:"Jupiter", saturn:"Saturn" };
+      const parsed = lines.map(l => {
+        const idx = l.indexOf("=");
+        if (idx < 0) throw new Error(`Expected Planet = Longitude in "${l}"`);
+        const rawName = l.slice(0, idx).trim();
+        if (!rawName) throw new Error(`Missing planet name in "${l}"`);
+        const lon = parseLon(l.slice(idx + 1).trim());
+        const canon = canonMap[rawName.toLowerCase()] || null;
+        return { rawName, canon, lon };
+      });
+      const matchedDiffs = parsed.filter(r => r.canon).map(r => signedDiff(r.lon, alm[r.canon].lon));
+      const medShift = circularMedianDeg(matchedDiffs);
+      const rmsAlm = matchedDiffs.length ? Math.sqrt(matchedDiffs.reduce((s, d) => s + d*d, 0) / matchedDiffs.length) : 0;
+      let geomLine = "";
+      const ascRaw = document.getElementById("ha-custom-asc").value.trim();
+      const mcRaw = document.getElementById("ha-custom-mc").value.trim();
+      if (ascRaw && mcRaw) {
+        const sol = solveLat(parseLon(ascRaw), parseLon(mcRaw), 23.855556);
+        if (sol.feasible && sol.lat !== null) {
+          geomLine = ` · <strong>Implied φ:</strong> <code>${Math.abs(sol.lat).toFixed(2)}° ${sol.lat>=0?"N":"S"}</code> (RAMC ${sol.ramc.toFixed(1)}°)`;
+        } else {
+          geomLine = ` · <strong>Angles:</strong> ${escHtml(sol.note)}`;
+        }
+      }
+      let html = `<div class="callout ok"><strong>Custom Manuscript Audit (Almagest Reference · JD ${jd.toFixed(4)})</strong><br>Median (Text − Almagest): <strong>${medShift>=0?"+":""}${medShift.toFixed(2)}°</strong> · RMS vs Almagest: <code>${rmsAlm.toFixed(2)}°</code>${geomLine}</div>`;
+      html += `<div class="table-wrap"><table><thead><tr><th>Body</th><th>Manuscript</th><th>Almagest (AD 150)</th><th>Δ Almagest</th><th>Eg. Bound</th><th>Pt. Bound</th><th>Paleographic Check (${escHtml(script)})</th></tr></thead><tbody>`;
+      for (const row of parsed) {
+        let almStr = "—", dStr = "—", fixStr = "—";
+        if (row.canon) {
+          const refLon = alm[row.canon].lon;
+          almStr = fmtLon(refLon);
+          const dAlm = signedDiff(row.lon, refLon);
+          const dSh = signedDiff(row.lon, norm360(refLon + medShift));
+          dStr = `${dAlm>=0?"+":""}${dAlm.toFixed(2)}°`;
+          if (Math.abs(dSh) >= 3.0) {
+            const sIdx = Math.floor(row.lon / 30), degIn = Math.floor(row.lon - 30*sIdx), frac = (row.lon - 30*sIdx) - degIn;
+            const hits = palNeighborsByScript(degIn, script, 29)
+              .map(n => ({ n, nr: signedDiff(norm360(30*sIdx + n.cand + frac), norm360(refLon + medShift)) }))
+              .filter(x => Math.abs(x.nr) < Math.min(Math.abs(dSh) - 1.5, 2.5))
+              .sort((a,b) => Math.abs(a.nr) - Math.abs(b.nr));
+            if (hits.length) {
+              const h = hits[0];
+              fixStr = `<span class="badge rasm">${escHtml(h.n.origG)} (${h.n.orig}°) → ${escHtml(h.n.candG)} (${h.n.cand}°)</span> <span class="mono">${h.nr>=0?"+":""}${h.nr.toFixed(1)}°</span>`;
+            } else {
+              fixStr = `<span class="badge cursive">outlier (${dSh>=0?"+":""}${dSh.toFixed(1)}°)</span>`;
+            }
+          }
+        }
+        html += `<tr><td><strong>${escHtml(row.rawName)}</strong></td><td class="mono">${fmtLon(row.lon)}</td><td class="mono">${almStr}</td><td class="mono">${dStr}</td><td>${boundLordJS(row.lon,"egyptian")}</td><td>${boundLordJS(row.lon,"ptolemaic")}</td><td>${fixStr}</td></tr>`;
+      }
+      html += `</tbody></table></div>`;
+      out.innerHTML = html;
+      return;
+    }
+
+    const p = HOROSCOPE_PRESETS[key];
+    if (!p) throw new Error(`Unknown preset "${key}".`);
+    const alm = almagestAllPlanets(p.jd);
+    const bodies = ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn"];
+    const diffs = bodies.map(b => signedDiff(p.text[b], p.sky[b]));
+    const medShift = circularMedianDeg(diffs);
+    const rmsSky = Math.sqrt(bodies.reduce((s,b) => s + Math.pow(signedDiff(p.text[b], p.sky[b]), 2), 0) / bodies.length);
+    const rmsShift = Math.sqrt(bodies.reduce((s,b) => s + Math.pow(signedDiff(p.text[b], norm360(p.sky[b] + medShift)), 2), 0) / bodies.length);
+    let geomLine = "";
+    if (p.asc && p.mc) {
+      const sol = solveLat(parseLon(p.asc), parseLon(p.mc), p.eps);
+      if (sol.feasible && sol.lat !== null) {
+        geomLine = ` · <strong>Implied φ:</strong> <code>${Math.abs(sol.lat).toFixed(2)}° ${sol.lat>=0?"N":"S"}</code> (RAMC ${sol.ramc.toFixed(1)}°)`;
+      }
+    }
+    let html = `<div class="callout ok"><strong>${escHtml(p.label)}</strong><br>Median (Text − Modern Sky): <strong>${medShift>=0?"+":""}${medShift.toFixed(2)}°</strong> · RMS vs Sky: <code>${rmsSky.toFixed(2)}°</code> → After Sidereal Shift: <code>${rmsShift.toFixed(2)}°</code>${geomLine}</div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Body</th><th>Manuscript</th><th>Modern Sky</th><th>Almagest (AD 150)</th><th>Δ Sky</th><th>Δ After Shift</th><th>Eg. Bound</th><th>Paleographic Check (${escHtml(p.script)})</th></tr></thead><tbody>`;
+    for (const b of bodies) {
+      const dSky = signedDiff(p.text[b], p.sky[b]);
+      const dSh = signedDiff(p.text[b], norm360(p.sky[b] + medShift));
+      let fixStr = "—";
+      if (Math.abs(dSh) >= 3.0) {
+        const sIdx = Math.floor(p.text[b] / 30), degIn = Math.floor(p.text[b] - 30*sIdx), frac = (p.text[b] - 30*sIdx) - degIn;
+        const nbs = palNeighborsByScript(degIn, p.script, 29);
+        const hits = nbs.map(n => ({ n, nr: signedDiff(norm360(30*sIdx + n.cand + frac), norm360(p.sky[b] + medShift)) }))
+          .filter(x => Math.abs(x.nr) < Math.min(Math.abs(dSh) - 1.5, 2.5))
+          .sort((a,b) => Math.abs(a.nr) - Math.abs(b.nr));
+        if (hits.length) {
+          const h = hits[0];
+          fixStr = `<span class="badge rasm">${escHtml(h.n.origG)} (${h.n.orig}°) → ${escHtml(h.n.candG)} (${h.n.cand}°)</span> <span class="mono">${h.nr>=0?"+":""}${h.nr.toFixed(1)}°</span>`;
+        } else {
+          fixStr = `<span class="badge cursive">outlier (${dSh>=0?"+":""}${dSh.toFixed(1)}°)</span>`;
+        }
+      }
+      html += `<tr><td><strong>${b}</strong></td><td class="mono">${fmtLon(p.text[b])}</td><td class="mono">${fmtLon(p.sky[b])}</td><td class="mono">${fmtLon(alm[b].lon)}</td><td class="mono">${dSky>=0?"+":""}${dSky.toFixed(2)}°</td><td class="mono">${dSh>=0?"+":""}${dSh.toFixed(2)}°</td><td>${boundLordJS(p.text[b],"egyptian")}</td><td>${fixStr}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+    out.innerHTML = html;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
+  }
+}
+
+function runPalExplorer() {
+  const out = document.getElementById("pal-out");
+  try {
+    const sc = document.getElementById("pal-script").value;
+    const mx = parseStrictInt(document.getElementById("pal-max").value, "Range upper bound", 1, 59);
+    const v = parseStrictInt(document.getElementById("pal-val").value, "Numeral value", 0, mx);
+    const nbs = sc === "greek" ? greekNeighborsJS(v, mx) : latinNeighborsJS(v, mx);
+    const g = sc === "greek" ? greekEncode(v) : romanEncode(v);
+    let html = `<div class="callout ok"><strong>${v}</strong> (${escHtml(sc)}) = <strong style="font-size:16px;">${escHtml(g)}</strong> · ${nbs.length} attested scribal neighbors in 0–${mx}</div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Class</th><th>Candidate</th><th>Glyph</th><th>Mechanism</th></tr></thead><tbody>`;
+    if (nbs.length) {
+      for (const n of nbs) {
+        const bcls = (n.cls === "majuscule_papyrus" || n.cls === "inversion") ? "rasm" : ((n.cls === "byzantine_minuscule" || n.cls === "minim_stroke") ? "cursive" : "tens");
+        html += `<tr><td><span class="badge ${bcls}">${escHtml(n.cls)}</span></td><td class="mono">${n.cand}</td><td class="mono"><strong>${escHtml(n.candG)}</strong></td><td>${escHtml(n.mech)}</td></tr>`;
+      }
+    } else {
+      html += `<tr><td colspan="4">None in selected range.</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+    out.innerHTML = html;
+  } catch (e) {
+    out.innerHTML = `<div class="callout"><strong>Error:</strong> ${escHtml(e.message)}</div>`;
   }
 }
 
 /* --- TAB SWITCHING & INIT --- */
 document.querySelectorAll("nav.tabs button").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("nav.tabs button").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
     document.querySelectorAll("section.panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
   });
 });
@@ -884,19 +1649,48 @@ document.querySelectorAll("[data-geom-asc]").forEach(btn => {
 });
 document.getElementById("btn-chain-run").addEventListener("click", runChainAudit);
 document.getElementById("btn-chain-copy").addEventListener("click", () => {
+  const el = document.getElementById("chain-copied");
   if (navigator.clipboard && LAST_CHAIN_MD) {
-    navigator.clipboard.writeText(LAST_CHAIN_MD);
-    const el = document.getElementById("chain-copied");
-    el.textContent = "Copied!";
-    setTimeout(() => { el.textContent = ""; }, 1800);
+    navigator.clipboard.writeText(LAST_CHAIN_MD).then(() => {
+      el.textContent = "Copied!";
+      setTimeout(() => { el.textContent = ""; }, 1800);
+    }).catch(() => {
+      el.textContent = "Clipboard unavailable on this origin.";
+      setTimeout(() => { el.textContent = ""; }, 2200);
+    });
   }
 });
 document.getElementById("btn-geom-run").addEventListener("click", runGeomSolver);
 document.getElementById("btn-hr-run").addEventListener("click", runHourCheck);
 document.getElementById("btn-abjad-run").addEventListener("click", () => runAbjad());
+document.getElementById("abjad-max").addEventListener("change", () => runAbjad());
 document.getElementById("conj-filter").addEventListener("change", renderConjTable);
 document.getElementById("btn-conj-csv").addEventListener("click", exportConjCSV);
 document.getElementById("btn-pr-run").addEventListener("click", runProfCalc);
+document.querySelectorAll("[data-alm-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.almPreset;
+    const map = {
+      hadrian_l76: [76,1,24,6,"julian"],
+      antigonus_l40: [40,4,5,10,"julian"],
+      antoninus_139: [139,5,17,12,"julian"],
+      conjunction_1504: [1504,5,25,12,"julian"],
+    };
+    const [y,m,d,h,c] = map[k];
+    document.getElementById("alm-year").value = y;
+    document.getElementById("alm-month").value = m;
+    document.getElementById("alm-day").value = d;
+    document.getElementById("alm-hour").value = h;
+    document.getElementById("alm-cal").value = c;
+    runAlmagestCalc();
+  });
+});
+document.getElementById("btn-alm-run").addEventListener("click", runAlmagestCalc);
+document.getElementById("btn-ha-run").addEventListener("click", runHoroscopeAuditJS);
+document.getElementById("ha-preset").addEventListener("change", runHoroscopeAuditJS);
+document.getElementById("btn-pal-run").addEventListener("click", runPalExplorer);
+document.getElementById("pal-script").addEventListener("change", runPalExplorer);
+document.getElementById("pal-max").addEventListener("change", runPalExplorer);
 
 buildAbjadGrid();
 computeConjComparison();
@@ -906,6 +1700,9 @@ runHourCheck();
 runAbjad(17);
 renderConjTable();
 runProfCalc();
+runAlmagestCalc();
+runHoroscopeAuditJS();
+runPalExplorer();
 </script>
 </body>
 </html>
