@@ -1,6 +1,6 @@
 """Sidera: Computational verification and forensic tools for historical horoscopes and astral tables."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from .abjad import (
     ABJAD_TENS,

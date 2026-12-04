@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sidera — Historical Horoscope &amp; Conjunctional Forensics</title>
+<title>Sidera — Historical Horoscope &amp; Astronomical Verification</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -61,13 +61,17 @@
     background: var(--paper);
     padding: 22px 28px 18px;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
   header h1 {
     margin: 0;
     font-family: var(--serif);
     font-weight: 600;
-    font-size: 28px;
+    font-size: 27px;
     letter-spacing: 0.02em;
+  }
+  header h1 a {
+    color: inherit;
+    text-decoration: none;
   }
   header h1 span {
     font-family: var(--mono);
@@ -77,60 +81,202 @@
     margin-left: 10px;
     vertical-align: middle;
   }
-  header p {
+  header p.subtitle {
     margin: 6px 0 0;
     color: var(--muted);
-    max-width: 780px;
+    max-width: 740px;
     font-family: var(--serif);
     font-size: 15px;
-  }
-  nav.tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 16px;
-  }
-  nav.tabs button {
-    appearance: none;
-    border: 1px solid var(--rule);
-    background: var(--bg);
-    color: var(--ink);
-    padding: 7px 14px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
   }
   .header-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
+  }
+  .header-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
   }
   a.notes-link {
     text-decoration: none;
     border: 1px solid var(--accent);
     background: var(--accent-soft);
     color: var(--accent);
-    padding: 6px 13px;
+    padding: 5px 12px;
     border-radius: 4px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
   }
+  a.notes-link.secondary {
+    border-color: var(--rule);
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 500;
+  }
   a.notes-link:hover {
     background: var(--btn-bg);
+    border-color: var(--btn-bg);
     color: var(--btn-ink);
+  }
+  .lens-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .lens-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .lens-btn {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .lens-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .lens-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  nav.tabs button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
   }
   nav.tabs button.active {
     background: var(--btn-bg);
     border-color: var(--btn-bg);
     color: var(--btn-ink);
   }
+  nav.tabs button.hidden-by-lens { display: none; }
+  .focus-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .focus-banner.visible { display: flex; }
+  .link-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
   main { padding: 24px 28px 56px; }
   section.panel { display: none; }
   section.panel.active { display: block; }
+  .door-section-title {
+    margin: 22px 0 10px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .door-section-title:first-child { margin-top: 0; }
+  .door-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .door-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .door-card.hidden-by-lens { display: none; }
+  .door-card h3 {
+    margin: 4px 0 6px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .door-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .door-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .door-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .door-actions a, .door-actions button {
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .door-primary {
+    border: 1px solid var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+  }
+  .door-secondary {
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .door-secondary:hover { border-color: var(--accent); color: var(--accent); }
   .card {
     background: var(--paper);
     border: 1px solid var(--rule);
@@ -139,7 +285,7 @@
     margin-bottom: 18px;
   }
   .card h2 {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     font-family: var(--serif);
     font-size: 19px;
     font-weight: 600;
@@ -150,7 +296,22 @@
     font-size: 15px;
     font-weight: 600;
   }
-  .note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .note { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; max-width: 780px; }
+  details.adv {
+    margin: 4px 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px 12px;
+    background: var(--bg);
+  }
+  details.adv summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    user-select: none;
+  }
+  details.adv[open] summary { margin-bottom: 10px; color: var(--ink); }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; max-width: 100%; }
   input, select, textarea {
@@ -179,7 +340,8 @@
     color: var(--ink);
     border-color: var(--rule);
   }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .presets-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 2px; }
   .presets button {
     font-size: 12px;
     padding: 4px 10px;
@@ -253,7 +415,7 @@
   }
   @media (max-width: 640px) {
     header, main, footer { padding-left: 14px; padding-right: 14px; }
-    .card { padding: 14px; }
+    .card, .door-card { padding: 14px; }
   }
 </style>
 </head>
@@ -261,36 +423,149 @@
 <header>
   <div class="wrap">
     <div class="header-top">
-      <h1>SIDERA <span>v0.2.0 · Offline Scholarly Workbench</span></h1>
-      <a class="notes-link" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
+      <h1><a href="index.html" id="brand-home">SIDERA</a> <span>v0.2.1 · Historical Astronomy &amp; Horoscope Verification</span></h1>
+      <div class="header-links">
+        <a class="notes-link" id="hdr-persian-note" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
+        <a class="notes-link secondary" id="hdr-greek-note" href="greek_latin_notes.html">Greek &amp; Ptolemaic Notes →</a>
+      </div>
     </div>
-    <p>Exact spherical-astronomy verification, manuscript horoscope forensics, Ptolemy <em>Almagest</em> planetary tables, multi-script paleographic diagnostics, and historical conjunction series.</p>
-    <nav class="tabs" role="tablist">
-      <button type="button" role="tab" aria-selected="true" aria-controls="tab-chain" class="active" data-tab="chain">1. Excess-of-Revolution Chain</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-geom" data-tab="geom">2. ASC/MC Latitude &amp; Climes</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-abjad" data-tab="abjad">3. Arabic Abjad Explorer</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-conj" data-tab="conj">4. Conjunctions &amp; Profections</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-almagest" data-tab="almagest">5. Almagest &amp; Greek/Latin</button>
+    <p class="subtitle">Reproducible tools and worked dossiers for checking dates, geographical latitudes, historical planetary tables, and scribal numeral slips in pre-modern manuscripts.</p>
+
+    <div class="lens-bar" id="lens-bar">
+      <span class="lens-label">Tradition filter:</span>
+      <button type="button" class="lens-btn active" data-lens="all">All Traditions</button>
+      <button type="button" class="lens-btn" data-lens="persian">Arabic &amp; Persian</button>
+      <button type="button" class="lens-btn" data-lens="greek">Greek &amp; Latin</button>
+    </div>
+
+    <div class="focus-banner" id="focus-banner">
+      <span id="focus-banner-text">Focused single-instrument view.</span>
+      <div>
+        <button type="button" class="link-btn" id="btn-exit-focus">Show other tools in this tradition</button>
+        &nbsp;·&nbsp;
+        <button type="button" class="link-btn" id="btn-back-overview">← Overview</button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" id="main-tabs">
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-home" class="active" data-tab="home" data-traditions="all,persian,greek">Overview</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-chain" data-tab="chain" data-traditions="persian">Annual Revolution Chains</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-geom" data-tab="geom" data-traditions="persian,greek">Where Was This Chart Cast?</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-abjad" data-tab="abjad" data-traditions="persian">Arabic Abjad Numerals</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-conj" data-tab="conj" data-traditions="persian">Conjunctions &amp; Profections</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-almagest" data-tab="almagest" data-traditions="greek">Greek/Latin Charts &amp; Almagest</button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
 
+  <!-- CALM OVERVIEW / 3-DOOR LANDING PAGE -->
+  <section id="tab-home" class="panel active" role="tabpanel">
+    <h2 class="door-section-title">1. Published Verification Dossiers (Worked Case Studies)</h2>
+    <div class="door-grid">
+      <div class="door-card" data-traditions="persian">
+        <div>
+          <div class="door-meta">Arabic &amp; Persian · Mundane &amp; Nativities</div>
+          <h3>Abū Maʿshar &amp; Mūsā b. Nawbakht (<em>BRD</em> &amp; <em>PE</em>)</h3>
+          <p>Seven worked computational checks resolving profection year-counts (AD 749/809), Mūsā's 940–942 Ascendant chain emendation (<code>17° → 27° Leo</code>), implied latitudes, and the 122-row mean conjunction table.</p>
+        </div>
+        <div class="door-actions">
+          <a class="door-primary" href="verification_notes.html">Read Verification Note →</a>
+          <button type="button" class="door-secondary" data-open-tool="chain" data-open-lens="persian">Open Perso-Arabic Tools</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="greek">
+        <div>
+          <div class="door-meta">Greek, Byzantine &amp; Renaissance Latin</div>
+          <h3>Ptolemy's <em>Almagest</em> &amp; Ancient Horoscope Forensics</h3>
+          <p>Reproducible checks on Emperor Hadrian's nativity (<code>L 76</code>, recovering Italica <code>37.03° N</code> and the minuscule <code>ιβʹ → ιηʹ</code> Venus slip), Antigonus <code>L 40</code>, Ptolemy's AD 139/140 tables, and the 1504 Cancer conjunction lag.</p>
+        </div>
+        <div class="door-actions">
+          <a class="door-primary" href="greek_latin_notes.html">Read Greek &amp; Latin Note →</a>
+          <button type="button" class="door-secondary" data-open-tool="almagest" data-open-lens="greek">Open Greek &amp; Latin Tools</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="door-section-title">2. Verify or Locate a Manuscript Horoscope</h2>
+    <div class="door-grid">
+      <div class="door-card" data-traditions="greek">
+        <div>
+          <div class="door-meta">Greek &amp; Latin Horoscopes · Almagest</div>
+          <h3>Audit a Horoscope Against Ptolemy's <em>Almagest</em> &amp; Modern Sky</h3>
+          <p>Compare manuscript planetary positions against exact <em>Almagest</em> geometry and modern ephemerides, identify sidereal offsets, check classical bounds, and flag Greek or Roman numeral slips.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="almagest" data-open-lens="greek" data-open-focus="1">Open Horoscope Auditor →</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="persian,greek">
+        <div>
+          <div class="door-meta">Spherical Geography · Any Tradition</div>
+          <h3>Where Was This Chart Cast? (Ascendant &amp; Midheaven)</h3>
+          <p>Enter a manuscript's Ascendant and Midheaven to solve the exact geographical latitude φ it was computed for, rank nearest historical cities and climes, and spot impossible angle pairs.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="geom" data-open-focus="1">Find Chart Latitude →</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="persian">
+        <div>
+          <div class="door-meta">Arabic Paleography · Zij &amp; Horoscopes</div>
+          <h3>Test an Arabic <em>Abjad</em> Scribal Numeral Slip (0–59)</h3>
+          <p>Check whether an outlier degree or minute in an Arabic or Persian manuscript is an undotted <em>rasm</em> slip (e.g. <code>ج 3 ↔ ح 8</code>), a cursive table confusion, or a ±10/±20 shift.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="abjad" data-open-lens="persian" data-open-focus="1">Open Abjad Checker →</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="door-section-title" data-section-traditions="persian">3. Check Multi-Year Chains &amp; Conjunction Tables</h2>
+    <div class="door-grid" data-section-traditions="persian">
+      <div class="door-card" data-traditions="persian">
+        <div>
+          <div class="door-meta">Annual Revolutions · Excess of Revolution</div>
+          <h3>Check a Multi-Year Revolution Ascendant Sequence</h3>
+          <p>Test whether consecutive annual revolution Ascendants advance by the expected ~93° equatorial rotation and pinpoint which single corrupted chart causes opposing jumps.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="chain" data-open-lens="persian" data-open-focus="1">Open Chain Checker →</button>
+        </div>
+      </div>
+
+      <div class="door-card" data-traditions="persian">
+        <div>
+          <div class="door-meta">Saturn–Jupiter Series · Profections</div>
+          <h3>Compare Conjunction Tables &amp; Profection Counts</h3>
+          <p>Compare the 122-row linear mean Saturn–Jupiter series against Meeus Table 31.A (185 BC – AD 2219), and check <code>Y − Y₀</code> vs. <code>Y − Y₀ − 1</code> profections and 1°/year <em>qisma</em>.</p>
+        </div>
+        <div class="door-actions">
+          <button type="button" class="door-primary" data-open-tool="conj" data-open-lens="persian" data-open-focus="1">Open Conjunctions Tool →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 1: EXCESS OF REVOLUTION CHAIN AUDITOR -->
-  <section id="tab-chain" class="panel active" role="tabpanel">
+  <section id="tab-chain" class="panel" role="tabpanel">
     <div class="card">
-      <h2>Multi-Year Excess-of-Revolution Chain Auditor</h2>
-      <p class="note">Enter two or more <code>YEAR = Ascendant</code> rows (one per line). Sidera computes pairwise and multi-year Oblique Ascension (OA) advances, projects forward from the root chart, and tests single-entry Arabic <em>abjad</em> / tens-digit paleographic emendations when an intermediate chart creates opposing pairwise anomalies.</p>
+      <h2>Check an Annual Revolution Ascendant Sequence</h2>
+      <p class="note">Paste two or more <code>Year = Ascendant</code> lines. Sidera checks whether each year's Ascendant advances by the expected ~93° rotation and flags single-entry scribal numeral slips when one intermediate year throws off both neighbors.</p>
       <div class="presets">
-        <button type="button" data-chain-preset="musa940">Preset: Mūsā 940–941–942 (PE pp. 15–16)</button>
-        <button type="button" data-chain-preset="mashaallah">Preset: Māshāʾallāh 571–749–809</button>
-        <button type="button" data-chain-preset="musaEq">Preset: Mūsā 571–749–809 (Equator)</button>
-        <button type="button" data-chain-preset="musa4c">Preset: Mūsā 571–749–809 (4th Clime)</button>
-        <button type="button" data-chain-preset="abumashar">Preset: Abū Maʿshar 571–749–809</button>
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-chain-preset="musa940">Mūsā 940–941–942 (PE pp. 15–16)</button>
+        <button type="button" data-chain-preset="mashaallah">Māshāʾallāh 571–749–809</button>
+        <button type="button" data-chain-preset="musaEq">Mūsā 571–749–809 (Equator)</button>
+        <button type="button" data-chain-preset="musa4c">Mūsā 571–749–809 (4th Clime)</button>
+        <button type="button" data-chain-preset="abumashar">Abū Maʿshar 571–749–809</button>
       </div>
       <div class="row">
-        <label style="flex:1; min-width:min(260px, 100%);">Sequence (YEAR = Ascendant, one per line)
+        <label style="flex:1; min-width:min(260px, 100%);">Sequence (Year = Ascendant, one per line)
           <textarea id="chain-input">940 = 5° Gemini 30'
 941 = 17° Leo 00'
 942 = 20° Scorpio 46'</textarea>
@@ -300,23 +575,28 @@
         <label>Latitude φ (°N)
           <input id="chain-lat" type="number" step="0.01" value="33.31" style="width:110px;">
         </label>
-        <label>Historical Year-Length Model
-          <select id="chain-model">
-            <option value="365.2584375">Sasanian / Zīj al-Shāh (365.2584375 d · 93.04°)</option>
-            <option value="365.25900">Abū Maʿshar (365.25900 d · 93.24°)</option>
-            <option value="365.2590278">Māshāʾallāh 93°15′ (365.25903 d · 93.25°)</option>
-            <option value="365.2600833">Mūsā Ch. 7 derived (365.26008 d · 93.63°)</option>
-            <option value="365.25000">Julian (365.25000 d · 90.00°)</option>
-            <option value="365.24219">Modern Tropical (365.24219 d · 87.19°)</option>
-          </select>
-        </label>
-        <label>Obliquity ε (°)
-          <input id="chain-eps" type="number" step="0.01" value="23.58" style="width:95px;">
-        </label>
-        <button class="btn" id="btn-chain-run">Audit Chain</button>
-        <button class="btn ghost" id="btn-chain-copy">Copy Markdown Summary</button>
+        <button type="button" class="btn" id="btn-chain-run">Check Sequence</button>
+        <button type="button" class="btn ghost" id="btn-chain-copy">Copy Markdown Summary</button>
         <span id="chain-copied" class="copy-feedback"></span>
       </div>
+      <details class="adv">
+        <summary>Method &amp; parameters (year-length model &amp; obliquity) ▾</summary>
+        <div class="row" style="margin-bottom:0;">
+          <label>Historical Year-Length Model
+            <select id="chain-model">
+              <option value="365.2584375">Sasanian / Zīj al-Shāh (365.2584375 d · 93.04°)</option>
+              <option value="365.25900">Abū Maʿshar (365.25900 d · 93.24°)</option>
+              <option value="365.2590278">Māshāʾallāh 93°15′ (365.25903 d · 93.25°)</option>
+              <option value="365.2600833">Mūsā Ch. 7 derived (365.26008 d · 93.63°)</option>
+              <option value="365.25000">Julian (365.25000 d · 90.00°)</option>
+              <option value="365.24219">Modern Tropical (365.24219 d · 87.19°)</option>
+            </select>
+          </label>
+          <label>Obliquity ε (°)
+            <input id="chain-eps" type="number" step="0.01" value="23.58" style="width:95px;">
+          </label>
+        </div>
+      </details>
       <div id="chain-out"></div>
     </div>
   </section>
@@ -324,14 +604,15 @@
   <!-- TAB 2: LATITUDE & CLIME SOLVER -->
   <section id="tab-geom" class="panel" role="tabpanel">
     <div class="card">
-      <h2>ASC / MC Implied Latitude &amp; Ptolemaic Clime Solver</h2>
-      <p class="note">Inverts the exact spherical identity <code>OA(ASC) = RAMC + 90°</code> directly from any manuscript Ascendant and Midheaven pair, ranks the nearest historical climes and cities, flags impossible pairs, and tests single-step <em>abjad</em> Ascendant emendations when the implied latitude falls outside classical climes.</p>
+      <h2>Where Was This Chart Cast? (Ascendant &amp; Midheaven Latitude)</h2>
+      <p class="note">Finds the exact geographical latitude φ implied by a manuscript's Ascendant and Midheaven (<code>OA(ASC) = RAMC + 90°</code>), lists the closest classical climes and historical cities, and flags impossible angle pairs.</p>
       <div class="presets">
-        <button data-geom-asc="27° Libra 54'" data-geom-mc="24° Cancer 47'" data-geom-eps="23.61">Abū Maʿshar 571 (Fig. 53)</button>
-        <button data-geom-asc="27° Virgo 00'" data-geom-mc="27° Gemini 23'" data-geom-eps="23.61">Abū Maʿshar 749 (Fig. 55)</button>
-        <button data-geom-asc="27° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61">Abū Maʿshar 809 emended (Fig. 57)</button>
-        <button data-geom-asc="7° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61">Abū Maʿshar 809 printed (7° Leo 27′)</button>
-        <button data-geom-asc="0° Gemini 20'" data-geom-mc="5° Aquarius 04'" data-geom-eps="23.45">Sarajevo 1901 Ingress</button>
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-geom-asc="1° Aquarius 00'" data-geom-mc="22° Scorpio 00'" data-geom-eps="23.68" data-traditions="greek">Emperor Hadrian (AD 76 · Italica)</button>
+        <button type="button" data-geom-asc="27° Libra 54'" data-geom-mc="24° Cancer 47'" data-geom-eps="23.61" data-traditions="persian">Abū Maʿshar 571 (Fig. 53)</button>
+        <button type="button" data-geom-asc="27° Virgo 00'" data-geom-mc="27° Gemini 23'" data-geom-eps="23.61" data-traditions="persian">Abū Maʿshar 749 (Fig. 55)</button>
+        <button type="button" data-geom-asc="27° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61" data-traditions="persian">Abū Maʿshar 809 emended (27° Leo)</button>
+        <button type="button" data-geom-asc="7° Leo 27'" data-geom-mc="26° Taurus 40'" data-geom-eps="23.61" data-traditions="persian">Abū Maʿshar 809 printed (7° Leo)</button>
       </div>
       <div class="row">
         <label>Ascendant
@@ -340,17 +621,22 @@
         <label>Midheaven (MC)
           <input id="geom-mc" value="24° Cancer 47'" style="width:180px;">
         </label>
-        <label>Obliquity ε (°)
-          <input id="geom-eps" type="number" step="0.01" value="23.61" style="width:95px;">
-        </label>
-        <button class="btn" id="btn-geom-run">Solve Latitude</button>
+        <button type="button" class="btn" id="btn-geom-run">Find Latitude</button>
       </div>
+      <details class="adv">
+        <summary>Method &amp; parameters (ecliptic obliquity ε) ▾</summary>
+        <div class="row" style="margin-bottom:0;">
+          <label>Obliquity ε (°)
+            <input id="geom-eps" type="number" step="0.01" value="23.61" style="width:95px;">
+          </label>
+        </div>
+      </details>
       <div id="geom-out"></div>
     </div>
 
-    <div class="card">
-      <h2>Stated Equinox Hour Checker (Sun at 0° Aries)</h2>
-      <p class="note">Checks medieval textual hour statements (e.g., <em>"second hour of the night"</em> = 13–14 h from sunrise; <em>"end of 12th hour of day"</em> = 12 h; <em>"7½ hours of day"</em> = 7.5 h) against drawn chart angles across key latitudes.</p>
+    <details class="adv" style="background:var(--paper); padding:14px 18px;">
+      <summary style="font-family:var(--serif); font-size:16px; color:var(--ink);">Optional Tool: Check a Stated Equinox Hour Against Chart Angles (Sun at 0° Aries) ▾</summary>
+      <p class="note" style="margin-top:8px;">Checks medieval textual hour statements for spring-ingress charts (e.g., <em>"second hour of the night"</em> = 13–14 h from sunrise; <em>"7½ hours of day"</em> = 7.5 h) across classical latitudes.</p>
       <div class="row">
         <label>Equal Hours from Sunrise (0–24)
           <input id="hr-val" type="number" step="0.25" value="7.5" style="width:150px;">
@@ -358,42 +644,44 @@
         <label>Obliquity ε (°)
           <input id="hr-eps" type="number" step="0.01" value="23.61" style="width:95px;">
         </label>
-        <button class="btn" id="btn-hr-run">Compute Angles</button>
+        <button type="button" class="btn" id="btn-hr-run">Compute Angles</button>
       </div>
       <div id="hr-out"></div>
-    </div>
+    </details>
   </section>
 
   <!-- TAB 3: ARABIC ABJAD EXPLORER -->
   <section id="tab-abjad" class="panel" role="tabpanel">
     <div class="card">
-      <h2>Arabic <em>Abjad</em> (<span class="ar">جُمَّل</span>) Sexagesimal Paleographic Explorer</h2>
-      <p class="note">Separates strictly between <span class="badge rasm">rasm</span> (identical undotted skeleton differing solely by dots), <span class="badge cursive">cursive</span> (attested rapid-table stroke confusions in <em>zīj</em> manuscripts), and <span class="badge tens">tens / verbal</span> (±10/±20 shifts in Hindu-Arabic digits or verbal numerals). Click any cell below or type a value <code>0–59</code>.</p>
+      <h2>Test an Arabic <em>Abjad</em> (<span class="ar">جُمَّل</span>) Scribal Numeral Slip</h2>
+      <p class="note">Enter any sexagesimal number (<code>0–59</code>) to see plausible scribal misreadings in Arabic manuscripts, separated into <span class="badge rasm">rasm</span> (same undotted letter shape, different dots), <span class="badge cursive">cursive</span> (rapid table-hand confusions), and <span class="badge tens">tens / verbal</span> (±10/±20 shifts).</p>
       <div class="row">
-        <label>Value (0–59)
-          <input id="abjad-val" type="number" min="0" max="59" value="17" style="width:100px;">
+        <label>Number in Text (0–59)
+          <input id="abjad-val" type="number" min="0" max="59" value="17" style="width:110px;">
         </label>
-        <label>Range
+        <label>Context
           <select id="abjad-max">
-            <option value="29">Sign Degrees (0–29)</option>
-            <option value="59" selected>Sexagesimal Minutes / Seconds (0–59)</option>
+            <option value="29">Zodiac Sign Degrees (0–29)</option>
+            <option value="59" selected>Minutes or Seconds (0–59)</option>
           </select>
         </label>
-        <button class="btn" id="btn-abjad-run">Inspect Slips</button>
+        <button type="button" class="btn" id="btn-abjad-run">Show Plausible Slips</button>
       </div>
       <div id="abjad-out"></div>
-      <h3>Full Sexagesimal Reference Table (0–59)</h3>
-      <div id="abjad-grid" class="grid-abjad"></div>
+      <details class="adv" style="margin-top:16px;">
+        <summary>Browse full 0–59 Arabic Abjad reference table (click any cell) ▾</summary>
+        <div id="abjad-grid" class="grid-abjad"></div>
+      </details>
     </div>
   </section>
 
   <!-- TAB 4: CONJUNCTION SERIES & PROFECTIONS -->
   <section id="tab-conj" class="panel" role="tabpanel">
     <div class="card">
-      <h2>Mean Saturn–Jupiter Series Comparator (185 BC – AD 2219 · 122 Rows)</h2>
-      <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date, including secular T²/T³ terms) against the <strong>Constant-Rate 1901 Linear Series</strong> (Dykes, <em>Periods &amp; Epochs</em> Appendix A: 7253.4511 d / 242.9754326°). Computes live in the browser; for Swiss Ephemeris planetary dating across centuries, run <code>sidera date</code> in the Python CLI.</p>
+      <h2>Compare Saturn–Jupiter Conjunction Tables (185 BC – AD 2219)</h2>
+      <p class="note">Compares <strong>Meeus Table 31.A</strong> (mean equinox of date) row-by-row against the <strong>Constant-Rate 1901 Linear Series</strong> (7253.4511 d / 242.9754° per mean conjunction).</p>
       <div class="row">
-        <label>Filter Rows
+        <label>Show Rows
           <select id="conj-filter">
             <option value="disagree">Only Sign / Shift Disagreements (3 of 122)</option>
             <option value="shifts">All Triplicity Shifts (12 shifts)</option>
@@ -401,36 +689,80 @@
             <option value="all">All 122 Rows (185 BC – AD 2219)</option>
           </select>
         </label>
-        <button class="btn ghost" id="btn-conj-csv">Download Full 122-Row CSV</button>
+        <button type="button" class="btn ghost" id="btn-conj-csv">Download Full 122-Row CSV</button>
       </div>
       <div id="conj-summary"></div>
       <div id="conj-table-wrap"></div>
     </div>
 
     <div class="card">
-      <h2>Annual Profection &amp; 1°/Year <em>Qisma</em> Convention Comparator</h2>
-      <p class="note">Side-by-side comparison of <strong>Y − Y₀</strong> (conjunction's own year takes the first sign: Mūsā's worked cases &amp; Dykes) vs. <strong>Y − Y₀ − 1</strong> (truncated complete-year count seen in Abū Maʿshar <em>BRD</em> VIII.2 signs for 749/809) alongside 1°/year degree distribution.</p>
+      <h2>Compare Annual Profection &amp; 1°/Year <em>Qisma</em> Counting Rules</h2>
+      <p class="note">Compares <strong>Y − Y₀</strong> (conjunction year counts as Sign 1) side-by-side against <strong>Y − Y₀ − 1</strong> (elapsed complete years) and the 1°/year degree distribution.</p>
       <div class="row">
         <label>Base Year (Y₀)<input id="pr-y0" type="number" value="571" style="width:95px;"></label>
         <label>Target Year (Y)<input id="pr-y1" type="number" value="749" style="width:95px;"></label>
         <label>Base Sign / Degree<input id="pr-lon" value="27° Libra 54'" style="width:165px;"></label>
         <label>Qisma Root Degree<input id="pr-qisma" value="20° Pisces 00'" style="width:165px;"></label>
-        <button class="btn" id="btn-pr-run">Calculate</button>
+        <button type="button" class="btn" id="btn-pr-run">Calculate</button>
       </div>
       <div id="pr-out"></div>
     </div>
   </section>
 
-  <!-- TAB 5: PTOLEMY ALMAGEST, ANCIENT ERAS & GREEK/LATIN AUDITOR -->
+  <!-- TAB 5: GREEK/LATIN HOROSCOPE AUDITOR, PTOLEMY ALMAGEST & PALEOGRAPHY -->
   <section id="tab-almagest" class="panel" role="tabpanel">
     <div class="card">
-      <h2>Ptolemy <em>Almagest</em> (AD 150) 7-Planet Engine &amp; Historical Era Converter</h2>
-      <p class="note">Exact analytical geometry from <em>Almagest</em> Books III–XI (Nabonassar 1 epoch, eccentric Sun, prosneusis/evection Moon, equant superior/Venus models, Mercury crank mechanism, and 1°/100 Egyptian yr precession) alongside Nabonassar, Philip, Alexandrian/Diocletian, and Yazdijird III calendars.</p>
+      <h2>Audit a Greek or Latin Horoscope</h2>
+      <p class="note">Checks manuscript planetary positions simultaneously against modern ephemerides (on historical benchmarks) and Ptolemy's <em>Almagest</em> (AD 150), measures sidereal zodiac offsets, solves implied latitude from <code>(ASC, MC)</code>, and flags plausible Greek or Roman numeral slips.</p>
+      <div class="row">
+        <label>Select Worked Historical Chart or Custom Input
+          <select id="ha-preset">
+            <option value="hadrian_l76" selected>Emperor Hadrian — Antigonus of Nicaea (L 76, AD 76)</option>
+            <option value="antigonus_l40">Antigonus of Nicaea 2nd Nativity (L 40, AD 40)</option>
+            <option value="ptolemy_antoninus_139">Ptolemy Almagest Reference Chart (AD 139, Antoninus Yr 2)</option>
+            <option value="conjunction_1504">1504 Great Conjunction in Cancer (True Sky vs. Almagest)</option>
+            <option value="custom">Enter Custom Manuscript Chart (Offline Almagest Audit)</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="btn-ha-run">Audit Chart</button>
+      </div>
+      <div id="ha-custom-wrap" style="display:none; margin-bottom:12px;">
+        <p class="note">Set the chart's Date &amp; Calendar in the <em>Almagest</em> panel below, then enter <code>Planet = Longitude</code> lines here.</p>
+        <div class="row">
+          <label style="flex:1; min-width:min(260px, 100%);">Manuscript Positions (Planet = Longitude, one per line)
+            <textarea id="ha-custom-input">Sun = 8° Aquarius 00'
+Moon = 1° Aquarius 00'
+Mercury = 12° Capricorn 00'
+Venus = 12° Pisces 00'
+Mars = 22° Pisces 00'
+Jupiter = 1° Aquarius 00'
+Saturn = 10° Capricorn 00'</textarea>
+          </label>
+        </div>
+        <div class="row">
+          <label>Numeral Script
+            <select id="ha-custom-script">
+              <option value="greek" selected>Greek Milesian</option>
+              <option value="latin">Medieval Latin Roman</option>
+              <option value="arabic">Arabic Abjad</option>
+            </select>
+          </label>
+          <label>Optional Ascendant<input id="ha-custom-asc" placeholder="e.g. 1° Aquarius 00'" style="width:165px;"></label>
+          <label>Optional Midheaven<input id="ha-custom-mc" placeholder="e.g. 22° Scorpio 00'" style="width:165px;"></label>
+        </div>
+      </div>
+      <div id="ha-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Compute Ptolemy <em>Almagest</em> Planetary Positions &amp; Ancient Dates</h2>
+      <p class="note">Computes all seven classical bodies directly from Ptolemy's <em>Almagest</em> geometrical models (Books III–XI) and converts the date into Nabonassar, Philip, Alexandrian/Diocletian, and Yazdijird III eras.</p>
       <div class="presets">
-        <button data-alm-preset="hadrian_l76">Preset: Emperor Hadrian (L 76 · AD 76-01-24)</button>
-        <button data-alm-preset="antigonus_l40">Preset: Antigonus of Nicaea (L 40 · AD 40-04-05)</button>
-        <button data-alm-preset="antoninus_139">Preset: Ptolemy Working Era (AD 139-05-17)</button>
-        <button data-alm-preset="conjunction_1504">Preset: 1504 Great Conjunction (AD 1504-05-25)</button>
+        <span class="presets-label">Examples:</span>
+        <button type="button" data-alm-preset="hadrian_l76">Emperor Hadrian (AD 76-01-24)</button>
+        <button type="button" data-alm-preset="antigonus_l40">Antigonus L 40 (AD 40-04-05)</button>
+        <button type="button" data-alm-preset="antoninus_139">Ptolemy Era (AD 139-05-17)</button>
+        <button type="button" data-alm-preset="conjunction_1504">1504 Conjunction (AD 1504-05-25)</button>
       </div>
       <div class="row">
         <label>Year (1 BC = 0)
@@ -452,57 +784,14 @@
             <option value="gregorian">Proleptic Gregorian</option>
           </select>
         </label>
-        <button class="btn" id="btn-alm-run">Compute Almagest &amp; Eras</button>
+        <button type="button" class="btn" id="btn-alm-run">Compute Positions &amp; Eras</button>
       </div>
       <div id="alm-out"></div>
     </div>
 
-    <div class="card">
-      <h2>Ancient Greek &amp; Medieval Latin Horoscope Forensic Auditor</h2>
-      <p class="note">Audits manuscript planetary positions against exact Ptolemy <em>Almagest</em> longitudes, pre-computed Swiss Ephemeris reference sky (on historical presets), empirical sidereal-shift norms, Egyptian / Ptolemaic / Chaldean bounds, and automatic Greek Milesian / Latin Roman / Arabic paleographic outlier checks.</p>
-      <div class="row">
-        <label>Worked Benchmark or Custom Manuscript
-          <select id="ha-preset">
-            <option value="hadrian_l76" selected>Emperor Hadrian — Antigonus of Nicaea (L 76, AD 76)</option>
-            <option value="antigonus_l40">Antigonus of Nicaea 2nd Nativity (L 40, AD 40)</option>
-            <option value="ptolemy_antoninus_139">Ptolemy Almagest Era Reference (AD 139, Antoninus Yr 2)</option>
-            <option value="conjunction_1504">1504 Great Conjunction in Cancer (True Sky vs. Almagest)</option>
-            <option value="custom">Custom Manuscript Chart (Almagest-Only Offline Audit)</option>
-          </select>
-        </label>
-        <button type="button" class="btn" id="btn-ha-run">Audit Chart</button>
-      </div>
-      <div id="ha-custom-wrap" style="display:none; margin-bottom:12px;">
-        <p class="note">Uses the Date/Calendar above for exact analytical <em>Almagest</em> comparison (zero approximate modern sky curves). Enter <code>Planet = Longitude</code> lines below.</p>
-        <div class="row">
-          <label style="flex:1; min-width:min(260px, 100%);">Manuscript Positions (Planet = Longitude, one per line)
-            <textarea id="ha-custom-input">Sun = 8° Aquarius 00'
-Moon = 1° Aquarius 00'
-Mercury = 12° Capricorn 00'
-Venus = 12° Pisces 00'
-Mars = 22° Pisces 00'
-Jupiter = 1° Aquarius 00'
-Saturn = 10° Capricorn 00'</textarea>
-          </label>
-        </div>
-        <div class="row">
-          <label>Script
-            <select id="ha-custom-script">
-              <option value="greek" selected>Greek Milesian</option>
-              <option value="latin">Medieval Latin Roman</option>
-              <option value="arabic">Arabic Abjad</option>
-            </select>
-          </label>
-          <label>Optional ASC<input id="ha-custom-asc" placeholder="e.g. 1° Aquarius 00'" style="width:165px;"></label>
-          <label>Optional MC<input id="ha-custom-mc" placeholder="e.g. 22° Scorpio 00'" style="width:165px;"></label>
-        </div>
-      </div>
-      <div id="ha-out"></div>
-    </div>
-
-    <div class="card">
-      <h2>Greek Milesian (α–νθ) &amp; Medieval Latin Roman (i–lix) Paleographic Explorer</h2>
-      <p class="note">Separates attested papyrological/Byzantine Greek letter confusions (<code>α/δ/λ</code>, <code>ε/θ</code>, <code>β/η</code>, <code>η/ν</code>, <code>μ/ν</code>) and medieval Latin Roman-numeral manuscript errors (<code>iv↔vi</code>, <code>ix↔xi</code>, minim drops, <code>v/x</code> slips).</p>
+    <details class="adv" id="pal-card" style="background:var(--paper); padding:14px 18px;">
+      <summary style="font-family:var(--serif); font-size:16px; color:var(--ink);">Optional Tool: Test a Single Greek Milesian (α–νθ) or Medieval Roman (i–lix) Numeral Slip ▾</summary>
+      <p class="note" style="margin-top:8px;">Lists attested Greek papyrus/minuscule letter confusions (<code>α/δ/λ</code>, <code>ε/θ</code>, <code>β/η</code>, <code>η/ν</code>) and medieval Latin Roman-numeral slips (<code>iv↔vi</code>, <code>ix↔xi</code>, minim drops, <code>v/x</code>).</p>
       <div class="row">
         <label>Script
           <select id="pal-script">
@@ -513,22 +802,22 @@ Saturn = 10° Capricorn 00'</textarea>
         <label>Value (0–59)
           <input id="pal-val" type="number" min="0" max="59" value="12" style="width:95px;">
         </label>
-        <label>Range
+        <label>Context
           <select id="pal-max">
-            <option value="29">Sign Degrees (0–29)</option>
-            <option value="59" selected>Minutes / Seconds (0–59)</option>
+            <option value="29">Zodiac Sign Degrees (0–29)</option>
+            <option value="59" selected>Minutes or Seconds (0–59)</option>
           </select>
         </label>
-        <button class="btn" id="btn-pal-run">Inspect Slips</button>
+        <button type="button" class="btn" id="btn-pal-run">Show Plausible Slips</button>
       </div>
       <div id="pal-out"></div>
-    </div>
+    </details>
   </section>
 
 </main>
 
 <footer>
-  Sidera v0.2.0 · Open-source historical astronomy workbench (AGPL-3.0-or-later) · Exact spherical, Almagest &amp; secular table math running 100% locally in your browser (zero network calls).
+  Sidera v0.2.1 · Open-source historical astronomy &amp; horoscopic verification (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero network calls.
 </footer>
 
 <script>
@@ -1627,15 +1916,182 @@ function runPalExplorer() {
 }
 
 /* --- TAB SWITCHING & INIT --- */
-document.querySelectorAll("nav.tabs button").forEach(btn => {
+const VALID_TABS = new Set(["home", "chain", "geom", "abjad", "conj", "almagest"]);
+const VALID_LENSES = new Set(["all", "persian", "greek"]);
+let CURRENT_LENS = "all";
+let CURRENT_TAB = "home";
+let CURRENT_FOCUS = false;
+
+function matchesLens(tradAttr, lens) {
+  if (!tradAttr || lens === "all") return true;
+  const parts = tradAttr.split(",").map(s => s.trim());
+  return parts.includes(lens) || parts.includes("all");
+}
+
+function syncUrlState() {
+  if (!window.history || !window.history.replaceState) return;
+  const params = new URLSearchParams();
+  if (CURRENT_LENS !== "all") params.set("tradition", CURRENT_LENS);
+  if (CURRENT_TAB !== "home") params.set("tool", CURRENT_TAB);
+  if (CURRENT_FOCUS && CURRENT_TAB !== "home") params.set("focus", "1");
+  const qs = params.toString();
+  const next = window.location.pathname + (qs ? "?" + qs : "");
+  window.history.replaceState(null, "", next);
+}
+
+function applyLens(lens) {
+  CURRENT_LENS = VALID_LENSES.has(lens) ? lens : "all";
+  document.querySelectorAll(".lens-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.lens === CURRENT_LENS);
+  });
+  document.querySelectorAll("#main-tabs button").forEach(b => {
+    const hide = !matchesLens(b.dataset.traditions, CURRENT_LENS);
+    b.classList.toggle("hidden-by-lens", hide);
+  });
+  document.querySelectorAll(".door-card").forEach(c => {
+    const hide = !matchesLens(c.dataset.traditions, CURRENT_LENS);
+    c.classList.toggle("hidden-by-lens", hide);
+  });
+  document.querySelectorAll("[data-section-traditions]").forEach(el => {
+    const hide = !matchesLens(el.dataset.sectionTraditions, CURRENT_LENS);
+    el.style.display = hide ? "none" : "";
+  });
+  document.querySelectorAll("#tab-geom .presets button[data-traditions]").forEach(b => {
+    const hide = !matchesLens(b.dataset.traditions, CURRENT_LENS);
+    b.style.display = hide ? "none" : "";
+  });
+  // Emphasize only the matching dossier button in the header when a tradition lens is chosen
+  const pLink = document.getElementById("hdr-persian-note");
+  const gLink = document.getElementById("hdr-greek-note");
+  if (pLink && gLink) {
+    pLink.style.display = (CURRENT_LENS === "greek") ? "none" : "";
+    gLink.style.display = (CURRENT_LENS === "persian") ? "none" : "";
+  }
+}
+
+function applyFocusChrome() {
+  const lensBar = document.getElementById("lens-bar");
+  const tabsNav = document.getElementById("main-tabs");
+  const banner = document.getElementById("focus-banner");
+  const bannerTxt = document.getElementById("focus-banner-text");
+  const inFocus = CURRENT_FOCUS && CURRENT_TAB !== "home";
+  if (lensBar) lensBar.style.display = inFocus ? "none" : "";
+  if (tabsNav) tabsNav.style.display = inFocus ? "none" : "";
+  if (banner) banner.classList.toggle("visible", inFocus);
+  if (bannerTxt) {
+    const labelMap = { persian: "Arabic & Persian", greek: "Greek & Latin", all: "Focused tool" };
+    bannerTxt.textContent = (labelMap[CURRENT_LENS] || "Focused tool") + " · Single-instrument view";
+  }
+}
+
+function activateTab(tabName, opts = {}) {
+  const target = VALID_TABS.has(tabName) ? tabName : "home";
+  CURRENT_TAB = target;
+  if (typeof opts.focus === "boolean") {
+    CURRENT_FOCUS = opts.focus && target !== "home";
+  } else if (target === "home") {
+    CURRENT_FOCUS = false;
+  }
+  if (opts.lens && VALID_LENSES.has(opts.lens)) {
+    applyLens(opts.lens);
+  } else if (CURRENT_LENS !== "all") {
+    const btn = document.querySelector(`#main-tabs button[data-tab="${target}"]`);
+    if (btn && !matchesLens(btn.dataset.traditions, CURRENT_LENS)) {
+      applyLens("all");
+    }
+  }
+  document.querySelectorAll("#main-tabs button").forEach(b => {
+    const isAct = b.dataset.tab === target;
+    b.classList.toggle("active", isAct);
+    b.setAttribute("aria-selected", isAct ? "true" : "false");
+  });
+  document.querySelectorAll("section.panel").forEach(p => {
+    p.classList.toggle("active", p.id === "tab-" + target);
+  });
+  applyFocusChrome();
+  if (!opts.skipUrl) syncUrlState();
+}
+
+function applyPresetParam(preset, valParam) {
+  if (valParam !== null && valParam !== "" && CURRENT_TAB === "abjad") {
+    document.getElementById("abjad-val").value = valParam;
+    runAbjad();
+  }
+  if (!preset) return;
+  if (CURRENT_TAB === "chain" && ["musa940","mashaallah","musaEq","musa4c","abumashar"].includes(preset)) {
+    loadChainPreset(preset);
+  } else if (CURRENT_TAB === "almagest" && HOROSCOPE_PRESETS[preset]) {
+    document.getElementById("ha-preset").value = preset;
+    runHoroscopeAuditJS();
+    const almMap = {
+      hadrian_l76: [76,1,24,6,"julian"],
+      antigonus_l40: [40,4,5,10,"julian"],
+      ptolemy_antoninus_139: [139,5,17,12,"julian"],
+      conjunction_1504: [1504,5,25,12,"julian"],
+    };
+    if (almMap[preset]) {
+      const [y,m,d,h,c] = almMap[preset];
+      document.getElementById("alm-year").value = y;
+      document.getElementById("alm-month").value = m;
+      document.getElementById("alm-day").value = d;
+      document.getElementById("alm-hour").value = h;
+      document.getElementById("alm-cal").value = c;
+      runAlmagestCalc();
+    }
+  } else if (CURRENT_TAB === "geom") {
+    const geomPresets = {
+      hadrian_l76: ["1° Aquarius 00'", "22° Scorpio 00'", "23.68"],
+      am571: ["27° Libra 54'", "24° Cancer 47'", "23.61"],
+      am749: ["27° Virgo 00'", "27° Gemini 23'", "23.61"],
+      am809: ["27° Leo 27'", "26° Taurus 40'", "23.61"],
+      am809p: ["7° Leo 27'", "26° Taurus 40'", "23.61"],
+    };
+    if (geomPresets[preset]) {
+      const [a, m, e] = geomPresets[preset];
+      document.getElementById("geom-asc").value = a;
+      document.getElementById("geom-mc").value = m;
+      document.getElementById("geom-eps").value = e;
+      runGeomSolver();
+    }
+  }
+}
+
+document.querySelectorAll("#main-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => activateTab(btn.dataset.tab, { focus: false }));
+});
+document.querySelectorAll(".lens-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("nav.tabs button").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
-    document.querySelectorAll("section.panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    btn.setAttribute("aria-selected", "true");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    applyLens(btn.dataset.lens);
+    const curBtn = document.querySelector(`#main-tabs button[data-tab="${CURRENT_TAB}"]`);
+    if (curBtn && curBtn.classList.contains("hidden-by-lens")) {
+      activateTab("home", { focus: false, skipUrl: true });
+    }
+    syncUrlState();
   });
 });
+document.querySelectorAll("[data-open-tool]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activateTab(btn.dataset.openTool, {
+      lens: btn.dataset.openLens || CURRENT_LENS,
+      focus: btn.dataset.openFocus === "1",
+    });
+    window.scrollTo(0, 0);
+  });
+});
+document.getElementById("btn-exit-focus").addEventListener("click", () => {
+  CURRENT_FOCUS = false;
+  applyFocusChrome();
+  syncUrlState();
+});
+document.getElementById("btn-back-overview").addEventListener("click", () => {
+  activateTab("home", { lens: "all", focus: false });
+  window.scrollTo(0, 0);
+});
+document.getElementById("brand-home").addEventListener("click", (ev) => {
+  ev.preventDefault();
+  activateTab("home", { lens: "all", focus: false });
+});
+
 document.querySelectorAll("[data-chain-preset]").forEach(btn => {
   btn.addEventListener("click", () => loadChainPreset(btn.dataset.chainPreset));
 });
@@ -1703,6 +2159,19 @@ runProfCalc();
 runAlmagestCalc();
 runHoroscopeAuditJS();
 runPalExplorer();
+
+(function initFromQuery() {
+  const qs = new URLSearchParams(window.location.search || "");
+  const lensParam = (qs.get("tradition") || "all").toLowerCase();
+  const normalizedLens = lensParam === "latin" ? "greek" : (lensParam === "arabic" ? "persian" : lensParam);
+  const toolParam = (qs.get("tool") || qs.get("view") || "home").toLowerCase();
+  const focusParam = qs.get("focus") === "1";
+  const presetParam = qs.get("preset");
+  const valParam = qs.get("val");
+  applyLens(VALID_LENSES.has(normalizedLens) ? normalizedLens : "all");
+  activateTab(VALID_TABS.has(toolParam) ? toolParam : "home", { focus: focusParam, skipUrl: true });
+  applyPresetParam(presetParam, valParam);
+})();
 </script>
 </body>
 </html>

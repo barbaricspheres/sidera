@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computational Verification Notes — Ptolemy's Almagest &amp; Greek/Latin Horoscopes (Sidera v0.2.1)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf8f3;
+      --paper: #ffffff;
+      --ink: #1a2026;
+      --muted: #5a646e;
+      --rule: #dcd5c7;
+      --accent: #7f2b2b;
+      --code-bg: #f5f3ee;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171a;
+        --paper: #1c2127;
+        --ink: #e8ecf0;
+        --muted: #a3b0bd;
+        --rule: #343d46;
+        --accent: #f09494;
+        --code-bg: #262d35;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.56;
+    }
+    .sheet {
+      max-width: 780px;
+      margin: 24px auto 52px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 36px 44px 42px;
+    }
+    .topbar {
+      max-width: 780px;
+      margin: 18px auto 0;
+      padding: 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .print-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    h1 {
+      font-size: 16.5pt;
+      line-height: 1.3;
+      margin: 0 0 10pt;
+      border-bottom: 1.5pt solid var(--accent);
+      padding-bottom: 7pt;
+    }
+    h2 {
+      font-size: 12.5pt;
+      margin: 17pt 0 6pt;
+      color: var(--accent);
+      page-break-after: avoid;
+    }
+    p { margin: 5pt 0; }
+    ul, ol { margin: 5pt 0 7pt 18pt; padding: 0; }
+    li { margin: 3.5pt 0; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 9.5pt;
+      background: var(--code-bg);
+      padding: 1pt 3.5pt;
+      border-radius: 2pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 9pt 0 11pt;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border-bottom: 0.6pt solid var(--rule);
+      padding: 4.5pt 6.5pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--code-bg); font-weight: 600; }
+    hr { border: none; border-top: 0.6pt solid var(--rule); margin: 13pt 0; }
+    @media (max-width: 640px) {
+      .sheet { padding: 22px 18px; margin: 14px 10px 36px; }
+    }
+    @media print {
+      body { background: #fff; color: #000; font-size: 10pt; }
+      .no-print { display: none !important; }
+      .sheet { margin: 0; padding: 0; border: none; max-width: none; background: #fff; }
+      @page { margin: 0.68in 0.72in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <div>
+      <a href="index.html?tradition=greek&amp;tool=almagest" class="back-link">← Greek &amp; Latin Workbench</a>
+      <span style="color:var(--muted); margin:0 6px;">·</span>
+      <span style="color:var(--muted); font-size:12px;">Open focused chart:</span>
+      <a href="index.html?tradition=greek&amp;tool=almagest&amp;focus=1&amp;preset=hadrian_l76" class="back-link" style="font-weight:500; font-size:12px; margin-left:4px;">Hadrian L 76</a> ·
+      <a href="index.html?tradition=greek&amp;tool=almagest&amp;focus=1&amp;preset=antigonus_l40" class="back-link" style="font-weight:500; font-size:12px;">Antigonus L 40</a> ·
+      <a href="index.html?tradition=greek&amp;tool=almagest&amp;focus=1&amp;preset=ptolemy_antoninus_139" class="back-link" style="font-weight:500; font-size:12px;">Ptolemy AD 139</a> ·
+      <a href="index.html?tradition=greek&amp;tool=almagest&amp;focus=1&amp;preset=conjunction_1504" class="back-link" style="font-weight:500; font-size:12px;">1504 Conjunction</a>
+    </div>
+    <button id="btn-print" class="print-btn" type="button">Print / Save as PDF</button>
+  </div>
+
+  <article class="sheet">
+    <h1>Computational Verification Notes on Ptolemy's <em>Almagest</em> and Ancient Greek &amp; Renaissance Horoscopes</h1>
+    <p><strong>Prepared with:</strong> <code>Sidera</code> v0.2.1 (open-source historical astronomy &amp; horoscopic verification toolkit)<br>
+    <strong>Reproducibility:</strong> Every value below is reproduced directly by running <code>python3 examples/verify_greek_latin_horoscopes.py</code> or offline in the browser workbench (<code>index.html?tradition=greek&amp;tool=almagest</code>).</p>
+    <hr>
+
+    <h2>1. Analytical Verification of Ptolemy's <em>Almagest</em> (Books III–XI &amp; Table IV.4 Lunar Rates)</h2>
+    <p><code>sidera.ptolemy</code> implements the exact longitudinal geometry of <em>Almagest</em> Books III–XI from the Nabonassar epoch (<code>JD 1448638.0</code>, 747 BC Feb 26 noon Alexandria): eccentric solar model with tropically fixed apogee (<code>65°30′</code>, III.4), lunar deferent crank and prosneusis/evection (<code>R = 60</code>, <code>e = 10;19</code>, <code>r = 5;15</code>, V.5–8), bisected-equant models for Saturn, Jupiter, Mars, and Venus (IX–XI), Mercury's rotating deferent crank (<code>3°</code> at <code>190°30′</code>, IX.8–9), and planetary apogee precession of <code>1° / 100 Egyptian yr</code>.</p>
+    <ul>
+      <li><strong>Hipparchan IV.3 vs. Ptolemaic Table IV.4 Lunar Mean Motions:</strong> Using Ptolemy's corrected Table IV.4 daily lunar anomaly rate (<code>13;3,53,56,17,51,59°/d</code>) and argument-of-latitude rate (<code>13;13,45,39,48,56,37°/d</code>) rather than Hipparchus's preliminary IV.3 values eliminates a <code>+17.6′</code> cumulative anomaly drift by AD 138 and reproduces worked lunar positions in <em>Almagest</em> XI.6 to <strong><code>&lt; 0.5′</code></strong>.</li>
+      <li><strong>Equation Maxima &amp; Vernal Equinox:</strong> All five planetary maximum equations of center and anomaly match <em>Almagest</em> XI.11 tables to <code>≤ 1′</code>; Ptolemy's observed vernal equinox of AD 140-03-22 13:00 Alexandria (<em>Almagest</em> III.1) evaluates to <strong><code>00°01′ Aries</code></strong> while preserving Ptolemy's historical <code>−0.8°</code> to <code>−1.1°</code> solar lag against modern JPL ephemerides.</li>
+    </ul>
+
+    <h2>2. Emperor Hadrian's Nativity (<code>L 76</code>, AD 76-01-24 — Antigonus of Nicaea / Hephaistio II.18)</h2>
+    <p>Antigonus of Nicaea (preserved in Hephaistio of Thebes, <em>Apotelesmatika</em> II.18) records the imperial nativity with <code>ASC 1° Aquarius</code>, <code>MC 22° Scorpio</code>, and seven planetary longitudes at whole degrees. Auditing the chart simultaneously across spherical geometry, modern ephemerides, <em>Almagest</em> longitudes, and Greek Milesian paleography yields three independent results:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Diagnostic Layer</th>
+          <th>Manuscript Input</th>
+          <th>Computed Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Implied Latitude φ</strong></td>
+          <td><code>ASC 1° Aquarius</code>, <code>MC 22° Scorpio</code> (<code>ε = 23.68°</code>)</td>
+          <td><strong><code>37.03° N</code></strong> — <code>0.41°</code> from <strong>Italica</strong> (Baetica, <code>37.44° N</code>), nearer than Athens (<code>37.98° N</code>) or Rome (<code>41.89° N</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Sidereal Frame Offset</strong></td>
+          <td>Median <code>(Text − Modern Sky)</code> across 7 bodies</td>
+          <td><strong><code>+4.45°</code></strong> — matches the 1st-century AD Babylonian System B / Greco-Egyptian papyrus norm (reducing 7-body RMS from <code>5.35°</code> to <code>3.33°</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Venus Outlier Slip</strong></td>
+          <td>Transmitted <code>Venus = 12° Pisces</code> (<code>ιβʹ</code>)</td>
+          <td><code>−6.48°</code> outlier after frame shift; Byzantine minuscule <strong><code>β ↔ η</code></strong> emends <code>ιβʹ (12°) → ιηʹ (18° Pisces)</code>, cutting residual to <strong><code>−0.48°</code></strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Antigonus's Second Nativity (<code>L 40</code>, AD 40-04-05) &amp; Critical-Edition Bound Attribution</h2>
+    <ul>
+      <li><strong><code>L 40</code> Frame Check:</strong> Auditing Antigonus's AD 40-04-05 chart confirms consistent Greco-Egyptian sidereal framing across the Hephaistio II.18 dossier while separating computational table rounding from textual transmission errors.</li>
+      <li><strong>Ptolemaic Bounds (<em>Apotelesmatika</em> I.21):</strong> <code>sidera.bounds</code> implements the <strong>Boll–Boer / Hübner Teubner</strong> critical Greek bound sequence alongside Egyptian (Dorotheus/Valens, summing strictly to Saturn <code>57°</code>, Jupiter <code>79°</code>, Mars <code>66°</code>, Venus <code>82°</code>, Mercury <code>76° = 360°</code>) and diurnal/nocturnal Chaldean bounds, noting explicitly the six signs where Robbins's 1940 Loeb table (following <em>Vat. gr. 1453</em>) diverges from Hübner's Greek text.</li>
+    </ul>
+
+    <h2>4. The AD 1504 Great Conjunction in Cancer (True Sky vs. Unmodified <em>Almagest</em>)</h2>
+    <p>Evaluating the May 25, 1504 Julian Saturn–Jupiter conjunction in Cancer side-by-side in Swiss Ephemeris and <code>sidera.ptolemy</code> illustrates why Renaissance ephemeris makers relied on Alfonsine/Toledan parameters rather than raw <em>Almagest</em> mean motions: true sky conjunction occurs at <strong><code>16°27′ Cancer</code></strong>, whereas unmodified <em>Almagest</em> longitudes (accumulating Ptolemy's <code>1° / 100 yr</code> tropical/precessional deficit over 13.6 centuries) fall near <strong><code>9°–11° Cancer</code></strong> (<code>~7.1°</code> RMS lag across the seven bodies).</p>
+  </article>
+
+  <script>
+    document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+  </script>
+</body>
+</html>

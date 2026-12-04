@@ -356,14 +356,29 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
     html, pure_js = _load_pure_js()
 
     # Static offline-integrity, security, and layout checks
-    assert "v0.2.0" in html
+    assert "v0.2.1" in html
     assert "Verification Notes (BRD &amp; PE)" in html
+    assert 'href="greek_latin_notes.html"' in html
+    assert 'id="tab-home"' in html
+    assert 'data-lens="persian"' in html
+    assert 'data-lens="greek"' in html
     assert "flex-wrap: wrap" in html
     assert "@media (prefers-color-scheme: dark)" in html
     assert ".table-wrap" in html
     html_markup = re.sub(r"<script[\s\S]*?</script>", "", html, flags=re.I)
     assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", html_markup, re.I)
     assert not re.search(r"https?://", html), "web/index.html must contain zero external network URLs"
+
+    # Verify standalone companion dossiers are offline-pure and free of inline event handlers
+    for note_file in ("verification_notes.html", "greek_latin_notes.html"):
+        note_path = REPO_ROOT / "web" / note_file
+        assert note_path.exists(), f"Missing companion dossier {note_file}"
+        note_html = note_path.read_text(encoding="utf-8")
+        note_markup = re.sub(r"<script[\s\S]*?</script>", "", note_html, flags=re.I)
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", note_markup, re.I)
+        assert not re.search(r"https?://", note_html), f"{note_file} must contain zero external network URLs"
+    assert "tradition=persian" in (REPO_ROOT / "web" / "verification_notes.html").read_text(encoding="utf-8")
+    assert "tradition=greek" in (REPO_ROOT / "web" / "greek_latin_notes.html").read_text(encoding="utf-8")
 
     # Execute every tab handler with empty, malformed, and XSS inputs under a minimal Node DOM mock
     harness = (
@@ -501,9 +516,13 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
     assert "Error:" in res["palEmpty"]
     assert "lix" in res["pal59"]
 
+    # Verify full inline <script> (including UI router & URL query parser) parses cleanly in Node
+    full_script = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+    subprocess.run(["node", "--check"], input=full_script, check=True, capture_output=True, text=True)
+
 
 def test_package_version_and_exports_complete():
-    assert sidera.__version__ == "0.2.0"
+    assert sidera.__version__ == "0.2.1"
     assert len(sidera.__all__) == len(set(sidera.__all__))
     for name in sidera.__all__:
         assert hasattr(sidera, name), f"__all__ symbol {name!r} missing from sidera"

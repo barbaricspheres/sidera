@@ -109,8 +109,16 @@
   </style>
 </head>
 <body>
-  <div class="topbar no-print">
-    <a href="index.html" class="back-link">← Interactive Sidera Workbench</a>
+  <div class="topbar no-print" style="flex-wrap:wrap; gap:10px;">
+    <div>
+      <a href="index.html?tradition=persian&amp;tool=chain" class="back-link">← Perso-Arabic Workbench</a>
+      <span style="color:var(--muted); margin:0 6px;">·</span>
+      <span style="color:var(--muted); font-size:12px;">Focused tools:</span>
+      <a href="index.html?tradition=persian&amp;tool=chain&amp;focus=1&amp;preset=musa940" class="back-link" style="font-weight:500; font-size:12px; margin-left:4px;">940–942 Chain</a> ·
+      <a href="index.html?tradition=persian&amp;tool=geom&amp;focus=1&amp;preset=am809" class="back-link" style="font-weight:500; font-size:12px;">571/809 Latitude</a> ·
+      <a href="index.html?tradition=persian&amp;tool=abjad&amp;focus=1&amp;val=17" class="back-link" style="font-weight:500; font-size:12px;">Abjad 17→27</a> ·
+      <a href="index.html?tradition=persian&amp;tool=conj&amp;focus=1" class="back-link" style="font-weight:500; font-size:12px;">122-Row Series</a>
+    </div>
     <button id="btn-print" class="print-btn" type="button">Print / Save as PDF</button>
   </div>
   <article class="sheet">
