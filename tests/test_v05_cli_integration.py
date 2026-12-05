@@ -1,12 +1,28 @@
-"""CLI integration and package export tests for Sidera v0.4 (directions) and v0.5 (phasis, courts)."""
+"""CLI integration and package export tests for Sidera v0.4–v1.0-rc1."""
 
 from __future__ import annotations
 
 import json
+import pathlib
+import subprocess
+import sys
+import tomllib
 import pytest
 
 import sidera
-from sidera import cli, courts, directions, phasis, zij
+from sidera import (
+    cli,
+    corpus,
+    courts,
+    directions,
+    historical_ephem,
+    io_formats,
+    phasis,
+    ptolemy_latitudes,
+    zij,
+)
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def _strict_loads(text: str):
@@ -494,3 +510,317 @@ def test_cli_courts_invalid_inputs_raise_system_exit(bad_argv):
     with pytest.raises(SystemExit) as excinfo:
         cli.main(bad_argv)
     assert excinfo.value.code != 0
+
+
+# ---------------------------------------------------------------------------
+# v1.0-rc1 package metadata, version, and full symbol exports
+# ---------------------------------------------------------------------------
+
+
+def test_v10_version_pyproject_package_data_and_all_exports(capsys):
+    assert sidera.__version__ == "1.0.0rc1"
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["version"] == "1.0.0rc1"
+    pkg_data = pyproject["tool"]["setuptools"]["package-data"]
+    assert "data/*.json" in pkg_data["sidera"]
+
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["--version"])
+    assert excinfo.value.code == 0
+    assert "1.0.0rc1" in capsys.readouterr().out
+
+    exported = set(sidera.__all__)
+    for mod in (corpus, io_formats, directions):
+        for name in mod.__all__:
+            assert name in exported, f"{mod.__name__}.{name} missing from sidera.__all__"
+            assert getattr(sidera, name) is getattr(mod, name)
+
+    for name in (
+        "ALMAGEST_LATITUDE_PARAMS",
+        "HT_LATITUDE_PARAMS",
+        "TOOMER_XIII5_MAXIMA",
+        "EpicycleGeometry",
+        "LatitudeResult",
+        "LunarLatitude",
+        "almagest_planet_latitude",
+        "almagest_moon_latitude",
+        "handy_tables_planet_latitude",
+        "compare_latitudes",
+        "almagest_latitude_maxima",
+        "handy_tables_latitude_maxima",
+        "epicycle_geometry",
+    ):
+        assert name in exported
+        assert getattr(sidera, name) is getattr(ptolemy_latitudes, name)
+
+    for name in (
+        "ALFONSINE_PROVENANCE",
+        "AlfonsinePrecession",
+        "HistoricalPosition",
+        "almagest_positions",
+        "handy_tables_positions",
+        "alfonsine_positions",
+        "alfonsine_precession",
+        "swiss_positions",
+        "compare_historical_ephemerides",
+    ):
+        assert name in exported
+        assert getattr(sidera, name) is getattr(historical_ephem, name)
+
+
+# ---------------------------------------------------------------------------
+# v1.0-rc1 sidera ephem-compare
+# ---------------------------------------------------------------------------
+
+
+def test_cli_ephem_compare_1504_and_bc_json_and_text(capsys):
+    rc, data = _run_cli_json(
+        ["ephem-compare", "--date", "1504-05-25", "--time", "12:00", "--latitudes", "--json"],
+        capsys,
+    )
+    assert rc == 0
+    assert data["include_latitudes"] is True
+    assert len(data["bodies"]) == 9
+    by_body = {r["body"]: r for r in data["bodies"]}
+    assert set(by_body) == {
+        "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
+        "AscendingNode", "DescendingNode",
+    }
+    # Alfonsine tracks 1504 Cancer conjunction within ~1.5 deg while Almagest lags ~5 deg
+    assert abs(by_body["Jupiter"]["alfonsine_dlon_deg"]) < 2.0
+    assert abs(by_body["Saturn"]["alfonsine_dlon_deg"]) < 2.0
+    assert by_body["Jupiter"]["almagest_dlon_deg"] < -4.0
+    assert by_body["Saturn"]["almagest_dlon_deg"] < -4.0
+    assert len(data["latitudes"]) == 6
+    assert "delta_beta_deg" in data["latitudes"][0]
+    assert "total_deg" in data["alfonsine_precession"]
+    assert "planet_and_moon_radices" in data["alfonsine_provenance"]
+
+    rc_t, out_t, _ = _run_cli(["ephem-compare", "--date", "1504-05-25", "--latitudes"], capsys)
+    assert rc_t == 0
+    assert "Caput Drac." in out_t
+    assert "Ecliptic Latitudes" in out_t
+    assert "Alfonsine" in out_t
+
+    # Negative astronomical BC date (Philip Arrhidaeus epoch)
+    rc_bc, bc_data = _run_cli_json(
+        ["ephem-compare", "--date", "-0323-11-12", "--time", "10:00", "--calendar", "julian", "--json"],
+        capsys,
+    )
+    assert rc_bc == 0
+    assert len(bc_data["bodies"]) == 9
+
+
+@pytest.mark.parametrize("bad_argv", [
+    ["ephem-compare"],
+    ["ephem-compare", "--date", "1582-10-10", "--calendar", "historical"],
+    ["ephem-compare", "--date", "2021-02-29", "--calendar", "gregorian"],
+    ["ephem-compare", "--date", "1504-05-25", "--time", "25:00"],
+    ["ephem-compare", "--date", "not-a-date"],
+])
+def test_cli_ephem_compare_invalid_inputs_raise_system_exit(bad_argv):
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(bad_argv)
+    assert excinfo.value.code != 0
+
+
+# ---------------------------------------------------------------------------
+# v1.0-rc1 sidera corpus
+# ---------------------------------------------------------------------------
+
+
+def test_cli_corpus_list_show_and_verify_all(capsys):
+    rc_l, listed = _run_cli_json(["corpus", "--list", "--json"], capsys)
+    assert rc_l == 0
+    assert listed["mode"] == "list"
+    assert listed["count"] >= 25
+    assert listed["count"] == len(listed["records"])
+    assert {r["tradition"] for r in listed["records"]} == set(corpus.TRADITIONS)
+
+    rc_f, ren = _run_cli_json(["corpus", "--list", "--tradition", "renaissance_latin", "--json"], capsys)
+    assert rc_f == 0
+    assert ren["count"] >= 5
+    assert all(r["tradition"] == "renaissance_latin" for r in ren["records"])
+
+    rc_lt, out_lt, _ = _run_cli(["corpus", "--list", "--tradition", "hellenistic_greek"], capsys)
+    assert rc_lt == 0
+    assert "hadrian_l76" in out_lt
+
+    rc_s, shown = _run_cli_json(["corpus", "--show", "placidus_mantua_1609", "--json"], capsys)
+    assert rc_s == 0
+    assert shown["mode"] == "show"
+    assert shown["record"]["id"] == "placidus_mantua_1609"
+    assert shown["verification"]["schema_ok"] is True
+    assert shown["verification"]["house_best"]["system"] == "placidus"
+
+    rc_st, out_st, _ = _run_cli(["corpus", "--show", "hadrian_l76"], capsys)
+    assert rc_st == 0
+    assert "Hadrian" in out_st
+    assert "schema=OK" in out_st
+
+    rc_v, ver = _run_cli_json(["corpus", "--verify-all", "--json"], capsys)
+    assert rc_v == 0
+    assert ver["mode"] == "verify_all"
+    assert ver["all_ok"] is True
+    assert ver["summary"]["n_records"] >= 25
+    assert ver["summary"]["schema_ok"] == ver["summary"]["n_records"]
+    assert ver["summary"]["paleography_ok"] == ver["summary"]["n_records"]
+    assert ver["summary"]["astronomically_audited"] >= 14
+    assert ver["summary"]["house_systems_ranked"] >= 5
+
+    rc_vt, out_vt, _ = _run_cli(["corpus", "--verify-all"], capsys)
+    assert rc_vt == 0
+    assert "Open Corpus Verification" in out_vt
+    assert "placidus_mantua_1609" in out_vt
+
+
+def test_cli_corpus_exports_latex_dishas_and_csv(capsys):
+    rc_lx, tex, _ = _run_cli(["corpus", "--export-latex", "hadrian_l76"], capsys)
+    assert rc_lx == 0
+    assert "\\begin{table}" in tex and "\\begin{tabular}" in tex and "\\end{tabular}" in tex
+    assert "Hadrian" in tex
+    assert io_formats.latex_is_balanced(tex)
+
+    rc_lxj, lx_json = _run_cli_json(["corpus", "--export-latex", "placidus_mantua_1609", "--json"], capsys)
+    assert rc_lxj == 0
+    assert lx_json["balanced"] is True
+    assert lx_json["latex"].count("\\begin{table}") == 2
+    assert io_formats.latex_is_balanced(lx_json["latex"])
+
+    # Single-chart DISHAS JSON round-trip
+    rc_d1, out_d1, _ = _run_cli(["corpus", "--export-dishas", "hadrian_l76"], capsys)
+    assert rc_d1 == 0
+    parsed_d1 = io_formats.import_dishas_table_json(out_d1)
+    assert len(parsed_d1["entries"]) == 7
+    assert parsed_d1["metadata"]["chart_id"] == "hadrian_l76"
+
+    # Full-corpus and filtered DISHAS JSON round-trips
+    rc_da, out_da, _ = _run_cli(["corpus", "--export-dishas"], capsys)
+    assert rc_da == 0
+    parsed_da = io_formats.import_dishas_table_json(out_da)
+    assert len(parsed_da["entries"]) >= 20
+
+    rc_df, out_df, _ = _run_cli(["corpus", "--export-dishas", "--tradition", "hellenistic_greek"], capsys)
+    assert rc_df == 0
+    parsed_df = io_formats.import_dishas_table_json(out_df)
+    assert parsed_df["metadata"]["tradition"] == "hellenistic_greek"
+    assert len(parsed_df["entries"]) >= 5
+
+    # Corpus CSV export
+    rc_c, csv_out, _ = _run_cli(["corpus", "--export-csv"], capsys)
+    assert rc_c == 0
+    assert csv_out.startswith("chart_id,tradition,category,")
+    assert "hadrian_l76" in csv_out
+
+
+@pytest.mark.parametrize("bad_argv", [
+    ["corpus"],
+    ["corpus", "--list", "--verify-all"],
+    ["corpus", "--show", "no_such_chart_id"],
+    ["corpus", "--export-latex", "no_such_chart_id"],
+    ["corpus", "--export-latex", "wolf_letter_1558"],
+    ["corpus", "--export-dishas", "wolf_letter_1558"],
+    ["corpus", "--list", "--tradition", "nonexistent_tradition"],
+])
+def test_cli_corpus_invalid_inputs_raise_system_exit(bad_argv):
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(bad_argv)
+    assert excinfo.value.code != 0
+
+
+# ---------------------------------------------------------------------------
+# v1.0-rc1 --latex outputs & directions --twilight
+# ---------------------------------------------------------------------------
+
+
+def test_cli_latex_flags_on_verify_chart_houses_and_directions(capsys):
+    invocations = [
+        ["verify-chart", "--preset", "hadrian_l76", "--latex"],
+        ["houses", "--identify", "--benchmark", "regiomontanus_prob14_1559", "--latex"],
+        ["houses", "--ramc", "82.175", "--lat", "45.0", "--system", "regiomontanus", "--latex"],
+        ["directions", "--date", "1638-09-05", "--time", "11:11", "--lat", "48.90", "--lon", "2.09", "--max-arc", "20", "--latex"],
+        ["directions", "--date", "1599-04-25", "--time", "03:00", "--calendar", "julian", "--lat", "52.0", "--lon", "-0.18", "--rapt", "--max-arc", "60", "--latex"],
+        ["directions", "--date", "1638-09-05", "--time", "11:11", "--lat", "48.90", "--lon", "2.09", "--bounds", "egyptian", "--max-arc", "30", "--latex"],
+        ["directions", "--benchmark", "regio1559_pole", "--latex"],
+        ["directions", "--date", "1599-04-25", "--time", "03:00", "--calendar", "julian", "--lat", "52.0", "--lon", "-0.18", "--twilight", "--sig", "Sun", "--max-arc", "60", "--latex"],
+    ]
+    for argv in invocations:
+        rc, tex, _ = _run_cli(argv, capsys)
+        assert rc == 0, argv
+        assert "\\begin{table}" in tex and "\\begin{tabular}" in tex and "\\end{tabular}" in tex, argv
+        assert io_formats.latex_is_balanced(tex), f"Unbalanced LaTeX for {argv}"
+
+
+def test_cli_directions_twilight_json_text_and_errors(capsys):
+    rc, data = _run_cli_json(
+        [
+            "directions",
+            "--date", "1599-04-25",
+            "--time", "03:00",
+            "--calendar", "julian",
+            "--lat", "52.0",
+            "--lon", "-0.18",
+            "--twilight",
+            "--sig", "Sun",
+            "--max-arc", "60",
+            "--json",
+        ],
+        capsys,
+    )
+    assert rc == 0
+    assert data["mode"] == "twilight"
+    assert data["twilight_depression_deg"] == 18.0
+    assert data["count"] > 0
+    assert data["significator_geometry"][0]["body"] == "Sun"
+    arcs = [h["arc_deg"] for h in data["hits"]]
+    assert arcs == sorted(arcs)
+
+    rc_t, out_t, _ = _run_cli(
+        [
+            "directions",
+            "--date", "1599-04-25",
+            "--time", "03:00",
+            "--calendar", "julian",
+            "--lat", "52.0",
+            "--lon", "-0.18",
+            "--twilight",
+            "--sig", "Sun",
+            "--max-arc", "60",
+        ],
+        capsys,
+    )
+    assert rc_t == 0
+    assert "Crepusculine" in out_t
+
+    bad_cases = [
+        ["verify-chart", "--preset", "hadrian_l76", "--json", "--latex"],
+        ["houses", "--ramc", "82.175", "--lat", "45.0", "--json", "--latex"],
+        ["directions", "--benchmark", "regio1559_pole", "--json", "--latex"],
+        ["directions", "--date", "1599-04-25", "--lat", "52.0", "--lon", "-0.18", "--twilight", "--rapt"],
+        ["directions", "--date", "1599-04-25", "--lat", "52.0", "--lon", "-0.18", "--twilight", "--twilight-depression", "0"],
+        ["directions", "--date", "1599-04-25", "--lat", "52.0", "--lon", "-0.18", "--twilight", "--ray-mode", "in_mundo"],
+        # Daytime Sun explicitly requested under crepusculine auto mode -> clean error
+        ["directions", "--date", "1638-09-05", "--time", "11:11", "--lat", "48.90", "--lon", "2.09", "--twilight", "--sig", "Sun"],
+    ]
+    for argv in bad_cases:
+        with pytest.raises(SystemExit) as excinfo:
+            cli.main(argv)
+        assert "sidera: error:" in str(excinfo.value), argv
+
+
+def test_cli_v10_subcommands_subprocess_zero_tracebacks():
+    env = {"PYTHONPATH": str(REPO_ROOT / "src")}
+    for argv in (
+        ["ephem-compare", "--date", "1582-10-10"],
+        ["corpus", "--show", "does_not_exist"],
+        ["directions", "--date", "1638-09-05", "--time", "11:11", "--lat", "48.90", "--lon", "2.09", "--twilight", "--sig", "Sun"],
+    ):
+        proc = subprocess.run(
+            [sys.executable, "-m", "sidera.cli", *argv],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        assert proc.returncode != 0
+        assert "Traceback" not in proc.stderr
+        assert "sidera: error:" in proc.stderr

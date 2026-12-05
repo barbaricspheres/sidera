@@ -21,6 +21,16 @@ from .conjunctions import (
     persian_mundane_stack,
 )
 from .core import format_dms, format_hist_year, format_lon, mean_obliquity, parse_lon, signed_diff
+from .corpus import (
+    CATEGORIES,
+    PLANET_KEYS,
+    TRADITIONS,
+    filter_corpus,
+    get_corpus_record,
+    validate_corpus_schema,
+    verify_corpus_all,
+    verify_record,
+)
 from .courts import (
     COSMOLOGICAL_MODELS,
     annual_stellar_parallax_bound,
@@ -37,9 +47,11 @@ from .directions import (
     ANGLE_NAMES,
     PD_BENCHMARKS,
     PD_OPEN_DISCREPANCIES,
+    PTOLEMAIC_ASPECTS,
     BodyPosition,
     ChartContext,
     CircumpolarError,
+    DirectionHit,
     DirectionMotion,
     DirectionSpec,
     PoleSystem,
@@ -47,10 +59,15 @@ from .directions import (
     TimeKey,
     angle,
     arc_to_years,
+    aspect_point,
+    crepusculine_arc,
     distribute_through_bounds,
+    equatorial_of,
+    obscure_semi_arc,
     rapt_parallel_hits,
     run_pd_benchmarks,
     scan_directions,
+    twilight_arc,
 )
 from .ephem import SEVEN_CLASSICAL, all_planets, format_jd, julday
 from .eras import gregorian_to_jd, historical_to_jd, julian_to_jd, summarize_eras
@@ -62,6 +79,12 @@ from .forensics import (
     solve_chart_geometry,
 )
 from .geography import ingress_capital_band
+from .historical_ephem import (
+    ALFONSINE_PROVENANCE,
+    NODE_ALIASES,
+    alfonsine_precession,
+    compare_historical_ephemerides,
+)
 from .horoscopes import BENCHMARK_HOROSCOPES, audit_benchmark, audit_horoscope
 from .houses import (
     HOUSE_BENCHMARKS,
@@ -70,6 +93,17 @@ from .houses import (
     compute_houses,
     compute_houses_from_asc_mc,
     identify_house_system,
+)
+from .io_formats import (
+    export_corpus_csv,
+    export_dishas_table_json,
+    export_latex_directions_table,
+    export_latex_horoscope_table,
+    export_latex_houses_table,
+    latex_dm,
+    latex_escape,
+    latex_is_balanced,
+    latex_lon,
 )
 from .paleography import encode_numeral, paleographic_neighbors
 from .phasis import (
@@ -85,6 +119,7 @@ from .phasis import (
     precess_star_to_jd,
 )
 from .ptolemy import almagest_all_planets
+from .ptolemy_latitudes import compare_latitudes
 from .zij import (
     BYZANTINE_PERSIAN_GLOSSARY,
     ZIJ_MODELS,
@@ -102,6 +137,36 @@ _CLASSICAL_MAP = {name.lower(): name for name in SEVEN_CLASSICAL}
 
 def _emit_json(payload: Any) -> None:
     print(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False))
+
+
+def _latex_simple_table(
+    spec: str,
+    header: str,
+    rows: list[str],
+    caption: str,
+    label: str,
+    notes: list[str] | None = None,
+) -> str:
+    safe_label = "".join(ch for ch in label if ch.isalnum() or ch in ":-_.")
+    out = [
+        "\\begin{table}[htbp]",
+        "\\centering",
+        f"\\caption{{{latex_escape(caption)}}}",
+        f"\\label{{{safe_label}}}",
+        f"\\begin{{tabular}}{{{spec}}}",
+        "\\hline",
+        header + " \\\\",
+        "\\hline",
+    ]
+    out += [r + " \\\\" for r in rows]
+    out += ["\\hline", "\\end{tabular}"]
+    if notes:
+        out.append("\\par\\smallskip")
+        out.append("\\begin{minipage}{0.92\\linewidth}\\footnotesize")
+        out += [n + "\\par" for n in notes]
+        out.append("\\end{minipage}")
+    out.append("\\end{table}")
+    return "\n".join(out) + "\n"
 
 
 def _check_finite(
@@ -589,6 +654,8 @@ def _cmd_paleography(args: argparse.Namespace) -> int:
 
 
 def _cmd_audit_horoscope(args: argparse.Namespace) -> int:
+    if args.json and args.latex:
+        raise ValueError("Choose either --json or --latex, not both.")
     if args.preset:
         rep = audit_benchmark(args.preset)
     else:
@@ -618,6 +685,14 @@ def _cmd_audit_horoscope(args: argparse.Namespace) -> int:
             script=args.script,
             obliquity_deg=args.obliquity,
         )
+    if args.latex:
+        tex = export_latex_horoscope_table(
+            rep,
+            caption=f"Audit of {rep.label}",
+            label=f"tab:{args.preset or 'horoscope-audit'}",
+        )
+        print(tex, end="")
+        return 0
     if args.json:
         payload = asdict(rep)
         for p_row in payload["planets"]:
@@ -710,6 +785,8 @@ def _cmd_bounds(args: argparse.Namespace) -> int:
 
 
 def _cmd_houses(args: argparse.Namespace) -> int:
+    if args.json and args.latex:
+        raise ValueError("Choose either --json or --latex, not both.")
     _check_finite("obliquity", args.obliquity, 0.1, 45.0, True, True)
     if args.identify or args.benchmark or args.cusp:
         cusps_in: dict[int, str | float] = {}
@@ -733,6 +810,15 @@ def _cmd_houses(args: argparse.Namespace) -> int:
                 parse_lon(v)
                 cusps_in[h_num] = v
         rep = identify_house_system(cusps_in, obliquity_deg=eps, latitude_deg=lat_fix, ramc_deg=ramc_fix)
+        if args.latex:
+            cap = (
+                f"House-system identification ({args.benchmark})"
+                if args.benchmark
+                else "House-system identification from manuscript cusps"
+            )
+            lbl = f"tab:houses-{args.benchmark}" if args.benchmark else "tab:house-systems"
+            print(export_latex_houses_table(rep, caption=cap, label=lbl), end="")
+            return 0
         if args.json:
             _emit_json(rep.to_dict())
             return 0
@@ -759,6 +845,25 @@ def _cmd_houses(args: argparse.Namespace) -> int:
     else:
         raise ValueError("Provide either (--ramc and --lat), (--asc and --mc), or --identify with --cusp / --benchmark.")
 
+    if args.latex:
+        rows = [
+            f"{i} & {latex_lon(hc.cusp(i))} & {latex_dm(hc.poles[i]) if i in hc.poles else '--'}"
+            for i in range(1, 13)
+        ]
+        notes = [
+            f"RAMC {latex_dm(hc.ramc_deg)}; latitude {latex_dm(hc.latitude_deg)}; "
+            f"obliquity {latex_dm(hc.obliquity_deg)}."
+        ]
+        tex = _latex_simple_table(
+            "rlr",
+            "House & Cusp & Pole",
+            rows,
+            f"{HOUSE_SYSTEM_LABELS[hc.system]} house cusps",
+            f"tab:houses-{hc.system.value}",
+            notes,
+        )
+        print(tex, end="")
+        return 0
     if args.json:
         _emit_json(hc.to_dict())
         return 0
@@ -828,6 +933,8 @@ def _cmd_zij(args: argparse.Namespace) -> int:
 
 
 def _cmd_directions(args: argparse.Namespace) -> int:
+    if args.json and args.latex:
+        raise ValueError("Choose either --json or --latex, not both.")
     bm_map = {b.bench_id: b for b in PD_BENCHMARKS}
     if args.benchmark:
         if args.benchmark == "all":
@@ -838,6 +945,26 @@ def _cmd_directions(args: argparse.Namespace) -> int:
             raise ValueError(f"Unknown primary-directions benchmark {args.benchmark!r}")
         results = run_pd_benchmarks(targets)
         passed = sum(1 for r in results if r.passed)
+        if args.latex:
+            rows = [
+                " & ".join([
+                    latex_escape(r.bench_id),
+                    latex_dm(r.expected, signed=r.expected < 0),
+                    latex_dm(r.computed, signed=r.computed < 0),
+                    f"${r.delta * 60:+.2f}^{{\\prime}}$",
+                    "PASS" if r.passed else "FAIL",
+                ])
+                for r in results
+            ]
+            tex = _latex_simple_table(
+                "lrrrl",
+                "Benchmark & Expected & Computed & $\\Delta$ & Status",
+                rows,
+                f"Primary Directions Benchmarks ({passed}/{len(results)} passed)",
+                f"tab:pd-bench-{args.benchmark}",
+            )
+            print(tex, end="")
+            return 0 if passed == len(results) else 1
         if args.json:
             payload: dict[str, Any] = {
                 "mode": "benchmark",
@@ -864,6 +991,9 @@ def _cmd_directions(args: argparse.Namespace) -> int:
             for d in PD_OPEN_DISCREPANCIES:
                 print(f"  - {d['id']}: printed {d['printed']} vs engine {d['engine']} [{d['source']}]")
         return 0 if passed == len(results) else 1
+
+    if sum([bool(args.rapt), bool(args.bounds), bool(args.twilight)]) > 1:
+        raise ValueError("Choose at most one of --rapt, --bounds, or --twilight.")
 
     if not args.date or args.lat is None or args.lon is None:
         raise ValueError("Provide --benchmark ID (or 'all') or --date YYYY-MM-DD with --lat LAT and --lon LON.")
@@ -935,6 +1065,27 @@ def _cmd_directions(args: argparse.Namespace) -> int:
                             row["years"] = None
                         rapt_rows.append(row)
         rapt_rows.sort(key=lambda r: (r["arc_deg"], r["body1"], r["body2"]))
+        if args.latex:
+            rows = [
+                " & ".join([
+                    latex_escape(r["body1"]),
+                    latex_escape(r["body2"]),
+                    latex_escape(r["kind"]),
+                    latex_escape(r["axis"]),
+                    latex_dm(r["arc_deg"]),
+                    "--" if r["years"] is None else f"{r['years']:.2f}",
+                ])
+                for r in rapt_rows[: args.top]
+            ]
+            tex = _latex_simple_table(
+                "llllrr",
+                "Body 1 & Body 2 & Kind & Axis & Arc & Years",
+                rows,
+                f"Rapt parallels and contraparallels ({args.date} {args.time} UT)",
+                "tab:directions-rapt",
+            )
+            print(tex, end="")
+            return 0
         if args.json:
             _emit_json(
                 {
@@ -979,6 +1130,28 @@ def _cmd_directions(args: argparse.Namespace) -> int:
             custom_deg_per_year=args.custom_key_rate,
         )
         eras = distribute_through_bounds(sig, ctx, bound_system=args.bounds, spec=spec, max_arc_deg=args.max_arc)
+        if args.latex:
+            rows = [
+                " & ".join([
+                    latex_escape(e.lord),
+                    latex_lon(e.start_lon),
+                    latex_lon(e.end_lon),
+                    latex_dm(e.arc_start_deg),
+                    latex_dm(e.arc_end_deg),
+                    "--" if e.years_start is None else f"{e.years_start:.2f}",
+                    "--" if e.years_end is None else f"{e.years_end:.2f}",
+                ])
+                for e in eras
+            ]
+            tex = _latex_simple_table(
+                "lllrrrr",
+                "Lord & Start & End & Arc Start & Arc End & Age Start & Age End",
+                rows,
+                f"Circumambulation of {sig.name} through {args.bounds} bounds ({args.date} {args.time} UT)",
+                "tab:directions-bounds",
+            )
+            print(tex, end="")
+            return 0
         if args.json:
             _emit_json(
                 {
@@ -1013,6 +1186,139 @@ def _cmd_directions(args: argparse.Namespace) -> int:
             )
         return 0
 
+    if args.twilight:
+        _check_finite("twilight-depression", args.twilight_depression, 0.0, 90.0, False, False)
+        ray_mode = RayLatMode(args.ray_mode)
+        if ray_mode == RayLatMode.IN_MUNDO:
+            raise ValueError("--twilight uses zodiacal/ecliptic aspect rays; choose a ray mode other than 'in_mundo'.")
+        motion = DirectionMotion(args.motion)
+        use_lat = ray_mode != RayLatMode.ECLIPTIC_ZERO
+        sigs = [_resolve_body(n, allow_angles=False) for n in (args.sig or SEVEN_CLASSICAL)]
+        proms = [_resolve_body(n, allow_angles=False) for n in (args.prom or SEVEN_CLASSICAL)]
+        tw_hits: list[DirectionHit] = []
+        tw_geom: list[dict[str, Any]] = []
+        skipped_above: list[str] = []
+        last_above_err: str | None = None
+        for sig in sigs:
+            s_ra, s_dec = equatorial_of(sig, ctx, use_lat=use_lat)
+            t_arc = twilight_arc(s_dec, ctx.lat_deg, args.twilight_depression)
+            o_arc = obscure_semi_arc(s_dec, ctx.lat_deg, args.twilight_depression)
+            sig_ok = False
+            for prom in proms:
+                if prom.name == sig.name:
+                    continue
+                for asp in PTOLEMAIC_ASPECTS:
+                    point = aspect_point(prom, asp, ray_mode, ctx=ctx)
+                    try:
+                        arc = crepusculine_arc(
+                            sig,
+                            point,
+                            ctx,
+                            motion=motion,
+                            depression_deg=args.twilight_depression,
+                            mode=args.twilight_mode,
+                            sig_use_lat=use_lat,
+                            prom_use_lat=use_lat,
+                        )
+                    except CircumpolarError:
+                        continue
+                    except ValueError as exc:
+                        last_above_err = str(exc)
+                        break
+                    sig_ok = True
+                    if arc <= args.max_arc:
+                        try:
+                            yrs = arc_to_years(arc, args.key, ctx, args.custom_key_rate)
+                        except ValueError:
+                            yrs = None
+                        tw_hits.append(
+                            DirectionHit(
+                                significator=sig.name,
+                                promissor=point.name,
+                                aspect_deg=asp,
+                                system="crepusculine",
+                                motion=motion.value,
+                                ray_mode=ray_mode.value,
+                                arc_deg=arc,
+                                years=yrs,
+                                key=args.key,
+                                promissor_lon=point.lon_deg,
+                                promissor_lat=point.lat_deg,
+                                note=f"crepusculine ({args.twilight_mode}, dep={args.twilight_depression:g}°)",
+                            )
+                        )
+                else:
+                    continue
+                break
+            if sig_ok:
+                tw_geom.append(
+                    {
+                        "body": sig.name,
+                        "dec_deg": round(s_dec, 4),
+                        "twilight_arc_deg": None if t_arc is None else round(t_arc, 4),
+                        "obscure_semi_arc_deg": round(o_arc, 4),
+                        "continual_twilight": o_arc <= 0.0,
+                    }
+                )
+            else:
+                skipped_above.append(sig.name)
+        if args.sig and not tw_geom and last_above_err is not None:
+            raise ValueError(last_above_err)
+        tw_hits.sort(key=lambda h: (h.arc_deg, h.significator, h.promissor))
+        if args.latex:
+            tex = export_latex_directions_table(
+                tw_hits[: args.top],
+                caption=(
+                    f"Crepusculine primary directions ({args.twilight_mode}, "
+                    f"{args.twilight_depression:g}° twilight, {args.key}) — {args.date} {args.time} UT"
+                ),
+                label="tab:directions-twilight",
+            )
+            print(tex, end="")
+            return 0
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "twilight",
+                    "date": args.date,
+                    "time_ut": args.time,
+                    "calendar": cal,
+                    "jd_ut": jd,
+                    "lat_deg": args.lat,
+                    "lon_deg": args.lon,
+                    "ramc_deg": ramc,
+                    "obliquity_deg": eps,
+                    "motion": motion.value,
+                    "ray_mode": ray_mode.value,
+                    "key": args.key,
+                    "twilight_mode": args.twilight_mode,
+                    "twilight_depression_deg": args.twilight_depression,
+                    "max_arc_deg": args.max_arc,
+                    "significator_geometry": tw_geom,
+                    "skipped_above_horizon": skipped_above,
+                    "count": len(tw_hits),
+                    "hits": [hit.as_dict() for hit in tw_hits],
+                }
+            )
+            return 0
+        print(
+            f"Crepusculine / Parallel-of-Twilight Primary Directions "
+            f"({args.twilight_mode}, dep={args.twilight_depression:g}°, {motion.value}, {args.key}) — "
+            f"{args.date} {args.time} UT ({cal})"
+        )
+        print(f"  φ={args.lat:.2f}°, λ={args.lon:.2f}°, RAMC={ramc:.2f}°, ε={eps:.2f}°")
+        for g in tw_geom:
+            t_s = f"{g['twilight_arc_deg']:.2f}°" if g["twilight_arc_deg"] is not None else "continual"
+            print(f"  {g['body']:8s}  dec={g['dec_deg']:+6.2f}°  T={t_s:>9s}  O={g['obscure_semi_arc_deg']:6.2f}°")
+        if skipped_above:
+            print(f"  Skipped (above horizon): {', '.join(skipped_above)}")
+        for hit in tw_hits[: args.top]:
+            yrs = f"{hit.years:6.2f} yr" if hit.years is not None else "    —  "
+            print(f"  {hit.arc_dms:>9s} ({yrs})  {hit.significator:7s} → {hit.promissor:28s} [{hit.note}]")
+        if not tw_hits:
+            print("  (No crepusculine direction hits within --max-arc.)")
+        return 0
+
     sigs = [_resolve_body(n, allow_angles=True) for n in (args.sig or ("ASC", "MC", "Sun", "Moon"))]
     proms = [_resolve_body(n, allow_angles=True) for n in (args.prom or SEVEN_CLASSICAL)]
     spec = DirectionSpec(
@@ -1023,6 +1329,17 @@ def _cmd_directions(args: argparse.Namespace) -> int:
         custom_deg_per_year=args.custom_key_rate,
     )
     hits = scan_directions(sigs, proms, ctx, spec=spec, max_arc_deg=args.max_arc)
+    if args.latex:
+        tex = export_latex_directions_table(
+            hits[: args.top],
+            caption=(
+                f"Primary directions ({spec.system.value}, {spec.motion.value}, {spec.key.value}) — "
+                f"{args.date} {args.time} UT"
+            ),
+            label="tab:directions",
+        )
+        print(tex, end="")
+        return 0
     if args.json:
         _emit_json(
             {
@@ -1467,6 +1784,368 @@ def _cmd_courts(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_ephem_compare(args: argparse.Namespace) -> int:
+    cal = args.calendar.lower()
+    y, m, d, h = _parse_ymd_hms(args.date, args.time, calendar=cal)
+    jd = julday(y, m, d, h, calendar=cal)
+    rows = compare_historical_ephemerides(jd, include_swiss=True)
+    lat_rows = compare_latitudes(jd)
+    prec = alfonsine_precession(jd)
+
+    if args.json:
+        enriched: list[dict[str, Any]] = []
+        for r in rows:
+            item = dict(r)
+            item["swiss_lon_str"] = format_lon(r["swiss_lon_deg"])
+            item["almagest_lon_str"] = format_lon(r["almagest_lon_deg"])
+            item["handy_tables_lon_str"] = format_lon(r["handy_tables_lon_deg"])
+            item["alfonsine_lon_str"] = format_lon(r["alfonsine_lon_deg"])
+            enriched.append(item)
+        _emit_json(
+            {
+                "date": args.date,
+                "time_ut": args.time,
+                "calendar": cal,
+                "jd_ut": jd,
+                "eras": summarize_eras(jd),
+                "include_latitudes": bool(args.latitudes),
+                "alfonsine_precession": {
+                    "linear_deg": round(prec.linear_deg, 5),
+                    "access_argument_deg": round(prec.access_argument_deg, 5),
+                    "trepidation_deg": round(prec.trepidation_deg, 5),
+                    "total_deg": round(prec.total_deg, 5),
+                },
+                "alfonsine_provenance": dict(ALFONSINE_PROVENANCE),
+                "bodies": enriched,
+                "latitudes": lat_rows,
+            }
+        )
+        return 0
+
+    print(
+        f"Historical Ephemeris Comparison — {args.date} {args.time} UT ({cal}) · JD {jd:.4f}\n"
+        f"  Alfonsine 8th-sphere precession: linear {prec.linear_deg:+.2f}° + "
+        f"trepidation {prec.trepidation_deg:+.2f}° = {prec.total_deg:+.2f}°"
+    )
+    print(
+        f"\n{'Body':14s}  {'Swiss Sky':16s}  {'Almagest (Δ)':24s}  "
+        f"{'Handy Tables (Δ)':24s}  {'Alfonsine (Δ)':24s}"
+    )
+    for r in rows:
+        label = r["body"]
+        if label in NODE_ALIASES:
+            label = "Caput Drac." if label == "AscendingNode" else "Cauda Drac."
+        alm_s = f"{format_lon(r['almagest_lon_deg']):15s} ({r['almagest_dlon_deg']:+6.2f}°)"
+        ht_s = f"{format_lon(r['handy_tables_lon_deg']):15s} ({r['handy_tables_dlon_deg']:+6.2f}°)"
+        alf_s = f"{format_lon(r['alfonsine_lon_deg']):15s} ({r['alfonsine_dlon_deg']:+6.2f}°)"
+        print(f"{label:14s}  {format_lon(r['swiss_lon_deg']):16s}  {alm_s:24s}  {ht_s:24s}  {alf_s:24s}")
+
+    if args.latitudes:
+        by_body = {r["body"]: r for r in rows}
+        print(
+            f"\nEcliptic Latitudes (β) — Book XIII vs. Handy Tables (Δβ = β_HT − β_Alm):\n"
+            f"{'Body':10s}  {'Swiss β':>9s}  {'Almagest XIII':>13s}  {'Handy Tables':>12s}  "
+            f"{'Δβ (HT-Alm)':>11s}  {'Alfonsine β':>11s}"
+        )
+        for lr in lat_rows:
+            b = lr["body"]
+            rb = by_body[b]
+            print(
+                f"{b:10s}  {rb['swiss_lat_deg']:+8.2f}°  {lr['beta_almagest_deg']:+12.2f}°  "
+                f"{lr['beta_handy_tables_deg']:+11.2f}°  {lr['delta_beta_deg']:+10.2f}°  "
+                f"{rb['alfonsine_lat_deg']:+10.2f}°"
+            )
+    print(
+        "\nNote: Alfonsine non-solar radices/rates use modern-epoch reconstructions (see ALFONSINE_PROVENANCE)."
+    )
+    return 0
+
+
+def _cmd_corpus(args: argparse.Namespace) -> int:
+    has_list = bool(args.list)
+    has_show = args.show is not None
+    has_verify = bool(args.verify_all)
+    has_latex = args.export_latex is not None
+    has_dishas = args.export_dishas is not None
+    has_csv = bool(args.export_csv)
+
+    # Allow `--show ID --export-dishas` shorthand
+    if has_show and has_dishas and args.export_dishas == "__all__":
+        args.export_dishas = args.show
+        has_show = False
+
+    n_modes = sum([has_list, has_show, has_verify, has_latex, has_dishas, has_csv])
+    if n_modes == 0:
+        raise ValueError(
+            "Provide one of --list, --show ID, --verify-all, --export-latex ID, --export-dishas [ID], or --export-csv."
+        )
+    if n_modes > 1:
+        raise ValueError(
+            "Choose only one corpus action: --list, --show ID, --verify-all, --export-latex ID, --export-dishas, or --export-csv."
+        )
+
+    def _get_rec(chart_id: str):
+        try:
+            return get_corpus_record(chart_id)
+        except KeyError:
+            raise ValueError(
+                f"Unknown corpus chart {chart_id!r}; run 'sidera corpus --list' to list available chart IDs."
+            ) from None
+
+    if has_list:
+        records = filter_corpus(tradition=args.tradition, category=args.category)
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "list",
+                    "tradition": args.tradition,
+                    "category": args.category,
+                    "count": len(records),
+                    "records": [
+                        {
+                            "id": r.id,
+                            "title": r.title,
+                            "tradition": r.tradition,
+                            "category": r.category,
+                            "date_display": r.date_display,
+                            "julian_day_ut": r.julian_day_ut,
+                            "positions_status": r.positions_status,
+                            "n_planets": len(r.planets),
+                            "n_cusps": len(r.house_cusps),
+                            "source": r.citation(),
+                        }
+                        for r in records
+                    ],
+                }
+            )
+            return 0
+        filt = []
+        if args.tradition:
+            filt.append(f"tradition={args.tradition}")
+        if args.category:
+            filt.append(f"category={args.category}")
+        hdr = f" ({', '.join(filt)})" if filt else ""
+        print(f"Sidera Open Historical Horoscope Corpus — {len(records)} chart(s){hdr}:")
+        print(f"  {'ID':28s}  {'Tradition':18s}  {'Category':16s}  {'Date':18s}  Status")
+        for r in records:
+            print(f"  {r.id:28s}  {r.tradition:18s}  {r.category:16s}  {r.date_display:18s}  {r.positions_status}")
+        return 0
+
+    if has_show:
+        rec = _get_rec(args.show)
+        ver = verify_record(rec)
+        if args.json:
+            _emit_json({"mode": "show", "record": rec.to_dict(), "verification": ver.to_dict()})
+            return 0
+        print(f"=== {rec.title} [{rec.id}] ===")
+        print(f"Tradition : {rec.tradition} | Category: {rec.category} | Script: {rec.numeral_script} | Frame: {rec.zodiac_frame}")
+        print(f"Date      : {rec.date_display} ({rec.calendar}, precision={rec.date_precision}, JD={rec.julian_day_ut})")
+        print(f"Place     : {rec.place_name} (lat={rec.lat_deg}, lon={rec.lon_deg})")
+        print(f"Source    : {rec.citation()}")
+        if rec.asc or rec.mc:
+            asc_s = f"{rec.asc.text} [{rec.asc.basis}]" if rec.asc else "—"
+            mc_s = f"{rec.mc.text} [{rec.mc.basis}]" if rec.mc else "—"
+            print(f"Angles    : ASC {asc_s} | MC {mc_s}")
+        if rec.planets:
+            print("Planets   :")
+            for b in PLANET_KEYS:
+                if b in rec.planets:
+                    p = rec.planets[b]
+                    print(f"  {b:14s}  {p.text:18s} ({format_lon(p.lon_deg):16s}) [{p.basis}]")
+        if rec.house_cusps:
+            cusp_s = ", ".join(f"H{k}={p.text}" for k, p in sorted(rec.house_cusps.items()))
+            print(f"Cusps     : {cusp_s}")
+        print(
+            f"Audit     : schema={'OK' if ver.schema_ok else 'FAIL'} | astro={ver.astronomical_status} | "
+            f"lat={ver.latitude_status} | houses={ver.house_status} | "
+            f"paleography={'OK' if ver.paleography_ok else 'FAIL'} ({len(ver.paleography)} numerals)"
+        )
+        if ver.audit is not None:
+            print(
+                f"            RMS sky={ver.audit.rms_vs_sky_deg:.2f}° | Almagest={ver.audit.rms_vs_almagest_deg:.2f}° | "
+                f"shifted={ver.audit.rms_after_median_shift_deg:.2f}° (median {ver.audit.median_shift_deg:+.2f}°, "
+                f"frame {ver.audit.best_historical_frame})"
+            )
+        if ver.house_report is not None:
+            bm = ver.house_report.best_match
+            print(f"            Best house match: {bm.system.value} (RMS {bm.rms_error_deg:.3f}°, φ={bm.implied_latitude_deg:.2f}°)")
+        print(f"Note      : {rec.philological_note}")
+        return 0
+
+    if has_verify:
+        records = filter_corpus(tradition=args.tradition, category=args.category)
+        schema_rep = validate_corpus_schema() if (args.tradition is None and args.category is None) else None
+        ver_rep = verify_corpus_all(records)
+        all_ok = ver_rep.all_schema_ok and ver_rep.all_paleography_ok and (schema_rep.ok if schema_rep else True)
+        if args.json:
+            payload: dict[str, Any] = {
+                "mode": "verify_all",
+                "tradition": args.tradition,
+                "category": args.category,
+                "all_ok": all_ok,
+                **ver_rep.to_dict(),
+            }
+            if schema_rep is not None:
+                payload["corpus_schema"] = schema_rep.to_dict()
+            _emit_json(payload)
+            return 0 if all_ok else 1
+        s = ver_rep.summary()
+        print(
+            f"Open Corpus Verification — {s['n_records']} chart(s) | "
+            f"schema {s['schema_ok']}/{s['n_records']} | "
+            f"audited {s['astronomically_audited']} | "
+            f"lat solved {s['latitude_solved']} | "
+            f"houses ranked {s['house_systems_ranked']} | "
+            f"paleography {s['paleography_ok']}/{s['n_records']} ({s['numerals_checked']} numerals)"
+        )
+        for r in ver_rep.results:
+            tag = "OK  " if (r.schema_ok and r.paleography_ok) else "FAIL"
+            extra = []
+            if r.audit is not None:
+                extra.append(f"RMS_sky={r.audit.rms_vs_sky_deg:.2f}° ({r.audit.best_historical_frame})")
+            if r.asc_mc_latitude_deg is not None:
+                extra.append(f"φ={r.asc_mc_latitude_deg:.2f}°")
+            if r.house_report is not None:
+                bm = r.house_report.best_match
+                extra.append(f"houses={bm.system.value} ({bm.rms_error_deg:.2f}°)")
+            detail = " | ".join(extra) if extra else r.astronomical_status
+            print(f"  [{tag}] {r.chart_id:28s}  {detail}")
+        return 0 if all_ok else 1
+
+    if has_latex:
+        rec = _get_rec(args.export_latex)
+        ver = verify_record(rec)
+        parts: list[str] = []
+        if ver.audit is not None:
+            parts.append(
+                export_latex_horoscope_table(
+                    ver.audit,
+                    caption=f"{rec.title} ({rec.date_display})",
+                    label=f"tab:{rec.id}",
+                )
+            )
+        if ver.house_report is not None:
+            parts.append(
+                export_latex_houses_table(
+                    ver.house_report,
+                    caption=f"{rec.title} — house-system identification",
+                    label=f"tab:{rec.id}-houses",
+                )
+            )
+        if not parts:
+            raise ValueError(
+                f"Corpus chart {rec.id!r} ({rec.positions_status}) has no attested planetary positions or house cusps for LaTeX table export."
+            )
+        tex = "\n".join(parts)
+        if args.json:
+            _emit_json(
+                {
+                    "mode": "export_latex",
+                    "chart_id": rec.id,
+                    "balanced": latex_is_balanced(tex),
+                    "latex": tex,
+                }
+            )
+            return 0
+        print(tex, end="")
+        return 0
+
+    if has_dishas:
+        target = args.export_dishas
+        if target != "__all__":
+            rec = _get_rec(target)
+            entries: list[tuple[int, float]] = []
+            body_labels: list[str] = []
+            for idx, body in enumerate(PLANET_KEYS, 1):
+                if body in rec.planets:
+                    entries.append((idx, rec.planets[body].lon_deg))
+                    body_labels.append(body)
+            arg_name = "body_index"
+            if not entries and rec.house_cusps:
+                for h_num, pos in sorted(rec.house_cusps.items()):
+                    entries.append((h_num, pos.lon_deg))
+                    body_labels.append(f"cusp_{h_num}")
+                arg_name = "house_cusp"
+            if not entries:
+                raise ValueError(f"Corpus chart {rec.id!r} has no stored longitudes for DISHAS table export.")
+            out_json = export_dishas_table_json(
+                title=f"{rec.title} ({rec.date_display})",
+                arg_name=arg_name,
+                entries=entries,
+                entry_name="longitude_deg",
+                arg_places=0,
+                entry_places=2,
+                metadata={
+                    "chart_id": rec.id,
+                    "tradition": rec.tradition,
+                    "category": rec.category,
+                    "julian_day_ut": rec.julian_day_ut,
+                    "source": rec.citation(),
+                    "bodies": body_labels,
+                },
+            )
+            print(out_json)
+            return 0
+
+        records = filter_corpus(tradition=args.tradition, category=args.category)
+        entries_all: list[tuple[int, float]] = []
+        row_meta: list[dict[str, Any]] = []
+        for idx, rec in enumerate(records, 1):
+            point_name: str | None = None
+            lon_val: float | None = None
+            if "Sun" in rec.planets:
+                point_name, lon_val = "Sun", rec.planets["Sun"].lon_deg
+            elif rec.planets:
+                first_b = next(b for b in PLANET_KEYS if b in rec.planets)
+                point_name, lon_val = first_b, rec.planets[first_b].lon_deg
+            elif rec.asc is not None:
+                point_name, lon_val = "ASC", rec.asc.lon_deg
+            elif rec.mc is not None:
+                point_name, lon_val = "MC", rec.mc.lon_deg
+            elif rec.house_cusps:
+                h_first = min(rec.house_cusps)
+                point_name, lon_val = f"cusp_{h_first}", rec.house_cusps[h_first].lon_deg
+            if point_name is None or lon_val is None:
+                continue
+            entries_all.append((idx, lon_val))
+            row_meta.append(
+                {
+                    "record_index": idx,
+                    "chart_id": rec.id,
+                    "title": rec.title,
+                    "point": point_name,
+                    "tradition": rec.tradition,
+                    "julian_day_ut": rec.julian_day_ut,
+                    "source": rec.citation(),
+                }
+            )
+        out_json = export_dishas_table_json(
+            title="Sidera Open Historical Horoscope Corpus (v1)",
+            arg_name="record_index",
+            entries=entries_all,
+            entry_name="primary_longitude_deg",
+            arg_places=0,
+            entry_places=2,
+            metadata={
+                "corpus_size": len(records),
+                "exported_rows": len(entries_all),
+                "tradition": args.tradition,
+                "category": args.category,
+                "rows": row_meta,
+            },
+        )
+        print(out_json)
+        return 0
+
+    records = filter_corpus(tradition=args.tradition, category=args.category)
+    csv_text = export_corpus_csv(records)
+    if args.json:
+        _emit_json({"mode": "export_csv", "count": len(records), "csv": csv_text})
+        return 0
+    print(csv_text, end="")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     json_parent = argparse.ArgumentParser(add_help=False)
     json_parent.add_argument(
@@ -1637,6 +2316,7 @@ def build_parser() -> argparse.ArgumentParser:
     ah.add_argument("--obliquity", type=float, default=None)
     ah.add_argument("--label", default=None)
     ah.add_argument("--planet", nargs="*", help="PLANET=LON pairs, e.g. Sun='8° Aquarius' Moon='1° Aquarius'")
+    ah.add_argument("--latex", action="store_true", help="Emit a LaTeX critical-apparatus table")
     ah.set_defaults(func=_cmd_audit_horoscope)
 
     bd = sub.add_parser(
@@ -1664,6 +2344,7 @@ def build_parser() -> argparse.ArgumentParser:
     hs.add_argument("--identify", action="store_true", help="Rank all 8 historical house systems against --cusp or --benchmark")
     hs.add_argument("--benchmark", choices=tuple(sorted(HOUSE_BENCHMARKS)), default=None)
     hs.add_argument("--cusp", nargs="*", help="Manuscript house cusps as H=LON pairs, e.g. 1='24°14′ Vir' 10='22°40′ Gem'")
+    hs.add_argument("--latex", action="store_true", help="Emit a LaTeX table of house cusps or system rankings")
     hs.set_defaults(func=_cmd_houses)
 
     zj = sub.add_parser(
@@ -1729,10 +2410,28 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Circumambulate the first significator (default ASC) through the specified bound system",
     )
-    dr.add_argument("--sig", nargs="*", help="Significators (default: ASC MC Sun Moon)")
+    dr.add_argument(
+        "--twilight",
+        action="store_true",
+        help="Compute Placidian Crepusculine / Parallel-of-Twilight primary direction arcs",
+    )
+    dr.add_argument(
+        "--twilight-depression",
+        type=float,
+        default=18.0,
+        help="Twilight depression angle in degrees below horizon for --twilight (default 18.0)",
+    )
+    dr.add_argument(
+        "--twilight-mode",
+        default="auto",
+        choices=("auto", "twilight_parallel", "obscure", "horizon_parallel"),
+        help="Crepusculine regime for --twilight (default auto)",
+    )
+    dr.add_argument("--sig", nargs="*", help="Significators (default: ASC MC Sun Moon; or sub-horizon planets for --twilight)")
     dr.add_argument("--prom", nargs="*", help="Promissors (default: seven classical planets)")
     dr.add_argument("--max-arc", type=float, default=90.0, help="Maximum equatorial arc in degrees (default 90)")
     dr.add_argument("--top", type=int, default=25, help="Maximum hits shown in text output (default 25)")
+    dr.add_argument("--latex", action="store_true", help="Emit a LaTeX table of primary directions")
     dr.set_defaults(func=_cmd_directions)
 
     ph = sub.add_parser(
@@ -1776,6 +2475,43 @@ def build_parser() -> argparse.ArgumentParser:
     ct.add_argument("--orb", type=float, default=6.0, help="Lunar aspect orb in degrees for --decumbiture (default 6.0)")
     ct.set_defaults(func=_cmd_courts)
 
+    ec = sub.add_parser(
+        "ephem-compare",
+        parents=[json_parent],
+        help="Compare 7 planets + Lunar Node across Swiss Ephemeris, Almagest (Book XIII β), Handy Tables (HT β), and Alfonsine Tables.",
+    )
+    ec.add_argument("--date", required=True, help="YYYY-MM-DD (or -YYYY-MM-DD for astronomical BC)")
+    ec.add_argument("--time", default="12:00", help="HH:MM[:SS] UT (default 12:00)")
+    ec.add_argument("--calendar", default="historical", choices=("historical", "julian", "gregorian"))
+    ec.add_argument(
+        "--latitudes",
+        action="store_true",
+        help="Print side-by-side ecliptic latitudes (Almagest Book XIII vs. Handy Tables Δβ and Swiss/Alfonsine)",
+    )
+    ec.set_defaults(func=_cmd_ephem_compare)
+
+    cp = sub.add_parser(
+        "corpus",
+        parents=[json_parent],
+        help="Inspect, verify, and export Sidera's schema-validated Open Historical Horoscope Corpus (LaTeX, DISHAS JSON, CSV).",
+    )
+    cp.add_argument("--list", action="store_true", help="List records in the open historical horoscope corpus")
+    cp.add_argument("--tradition", choices=TRADITIONS, default=None, help="Filter corpus records by tradition")
+    cp.add_argument("--category", choices=CATEGORIES, default=None, help="Filter corpus records by category")
+    cp.add_argument("--show", default=None, metavar="ID", help="Display one corpus record and its verification summary")
+    cp.add_argument("--verify-all", action="store_true", help="Run schema, astronomical, house, and paleographic verification across all corpus charts")
+    cp.add_argument("--export-latex", default=None, metavar="ID", help="Emit LaTeX critical-apparatus table(s) for chart ID")
+    cp.add_argument(
+        "--export-dishas",
+        nargs="?",
+        const="__all__",
+        default=None,
+        metavar="ID",
+        help="Emit DISHAS-style JSON table for the corpus (or for one chart ID)",
+    )
+    cp.add_argument("--export-csv", action="store_true", help="Emit the corpus as a CSV table")
+    cp.set_defaults(func=_cmd_corpus)
+
     return p
 
 
@@ -1800,8 +2536,9 @@ def main(argv: list[str] | None = None) -> int:
     args.json = bool(getattr(args, "json_root", False) or getattr(args, "json_sub", False))
     try:
         return int(args.func(args))
-    except (ValueError, KeyError) as exc:
-        raise SystemExit(f"sidera: error: {exc}") from None
+    except (ValueError, KeyError, CircumpolarError) as exc:
+        msg = exc.args[0] if isinstance(exc, KeyError) and exc.args else str(exc)
+        raise SystemExit(f"sidera: error: {msg}") from None
 
 
 if __name__ == "__main__":

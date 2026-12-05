@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sidera"
-version = "0.3.0.dev0"
+version = "1.0.0rc1"
 description = "Computational verification and forensic tools for pre-modern horoscopes, historical conjunction tables, and classical astronomical procedures."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -51,6 +51,9 @@ sidera = "sidera.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+sidera = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

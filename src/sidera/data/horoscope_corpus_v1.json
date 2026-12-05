@@ -1,0 +1,2170 @@
+{
+ "corpus": "Sidera Open Historical Horoscope Corpus",
+ "version": "1.0.0",
+ "schema": "horoscope_record.schema.json",
+ "license": "Records: CC0 for Sidera's encoding; underlying texts are public domain or cited by reference.",
+ "provenance_policy": "Every position states its basis. No printed value is supplied or corrected from a modern ephemeris.",
+ "records": [
+  {
+   "id": "tarutius_rome_754bce",
+   "title": "L. Tarutius Firmanus, horoscope of the foundation of Rome",
+   "tradition": "hellenistic_greek",
+   "category": "foundation",
+   "julian_day_ut": 1446300.815972,
+   "date_precision": "hour",
+   "time_basis": "Reconstructed hour as carried in sidera.horoscopes",
+   "date_display": "4 October 754 BCE (Julian; Egyptian 9 Pharmuthi per Lydus)",
+   "calendar": "julian_proleptic",
+   "place": {
+    "name": "Rome",
+    "lat_deg": 41.9,
+    "lon_deg": 12.5
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.786502,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": {
+     "text": "15° Scorpio 00'",
+     "lon_deg": 225.0,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "15° Taurus 00'",
+     "lon_deg": 45.0,
+     "basis": "published_transcription"
+    },
+    "Moon": {
+     "text": "15° Libra 00'",
+     "lon_deg": 195.0,
+     "basis": "published_transcription"
+    },
+    "Mercury": {
+     "text": "15° Scorpio 00'",
+     "lon_deg": 225.0,
+     "basis": "published_transcription"
+    },
+    "Venus": {
+     "text": "15° Scorpio 00'",
+     "lon_deg": 225.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "15° Scorpio 00'",
+     "lon_deg": 225.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "15° Pisces 00'",
+     "lon_deg": 345.0,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "15° Scorpio 00'",
+     "lon_deg": 225.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Solinus / Johannes Lydus (reporting Tarutius)",
+    "work": "Collectanea I.18 / De mensibus I.14",
+    "edition": "Mommsen (Solinus); Wuensch (Lydus)",
+    "year": "3rd c. / 6th c. CE",
+    "page": "Sol. 1.18; Lyd. Mens. 1.14"
+   },
+   "secondary_source": "Heilen 2007, Culture and Cosmos 11",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Sign-level chart: every position is the 15th degree of its sign, a placeholder used here for sign-only statements. The Sun in Taurus conflicts with Mercury and Venus in Scorpio; Heilen explains this as an intermediary corruption of a Libra Sun. Degree residuals are therefore meaningful only at sign level.",
+   "open_questions": [
+    "Sign-level only: audit residuals of up to 15 degrees are expected and not errors of transcription."
+   ]
+  },
+  {
+   "id": "parilia_rome_753bce",
+   "title": "Parilia foundation of Rome (contrast chart)",
+   "tradition": "hellenistic_greek",
+   "category": "foundation",
+   "julian_day_ut": 1446500.694444,
+   "date_precision": "hour",
+   "time_basis": "Sunrise, as carried in sidera.horoscopes",
+   "date_display": "21 April 753 BCE (Julian), sunrise",
+   "calendar": "julian_proleptic",
+   "place": {
+    "name": "Rome",
+    "lat_deg": 41.9,
+    "lon_deg": 12.5
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "sidereal_babylonian",
+   "obliquity_deg": 23.786795,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "9° Taurus 00'",
+     "lon_deg": 39.0,
+     "basis": "published_transcription"
+    },
+    "Moon": {
+     "text": "27° Aquarius 00'",
+     "lon_deg": 327.0,
+     "basis": "published_transcription"
+    },
+    "Mercury": {
+     "text": "21° Aries 00'",
+     "lon_deg": 21.0,
+     "basis": "published_transcription"
+    },
+    "Venus": {
+     "text": "16° Aries 00'",
+     "lon_deg": 16.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "6° Aries 00'",
+     "lon_deg": 6.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "27° Aries 00'",
+     "lon_deg": 27.0,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "2° Sagittarius 00'",
+     "lon_deg": 242.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Heilen (tabulating the Parilia tradition)",
+    "work": "Culture and Cosmos 11, Table 1",
+    "edition": "Heilen 2007",
+    "year": "2007",
+    "page": "p. 60"
+   },
+   "secondary_source": "Heilen 2007, Culture and Cosmos 11, p. 60",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Whole-degree longitudes in a sidereal frame roughly 16 degrees from the modern tropical sky; used as the sidereal partner of the Tarutius chart."
+  },
+  {
+   "id": "balbillus_l_minus_71",
+   "title": "Balbillus, nativity L -71 (Saturn to Mars aphesis)",
+   "tradition": "hellenistic_greek",
+   "category": "nativity",
+   "julian_day_ut": null,
+   "date_precision": "year",
+   "time_basis": "Not transcribed into Sidera; year from the Neugebauer-van Hoesen label only",
+   "date_display": "72 BCE (astronomical year -71)",
+   "calendar": "julian_proleptic",
+   "place": {
+    "name": "Alexandria (frame of the direction)",
+    "lat_deg": 31.0,
+    "lon_deg": 29.9
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.855555555555558,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": {
+     "text": "15° Gemini",
+     "lon_deg": 75.0,
+     "basis": "published_transcription",
+     "confidence": "unsure",
+     "note": "Gansten's working ascendant for the semi-arc test"
+    },
+    "mc": null
+   },
+   "planets": {
+    "Saturn": {
+     "text": "4° Capricorn",
+     "lon_deg": 274.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "14° Aquarius",
+     "lon_deg": 314.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Balbillus (in the Catalogus Codicum Astrologorum Graecorum)",
+    "work": "Fragment on aphesis",
+    "edition": "CCAG VIII.4",
+    "year": "1st c. CE",
+    "page": "CCAG VIII.4 (via Gansten)"
+   },
+   "secondary_source": "Gansten 2012, GRBS 52: 587-602, p. 600",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Only the bodies needed for the Saturn-to-Mars direction are carried. Oblique-ascension arc about 37 degrees; Ptolemaic semi-arc 45-47 degrees.",
+   "open_questions": [
+    "Full date and remaining positions to be taken from Neugebauer and van Hoesen, Greek Horoscopes, L -71."
+   ]
+  },
+  {
+   "id": "balbillus_l_minus_42",
+   "title": "Balbillus, nativity L -42 (Sun rising, Moon's square ray)",
+   "tradition": "hellenistic_greek",
+   "category": "nativity",
+   "julian_day_ut": null,
+   "date_precision": "year",
+   "time_basis": "Sunrise per Gansten; calendar date not transcribed into Sidera",
+   "date_display": "43 BCE (astronomical year -42), sunrise",
+   "calendar": "julian_proleptic",
+   "place": {
+    "name": "Alexandria (frame of the direction)",
+    "lat_deg": 31.0,
+    "lon_deg": 29.9
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.855555555555558,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": {
+     "text": "9° Capricorn",
+     "lon_deg": 279.0,
+     "basis": "derived",
+     "note": "The Sun is stated to be rising; ASC taken equal to the Sun"
+    },
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "9° Capricorn",
+     "lon_deg": 279.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Balbillus (in the Catalogus Codicum Astrologorum Graecorum)",
+    "work": "Fragment on aphesis",
+    "edition": "CCAG VIII.4",
+    "year": "1st c. CE",
+    "page": "CCAG VIII.4 (via Gansten)"
+   },
+   "secondary_source": "Gansten 2012, GRBS 52: 593-597",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "The destroyer is the Moon's square ray at 19 Pisces; the Moon's own sign is not fixed by that statement alone and is not encoded. Ecliptic interval 70 degrees, rising-time arc about 58 degrees."
+  },
+  {
+   "id": "antigonus_l40",
+   "title": "Antigonus of Nicaea, nativity L 40",
+   "tradition": "hellenistic_greek",
+   "category": "nativity",
+   "julian_day_ut": 1735762.916667,
+   "date_precision": "hour",
+   "date_display": "5 April 40 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Not stated (Roman East)",
+    "lat_deg": null,
+    "lon_deg": null
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.855556,
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "24° Cancer 00'",
+     "lon_deg": 114.0,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "19° Aries 00'",
+     "lon_deg": 19.0,
+     "basis": "published_transcription"
+    },
+    "Moon": {
+     "text": "15° Gemini 00'",
+     "lon_deg": 75.0,
+     "basis": "published_transcription"
+    },
+    "Mercury": {
+     "text": "6° Aries 00'",
+     "lon_deg": 6.0,
+     "basis": "published_transcription"
+    },
+    "Venus": {
+     "text": "5° Aries 00'",
+     "lon_deg": 5.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "15° Aries 00'",
+     "lon_deg": 15.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "6° Aquarius 00'",
+     "lon_deg": 306.0,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "20° Libra 00'",
+     "lon_deg": 200.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Hephaestio of Thebes (excerpting Antigonus of Nicaea)",
+    "work": "Apotelesmatica II.18",
+    "edition": "Pingree, Teubner 1973",
+    "year": "early 5th c. CE",
+    "page": "II.18"
+   },
+   "secondary_source": "Neugebauer and van Hoesen 1959, L 40",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Whole-degree positions; the text states the Egyptian bound lords of six bodies, a check independent of the numerals."
+  },
+  {
+   "id": "hadrian_l76",
+   "title": "Emperor Hadrian, nativity L 76",
+   "tradition": "hellenistic_greek",
+   "category": "nativity",
+   "julian_day_ut": 1748839.75,
+   "date_precision": "hour",
+   "date_display": "24 January 76 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Italica (Baetica) or Rome",
+    "lat_deg": 37.44,
+    "lon_deg": -6.05,
+    "note": "Birthplace disputed; Italica used"
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.855556,
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "1° Aquarius 00'",
+     "lon_deg": 301.0,
+     "basis": "published_transcription"
+    },
+    "mc": {
+     "text": "22° Scorpio 00'",
+     "lon_deg": 232.0,
+     "basis": "published_transcription"
+    }
+   },
+   "planets": {
+    "Sun": {
+     "text": "8° Aquarius 00'",
+     "lon_deg": 308.0,
+     "basis": "published_transcription"
+    },
+    "Moon": {
+     "text": "1° Aquarius 00'",
+     "lon_deg": 301.0,
+     "basis": "published_transcription"
+    },
+    "Mercury": {
+     "text": "12° Capricorn 00'",
+     "lon_deg": 282.0,
+     "basis": "published_transcription"
+    },
+    "Venus": {
+     "text": "12° Pisces 00'",
+     "lon_deg": 342.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "22° Pisces 00'",
+     "lon_deg": 352.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "1° Aquarius 00'",
+     "lon_deg": 301.0,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "10° Capricorn 00'",
+     "lon_deg": 280.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Hephaestio of Thebes (excerpting Antigonus of Nicaea)",
+    "work": "Apotelesmatica II.18",
+    "edition": "Pingree, Teubner 1973",
+    "year": "early 5th c. CE",
+    "page": "II.18"
+   },
+   "secondary_source": "Neugebauer and van Hoesen 1959, L 76; Heilen, Hadriani genitura (2015)",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Full chart with ASC and MC; the (ASC, MC) pair constrains the latitude independently of the stated birthplace."
+  },
+  {
+   "id": "ptolemy_antoninus_139",
+   "title": "Almagest era reference, Antoninus year 2",
+   "tradition": "hellenistic_greek",
+   "category": "ephemeris_reference",
+   "julian_day_ut": 1771964.0,
+   "date_precision": "minute",
+   "date_display": "17 May 139 CE 12:00 UT (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Alexandria",
+    "lat_deg": 31.2,
+    "lon_deg": 29.9
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.855556,
+   "positions_status": "modern_reference",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "22° Taurus 52'",
+     "lon_deg": 52.866667,
+     "basis": "modern_reference"
+    },
+    "Moon": {
+     "text": "14° Gemini 21'",
+     "lon_deg": 74.35,
+     "basis": "modern_reference"
+    },
+    "Mercury": {
+     "text": "17° Gemini 11'",
+     "lon_deg": 77.183333,
+     "basis": "modern_reference"
+    },
+    "Venus": {
+     "text": "7° Taurus 49'",
+     "lon_deg": 37.816667,
+     "basis": "modern_reference"
+    },
+    "Mars": {
+     "text": "5° Sagittarius 35'",
+     "lon_deg": 245.583333,
+     "basis": "modern_reference"
+    },
+    "Jupiter": {
+     "text": "3° Gemini 25'",
+     "lon_deg": 63.416667,
+     "basis": "modern_reference"
+    },
+    "Saturn": {
+     "text": "24° Aquarius 07'",
+     "lon_deg": 324.116667,
+     "basis": "modern_reference"
+    }
+   },
+   "primary_source": {
+    "author": "Claudius Ptolemy",
+    "work": "Almagest (epoch reasoning, Antoninus year 2)",
+    "edition": "Heiberg 1898-1903; Toomer 1984",
+    "year": "c. 150 CE",
+    "page": "Alm. III-XI (models)"
+   },
+   "transcription_status": "not_applicable",
+   "philological_note": "Control record, not a historical horoscope: modern positions at Ptolemy's working era, used to check that the Almagest models agree with the sky near their epoch."
+  },
+  {
+   "id": "seyrig_gem_215",
+   "title": "Paris Seyrig gem (Hor. gr. 215.VI.23)",
+   "tradition": "hellenistic_greek",
+   "category": "nativity",
+   "julian_day_ut": 1799759.475,
+   "date_precision": "hour",
+   "date_display": "23 June 215 CE (Julian), night",
+   "calendar": "julian",
+   "place": {
+    "name": "Beirut (Berytus)",
+    "lat_deg": 33.666666666666664,
+    "lon_deg": 35.5
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "unknown",
+   "obliquity_deg": 23.668607,
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "11° Taurus 00'",
+     "lon_deg": 41.0,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "1° Cancer 00'",
+     "lon_deg": 91.0,
+     "basis": "published_transcription"
+    },
+    "Moon": {
+     "text": "18° Libra 00'",
+     "lon_deg": 198.0,
+     "basis": "published_transcription"
+    },
+    "Mercury": {
+     "text": "21° Cancer 00'",
+     "lon_deg": 111.0,
+     "basis": "published_transcription"
+    },
+    "Venus": {
+     "text": "2° Cancer 00'",
+     "lon_deg": 92.0,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "19° Gemini 00'",
+     "lon_deg": 79.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "17° Libra 00'",
+     "lon_deg": 197.0,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "27° Virgo 00'",
+     "lon_deg": 177.0,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Anonymous gem engraver",
+    "work": "Intaglio horoscope",
+    "edition": "BnF Seyrig.1972.1317.116",
+    "year": "3rd c. CE",
+    "page": "object"
+   },
+   "secondary_source": "Heilen and Mastrocinque, MHNH 17 (2017), Table 1",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Authentic ancient intaglio. The Palestrina modern imitation renders Mercury's KA (21) as the impossible BA, a Greek-numeral slip test."
+  },
+  {
+   "id": "mashaallah_571",
+   "title": "Masha'allah, Aries ingress of 571 CE (Prophet's year)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 1929692.614563,
+   "date_precision": "day",
+   "time_basis": "Sasanian-frame Aries ingress computed by Sidera; the hour is not attested here",
+   "date_display": "Aries ingress, March 571 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "22° Libra",
+     "lon_deg": 202.0,
+     "basis": "published_transcription",
+     "note": "Ascendant 202 degrees as used in Sidera's excess-of-revolution chain"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Masha'allah",
+    "work": "On Conjunctions, Religions and Peoples (as preserved by Ibn Hibinta)",
+    "edition": "Kennedy and Pingree 1971; Dykes, Astrology of the World",
+    "year": "c. 800 CE",
+    "page": "excess-of-revolution chain"
+   },
+   "secondary_source": "Dykes (tr.), Abu Ma'shar BRD / AW3 and Musa PE / AW4A; examples/verify_dykes_rd_pe.py",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Only the Ascendant is carried. Masha'allah's excess of revolution (93 deg 15 min per year) links the 571, 749, and 809 Ascendants (202, 235, 93 degrees)."
+  },
+  {
+   "id": "abu_mashar_571",
+   "title": "Abu Ma'shar, Aries ingress of 571 CE (Religions and Dynasties)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 1929693.219594,
+   "date_precision": "minute",
+   "time_basis": "Local apparent time 19.7447 h at 39 deg E, as recast in examples/verify_dykes_rd_pe.py. End of the 2nd hour of night.",
+   "date_display": "19 March 571 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Mecca meridian (Mecca vs. Baghdad debated)",
+    "lat_deg": 21.42,
+    "lon_deg": 39.0
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "Libra 27°54'",
+     "lon_deg": 207.9,
+     "basis": "published_transcription",
+     "confidence": "sure"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Abu Ma'shar al-Balkhi",
+    "work": "Kitab al-milal wa-al-duwal (Religions and Dynasties) VIII",
+    "edition": "Yamamoto and Burnett 2000; Dykes, Astrology of the World III",
+    "year": "9th c. CE",
+    "page": "Fig. 53"
+   },
+   "secondary_source": "Dykes (tr.) BRD; examples/verify_dykes_rd_pe.py",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Only the stated Ascendant is carried; the figure's planets are not yet transcribed into Sidera. The hour is the stated seasonal or equinoctial hour."
+  },
+  {
+   "id": "abu_mashar_749",
+   "title": "Abu Ma'shar, Aries ingress of 749 CE (Religions and Dynasties)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 1994709.129751,
+   "date_precision": "minute",
+   "time_basis": "Local apparent time 17.6039 h at 39 deg E, as recast in examples/verify_dykes_rd_pe.py. End of the 12th hour of day (sunset).",
+   "date_display": "20 March 749 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Mecca meridian (Mecca vs. Baghdad debated)",
+    "lat_deg": 21.42,
+    "lon_deg": 39.0
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "Virgo 27°00'",
+     "lon_deg": 177.0,
+     "basis": "published_transcription",
+     "confidence": "sure"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Abu Ma'shar al-Balkhi",
+    "work": "Kitab al-milal wa-al-duwal (Religions and Dynasties) VIII",
+    "edition": "Yamamoto and Burnett 2000; Dykes, Astrology of the World III",
+    "year": "9th c. CE",
+    "page": "Fig. 55"
+   },
+   "secondary_source": "Dykes (tr.) BRD; examples/verify_dykes_rd_pe.py",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Only the stated Ascendant is carried; the figure's planets are not yet transcribed into Sidera. The hour is the stated seasonal or equinoctial hour."
+  },
+  {
+   "id": "abu_mashar_809",
+   "title": "Abu Ma'shar, Aries ingress of 809 CE (Religions and Dynasties)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2016624.037583,
+   "date_precision": "minute",
+   "time_basis": "Local apparent time 15.3936 h at 39 deg E, as recast in examples/verify_dykes_rd_pe.py. 7.5 hours of day; printed 7 deg 27 min is emended by Dykes to 27 deg 27 min.",
+   "date_display": "20 March 809 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Mecca meridian (Mecca vs. Baghdad debated)",
+    "lat_deg": 21.42,
+    "lon_deg": 39.0
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "Leo 7°27'",
+     "lon_deg": 127.45,
+     "basis": "published_transcription",
+     "confidence": "unsure",
+     "note": "Emendation 27°27′ Leo proposed (Arabic numeral slip)"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Abu Ma'shar al-Balkhi",
+    "work": "Kitab al-milal wa-al-duwal (Religions and Dynasties) VIII",
+    "edition": "Yamamoto and Burnett 2000; Dykes, Astrology of the World III",
+    "year": "9th c. CE",
+    "page": "Fig. 57"
+   },
+   "secondary_source": "Dykes (tr.) BRD; examples/verify_dykes_rd_pe.py",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Only the stated Ascendant is carried; the figure's planets are not yet transcribed into Sidera. The hour is the stated seasonal or equinoctial hour."
+  },
+  {
+   "id": "musa_nawbakht_928",
+   "title": "Musa b. Nawbakht, Aries ingress of 928 CE (Periods and Epochs)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2060089.720183,
+   "date_precision": "hour",
+   "time_basis": "Instant pinned by Sidera to the stated Moon (reconstruct_chart_from_moon, Sasanian frame)",
+   "date_display": "Aries ingress, March 928 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {
+    "Moon": {
+     "text": "16° Aquarius 34'",
+     "lon_deg": 316.566667,
+     "basis": "published_transcription"
+    },
+    "Sun": {
+     "text": "0° Aries 00'",
+     "lon_deg": 0.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "13° Sagittarius 07'",
+     "lon_deg": 253.116667,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "18° Sagittarius 56'",
+     "lon_deg": 258.933333,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "25° Aries 18'",
+     "lon_deg": 25.3,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Musa b. Nawbakht",
+    "work": "Kitab al-adwar wa-al-akwar (Book of Periods and Epochs)",
+    "edition": "Dykes, Astrology of the World IV-A",
+    "year": "10th c. CE",
+    "page": "PE (Dykes)"
+   },
+   "secondary_source": "examples/verify_dykes_rd_pe.py section 8",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Sasanian sidereal positions; the Sun is the ingress point itself (0 Aries) and is not an independent observation."
+  },
+  {
+   "id": "musa_nawbakht_940",
+   "title": "Musa b. Nawbakht, Aries ingress of 940 CE",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2064472.248947,
+   "date_precision": "day",
+   "time_basis": "Sasanian-frame Aries ingress computed by Sidera; the hour is not attested here",
+   "date_display": "Aries ingress, March 940 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.58,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "5° Gemini 30'",
+     "lon_deg": 65.5,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Musa b. Nawbakht",
+    "work": "Kitab al-adwar wa-al-akwar (Book of Periods and Epochs)",
+    "edition": "Dykes, Astrology of the World IV-A",
+    "year": "10th c. CE",
+    "page": "PE pp. 15-16 (Dykes)"
+   },
+   "secondary_source": "examples/verify_dykes_rd_pe.py section 2",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Member of the 940-941-942 Ascendant chain. The year-to-year oblique-ascension steps test the excess of revolution, with an abjad emendation for the outlier."
+  },
+  {
+   "id": "musa_nawbakht_941",
+   "title": "Musa b. Nawbakht, Aries ingress of 941 CE",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2064837.510198,
+   "date_precision": "day",
+   "time_basis": "Sasanian-frame Aries ingress computed by Sidera; the hour is not attested here",
+   "date_display": "Aries ingress, March 941 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.58,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "17° Leo 00'",
+     "lon_deg": 137.0,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Musa b. Nawbakht",
+    "work": "Kitab al-adwar wa-al-akwar (Book of Periods and Epochs)",
+    "edition": "Dykes, Astrology of the World IV-A",
+    "year": "10th c. CE",
+    "page": "PE pp. 15-16 (Dykes)"
+   },
+   "secondary_source": "examples/verify_dykes_rd_pe.py section 2",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Member of the 940-941-942 Ascendant chain. The year-to-year oblique-ascension steps test the excess of revolution, with an abjad emendation for the outlier."
+  },
+  {
+   "id": "musa_nawbakht_942",
+   "title": "Musa b. Nawbakht, Aries ingress of 942 CE",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2065202.767407,
+   "date_precision": "day",
+   "time_basis": "Sasanian-frame Aries ingress computed by Sidera; the hour is not attested here",
+   "date_display": "Aries ingress, March 942 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.58,
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "20° Scorpio 46'",
+     "lon_deg": 230.766667,
+     "basis": "published_transcription"
+    },
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Musa b. Nawbakht",
+    "work": "Kitab al-adwar wa-al-akwar (Book of Periods and Epochs)",
+    "edition": "Dykes, Astrology of the World IV-A",
+    "year": "10th c. CE",
+    "page": "PE pp. 15-16 (Dykes)"
+   },
+   "secondary_source": "examples/verify_dykes_rd_pe.py section 2",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Member of the 940-941-942 Ascendant chain. The year-to-year oblique-ascension steps test the excess of revolution, with an abjad emendation for the outlier."
+  },
+  {
+   "id": "musa_nawbakht_943",
+   "title": "Musa b. Nawbakht, Aries ingress of 943 CE (Periods and Epochs)",
+   "tradition": "perso_arabic",
+   "category": "mundane_ingress",
+   "julian_day_ut": 2065568.409872,
+   "date_precision": "hour",
+   "time_basis": "Instant pinned by Sidera to the stated Moon (reconstruct_chart_from_moon, Sasanian frame)",
+   "date_display": "Aries ingress, March 943 CE (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Baghdad",
+    "lat_deg": 33.31,
+    "lon_deg": 44.37
+   },
+   "numeral_script": "arabic",
+   "zodiac_frame": "sidereal_sasanian",
+   "obliquity_deg": 23.61,
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {
+    "Moon": {
+     "text": "28° Leo 12'",
+     "lon_deg": 148.2,
+     "basis": "published_transcription"
+    },
+    "Sun": {
+     "text": "0° Aries 00'",
+     "lon_deg": 0.0,
+     "basis": "published_transcription"
+    },
+    "Jupiter": {
+     "text": "13 35 27 Pisces",
+     "lon_deg": 343.590833,
+     "basis": "published_transcription"
+    },
+    "Saturn": {
+     "text": "9 07 09 Gemini",
+     "lon_deg": 69.119167,
+     "basis": "published_transcription"
+    },
+    "Mars": {
+     "text": "15 24 15 Aries",
+     "lon_deg": 15.404167,
+     "basis": "published_transcription"
+    }
+   },
+   "primary_source": {
+    "author": "Musa b. Nawbakht",
+    "work": "Kitab al-adwar wa-al-akwar (Book of Periods and Epochs)",
+    "edition": "Dykes, Astrology of the World IV-A",
+    "year": "10th c. CE",
+    "page": "PE (Dykes)"
+   },
+   "secondary_source": "examples/verify_dykes_rd_pe.py section 8",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Sasanian sidereal positions; the Sun is the ingress point itself (0 Aries) and is not an independent observation."
+  },
+  {
+   "id": "paradosis_1352_12_25",
+   "title": "Byzantine Paradosis, worked epoch of 25 December 1352",
+   "tradition": "byzantine",
+   "category": "ephemeris_reference",
+   "julian_day_ut": 2215235.0,
+   "date_precision": "day",
+   "time_basis": "Noon UT nominal; the manuscripts' hour is not transcribed",
+   "date_display": "25 December 1352 (Julian) = AM 6861 = Yazdijird 722",
+   "calendar": "julian",
+   "place": {
+    "name": "Tybene meridian (Tabriz provisional)",
+    "lat_deg": 38.08,
+    "lon_deg": 46.29
+   },
+   "numeral_script": "greek",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "positions_status": "header_only",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Anonymous (Byzantine Persian astronomy)",
+    "work": "Paradosis of the Persian tables",
+    "edition": "manuscript tradition (unedited in full)",
+    "year": "c. 1352",
+    "page": "worked examples"
+   },
+   "secondary_source": "Sidera dossier 03 (Bardi, Byzantine Persian Paradosis)",
+   "transcription_status": "not_applicable",
+   "philological_note": "Date-only reference used for era conversion (three eras on one day) and the Ilkhani solar model; no positions are transcribed yet.",
+   "open_questions": [
+    "Transcribe the worked planetary positions of 25 Dec 1352 from the earliest manuscripts."
+   ]
+  },
+  {
+   "id": "regiomontanus_1436",
+   "title": "Johannes Regiomontanus, own nativity (title-page woodcut)",
+   "tradition": "medieval_latin",
+   "category": "nativity",
+   "julian_day_ut": 2245714.164486,
+   "date_precision": "minute",
+   "time_basis": "4h 40m equal hours after noon (16:40 LAT) at Koenigsberg in Franken (50.08 N, 10.57 E)",
+   "date_display": "6 June 1436 (Julian), 4h 40m p.m.",
+   "calendar": "julian",
+   "place": {
+    "name": "Koenigsberg in Franken",
+    "lat_deg": 50.08,
+    "lon_deg": 10.57,
+    "note": "No place printed on the title page; birthplace supplied"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "positions_status": "header_only",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Johannes Regiomontanus",
+    "work": "Tabulae directionum profectionumque (title-page nativity)",
+    "edition": "Tuebingen: Ulrich Morhard widow, 1559",
+    "year": "1559",
+    "page": "title page (PDF p. 15)"
+   },
+   "transcription_status": "verified_against_scan",
+   "philological_note": "Title-page square woodcut prints no degrees anywhere, only sign glyphs around the frame (1 Sco, 2 Sag, 3 Cap, 4 Psc, 5-6 Ari, 7 Tau, 8 Gem, 9 Can, 10 Vir, 11-12 Lib) and planet glyphs in the houses (Saturn H4, Mercury H7, Sun/Moon in H8, Venus H9, Jupiter/Fortune/Node H12). Encoded header_only because no numerical longitudes are printed; modern sky at 16:40 LAT gives ASC 15°24′ Sco and MC 01°37′ Vir, matching the woodcut signs."
+  },
+  {
+   "id": "regiomontanus_prob14_1467",
+   "title": "Regiomontanus, Tabulae directionum, Problem XIV (house division)",
+   "tradition": "medieval_latin",
+   "category": "ephemeris_reference",
+   "julian_day_ut": null,
+   "date_precision": "undated",
+   "date_display": "Worked problem, composed 1467 (printed Tuebingen 1559)",
+   "calendar": "undated",
+   "place": {
+    "name": "Latitude 48 degrees (worked example)",
+    "lat_deg": 48.0,
+    "lon_deg": null
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "ramc_deg": 82.16666666666667,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "24°14′ Virgo",
+     "lon_deg": 174.233333,
+     "basis": "printed_transcription"
+    },
+    "mc": {
+     "text": "22°40′ Gemini",
+     "lon_deg": 82.666667,
+     "basis": "printed_transcription"
+    }
+   },
+   "house_cusps": {
+    "10": {
+     "text": "22°40′ Gemini",
+     "lon_deg": 82.666667,
+     "basis": "printed_transcription"
+    },
+    "11": {
+     "text": "01°28′ Leo",
+     "lon_deg": 121.466667,
+     "basis": "printed_transcription"
+    },
+    "12": {
+     "text": "01°04′ Virgo",
+     "lon_deg": 151.066667,
+     "basis": "printed_transcription"
+    },
+    "1": {
+     "text": "24°14′ Virgo",
+     "lon_deg": 174.233333,
+     "basis": "printed_transcription"
+    },
+    "2": {
+     "text": "17°01′ Libra",
+     "lon_deg": 197.016667,
+     "basis": "printed_transcription"
+    },
+    "3": {
+     "text": "15°24′ Scorpio",
+     "lon_deg": 225.4,
+     "basis": "printed_transcription"
+    }
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Johannes Regiomontanus",
+    "work": "Tabulae directionum profectionumque",
+    "edition": "Tuebingen 1559",
+    "year": "1467 (ed. 1559)",
+    "page": "PDF p. 39"
+   },
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "RAMC 82 deg 10 min, latitude 48, obliquity 23 deg 30 min. Regiomontanus used integer-degree poles (29 and 44) from the Tabula positionum, which explains the small cusp residuals."
+  },
+  {
+   "id": "cardano_own_1501",
+   "title": "Girolamo Cardano, own nativity (Genitura Octava)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2269565.244498,
+   "date_precision": "minute",
+   "time_basis": "6h 40m after noon (18:40 LAT) at Milan (Mediolani, 45.47 N, 9.19 E)",
+   "date_display": "24 September 1501 (Julian), 6h 40m p.m.",
+   "calendar": "julian",
+   "place": {
+    "name": "Milan (Mediolani; born Pavia)",
+    "lat_deg": 45.47,
+    "lon_deg": 9.19,
+    "note": "Printed Mediolani; Pavia is 45.18 N"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "house_system_claimed": "alcabitius",
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "6°18′ Taurus",
+     "lon_deg": 36.3,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed '* 6.18 Tau' in house 1"
+    },
+    "mc": {
+     "text": "18°15′ Capricorn",
+     "lon_deg": 288.25,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed '* 18.15 Cap' in house 10"
+    }
+   },
+   "house_cusps": {
+    "1": {
+     "text": "6°18′ Taurus",
+     "lon_deg": 36.3,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "2": {
+     "text": "1° Gemini",
+     "lon_deg": 61.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "3": {
+     "text": "25° Gemini",
+     "lon_deg": 85.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "4": {
+     "text": "18°15′ Cancer",
+     "lon_deg": 108.25,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "5": {
+     "text": "22° Leo",
+     "lon_deg": 142.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "6": {
+     "text": "19° Virgo",
+     "lon_deg": 169.0,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "literally printed '19. Vir'; probable 1578 Basel misprint for 29 Vir (opposite cusp 12 prints 29 Psc, Alcabitius gives 29°10′ Vir)"
+    },
+    "7": {
+     "text": "6°18′ Scorpio",
+     "lon_deg": 216.3,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed '6.18 Sco' on upper diagonal of house 7"
+    },
+    "8": {
+     "text": "1° Sagittarius",
+     "lon_deg": 241.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "9": {
+     "text": "25° Sagittarius",
+     "lon_deg": 265.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "cramped numeral; opposite cusp 3 prints 25 Gem"
+    },
+    "10": {
+     "text": "18°15′ Capricorn",
+     "lon_deg": 288.25,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "11": {
+     "text": "22° Aquarius",
+     "lon_deg": 322.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "12": {
+     "text": "29° Pisces",
+     "lon_deg": 359.0,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed '29. Psc' in house 12"
+    }
+   },
+   "planets": {
+    "Sun": {
+     "text": "10°37′ Libra",
+     "lon_deg": 190.616667,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed 'Sun 10.37' under Libra glyph in house 6"
+    },
+    "Moon": {
+     "text": "11°42′ Pisces",
+     "lon_deg": 341.7,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed 'Moon 11.42 Psc' in house 11"
+    },
+    "Mercury": {
+     "text": "23°07′ Libra",
+     "lon_deg": 203.116667,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed 'Mer 23.7' under Libra glyph in house 6"
+    },
+    "Venus": {
+     "text": "23°03′ Libra",
+     "lon_deg": 203.05,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "printed 'Ven 23.3' under Libra glyph in house 6"
+    },
+    "Mars": {
+     "text": "11°19′ Gemini",
+     "lon_deg": 71.316667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed '*Mar 11.19' in house 2 (1 Gem to 25 Gem); sign not printed"
+    },
+    "Jupiter": {
+     "text": "2°26′ Taurus",
+     "lon_deg": 32.433333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Jup 2.26' (or 3.26) in house 12 (29 Psc to 6 Tau); sign not printed"
+    },
+    "Saturn": {
+     "text": "21°28′ Gemini",
+     "lon_deg": 81.466667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed '*Sat 21.28' in house 2; sign not printed"
+    },
+    "AscendingNode": {
+     "text": "11°36′ Taurus",
+     "lon_deg": 41.6,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Node 11.36' in house 1; sign not printed"
+    }
+   },
+   "primary_source": {
+    "author": "Girolamo Cardano",
+    "work": "In Cl. Ptolemaei Quadripartitum & Geniturarum Exempla (Genitura VIII)",
+    "edition": "Basel 1578",
+    "year": "1578",
+    "page": "p. 631 (PDF p. 559)"
+   },
+   "transcription_status": "verified_against_scan",
+   "philological_note": "Caption beneath the figure states Cardano followed the 'ancient division of houses' (diuisionem domorum antiquam). Sidera's house-system audit proves this is Alcabitius (RMS 0.14 deg across the 11 uncorrupted cusps, implied lat 45.05 N; even keeping the printer's '19 Vir' misprint on cusp 6 for '29 Vir', Alcabitius ranks first). (ASC, MC) inversion gives 45.26 N (Milan/Pavia)."
+  },
+  {
+   "id": "conjunction_1504_cancer",
+   "title": "Great conjunction of Saturn and Jupiter in Cancer, 1504",
+   "tradition": "renaissance_latin",
+   "category": "conjunction",
+   "julian_day_ut": 2270539.0,
+   "date_precision": "day",
+   "date_display": "25 May 1504 (Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "Not applicable (geocentric event)",
+    "lat_deg": null,
+    "lon_deg": null
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.503,
+   "positions_status": "modern_reference",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {
+    "Sun": {
+     "text": "13° Gemini 06'",
+     "lon_deg": 73.1,
+     "basis": "modern_reference"
+    },
+    "Moon": {
+     "text": "5° Scorpio 51'",
+     "lon_deg": 215.85,
+     "basis": "modern_reference"
+    },
+    "Mercury": {
+     "text": "28° Taurus 24'",
+     "lon_deg": 58.4,
+     "basis": "modern_reference"
+    },
+    "Venus": {
+     "text": "6° Taurus 17'",
+     "lon_deg": 36.283333,
+     "basis": "modern_reference"
+    },
+    "Mars": {
+     "text": "17° Leo 12'",
+     "lon_deg": 137.2,
+     "basis": "modern_reference"
+    },
+    "Jupiter": {
+     "text": "16° Cancer 28'",
+     "lon_deg": 106.466667,
+     "basis": "modern_reference"
+    },
+    "Saturn": {
+     "text": "16° Cancer 27'",
+     "lon_deg": 106.45,
+     "basis": "modern_reference"
+    }
+   },
+   "primary_source": {
+    "author": "Johannes von Luebeck and contemporaries",
+    "work": "Prognostications on the conjunction of 1504",
+    "edition": "various incunabula and early prints",
+    "year": "1503-1504",
+    "page": "various"
+   },
+   "secondary_source": "Heilen 2020",
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Positions are a modern control for the event; they show the 5-9 degree drift of uncorrected Almagest precession by 1504. A contemporary printed figure is still to be transcribed.",
+   "open_questions": [
+    "Replace modern reference values with a printed 1503/1504 prognostication figure."
+   ]
+  },
+  {
+   "id": "cardano_hamilton_1512",
+   "title": "Archbishop John Hamilton of St Andrews (Cardano, Genitura Secunda)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2273348.936048,
+   "date_precision": "hour",
+   "time_basis": "10h morning (10:00 LAT) at Edinburgh (lon 3.19 W; figure prints Poli Al. 57)",
+   "date_display": "3 February 1512 (Julian), 10:00 a.m.",
+   "calendar": "julian",
+   "place": {
+    "name": "Edinburgh (Edimburgi, Poli Al. 57)",
+    "lat_deg": 57.0,
+    "lon_deg": -3.19,
+    "note": "Printed pole 57 N; modern Edinburgh is 55.95 N"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "2° Gemini",
+     "lon_deg": 62.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "mc": {
+     "text": "27° Capricorn",
+     "lon_deg": 297.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "hooked '7' stroke on cusp 10; matches cusp 4 (27 Can)"
+    }
+   },
+   "house_cusps": {
+    "1": {
+     "text": "2° Gemini",
+     "lon_deg": 62.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "2": {
+     "text": "1° Cancer",
+     "lon_deg": 91.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "rotated '1' on diagonal"
+    },
+    "3": {
+     "text": "15° Cancer",
+     "lon_deg": 105.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "4": {
+     "text": "27° Cancer",
+     "lon_deg": 117.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "5": {
+     "text": "16° Leo",
+     "lon_deg": 136.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "6": {
+     "text": "28° Virgo",
+     "lon_deg": 178.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "7": {
+     "text": "2° Sagittarius",
+     "lon_deg": 242.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "8": {
+     "text": "1° Capricorn",
+     "lon_deg": 271.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "9": {
+     "text": "15° Capricorn",
+     "lon_deg": 285.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "10": {
+     "text": "27° Capricorn",
+     "lon_deg": 297.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "11": {
+     "text": "16° Aquarius",
+     "lon_deg": 316.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "12": {
+     "text": "28° Pisces",
+     "lon_deg": 358.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    }
+   },
+   "planets": {
+    "Sun": {
+     "text": "23°48′ Aquarius",
+     "lon_deg": 323.8,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Sun 23.48' in house 11 (16 Aqr to 28 Psc); sign not printed; Aquarius fits 3 Feb"
+    },
+    "Moon": {
+     "text": "9°38′ Virgo",
+     "lon_deg": 159.633333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Moon 9.38' in house 5; sign not printed"
+    },
+    "Mercury": {
+     "text": "29°48′ Aquarius",
+     "lon_deg": 329.8,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Mer 29.48' in house 11; sign not printed"
+    },
+    "Venus": {
+     "text": "16°49′ Capricorn",
+     "lon_deg": 286.816667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Ven 16.49' in house 9; sign not printed"
+    },
+    "Mars": {
+     "text": "26°37′ Scorpio",
+     "lon_deg": 236.616667,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "bracketed with Saturn under printed Scorpio glyph in house 6"
+    },
+    "Jupiter": {
+     "text": "6°21′ Pisces",
+     "lon_deg": 336.35,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Jup 6.21' in house 11; sign not printed"
+    },
+    "Saturn": {
+     "text": "2°18′ Scorpio",
+     "lon_deg": 212.3,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "bracketed with Mars under printed Scorpio glyph in house 6"
+    },
+    "AscendingNode": {
+     "text": "21°14′ Libra",
+     "lon_deg": 201.233333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Node 21.14' in house 6; sign not printed; North Node orientation matches sky (21°15′ Lib)"
+    }
+   },
+   "primary_source": {
+    "author": "Girolamo Cardano",
+    "work": "In Cl. Ptolemaei Quadripartitum & Geniturarum Exempla (Genitura II)",
+    "edition": "Basel 1578",
+    "year": "1578",
+    "page": "p. 613 (PDF p. 541)"
+   },
+   "transcription_status": "verified_against_scan",
+   "philological_note": "Cardano's famous Scottish nativity of Archbishop John Hamilton ('Ioannis Amulthonis'). Whole-degree cusps fit Regiomontanus houses best (RMS 0.61 deg), though the (ASC, MC) pair implies ~53.7 N rather than the printed pole 57 N. All seven planets and the North Node agree with modern Swiss Ephemeris to under 1 deg."
+  },
+  {
+   "id": "hemminga_1533",
+   "title": "Sixtus ab Hemminga, nativity (as refigured by Morin)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2281022.54003,
+   "date_precision": "minute",
+   "time_basis": "Instant derived from Morin's printed RAMC 165 deg 04 min at an assumed longitude of 5.2 deg E; printed time 11h 1m true apparent time",
+   "date_display": "6 February 1533 (Julian), 11h 1m T.A. vero",
+   "calendar": "julian",
+   "place": {
+    "name": "Bellocomi (West Frisia)",
+    "lat_deg": 53.0,
+    "lon_deg": 5.2,
+    "note": "Longitude assumed"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.525,
+   "ramc_deg": 165.06666666666666,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "21°36′ Scorpio",
+     "lon_deg": 231.594749,
+     "basis": "derived",
+     "note": "From printed RAMC 165°04′, latitude 53°, Rudolphine obliquity"
+    },
+    "mc": {
+     "text": "13°47′ Virgo",
+     "lon_deg": 163.781419,
+     "basis": "derived",
+     "note": "From printed RAMC 165°04′"
+    }
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Jean-Baptiste Morin",
+    "work": "Astrologia Gallica, Book XXII, Sect. IV-V",
+    "edition": "The Hague 1661",
+    "year": "1661",
+    "page": "PDF pp. 667-670 (chart p. 668)"
+   },
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Morin's rectification: the MC directed to the corrected square of Venus (RA 195 deg 04 min) by the Naibod key gives the marriage of 1 Aug 1563 (arc 30 deg 03 min). Printed OA of the ASC 255 deg 04 min.",
+   "open_questions": [
+    "Transcribe the planets and latitudes printed on p. 668.",
+    "Reconcile the printed 11h 1m with RAMC 165°04′ (the derived instant does not fall at 11h 1m of either reckoning)."
+   ]
+  },
+  {
+   "id": "cardano_edward_vi_1537",
+   "title": "King Edward VI of England (Cardano, Genitura Prima)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2282731.549544,
+   "date_precision": "minute",
+   "time_basis": "11 October 1537 + 13h 26m after noon = 12 October 1537 01:26 LAT at London (51.50 N, 0.12 W)",
+   "date_display": "11 October 1537, 13h 26m p.m. (= 12 Oct 01:26 a.m., Julian)",
+   "calendar": "julian",
+   "place": {
+    "name": "London (Londini; Hampton Court)",
+    "lat_deg": 51.5,
+    "lon_deg": -0.12
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "29° Leo",
+     "lon_deg": 149.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "mc": {
+     "text": "17° Taurus",
+     "lon_deg": 47.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    }
+   },
+   "house_cusps": {
+    "1": {
+     "text": "29° Leo",
+     "lon_deg": 149.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "2": {
+     "text": "19° Virgo",
+     "lon_deg": 169.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "rotated '1' on diagonal"
+    },
+    "3": {
+     "text": "12° Libra",
+     "lon_deg": 192.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "4": {
+     "text": "17° Scorpio",
+     "lon_deg": 227.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "matches cusp 10 (17 Tau)"
+    },
+    "5": {
+     "text": "1° Capricorn",
+     "lon_deg": 271.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "6": {
+     "text": "6° Aquarius",
+     "lon_deg": 306.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "7": {
+     "text": "29° Aquarius",
+     "lon_deg": 329.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "8": {
+     "text": "19° Pisces",
+     "lon_deg": 349.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "9": {
+     "text": "12° Aries",
+     "lon_deg": 12.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "10": {
+     "text": "17° Taurus",
+     "lon_deg": 47.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "11": {
+     "text": "1° Cancer",
+     "lon_deg": 91.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    },
+    "12": {
+     "text": "6° Leo",
+     "lon_deg": 126.0,
+     "basis": "printed_transcription",
+     "confidence": "unsure"
+    }
+   },
+   "planets": {
+    "Sun": {
+     "text": "28°06′ Libra",
+     "lon_deg": 208.1,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Sun 28.6' in house 3; sign not printed"
+    },
+    "Moon": {
+     "text": "28°44′ Capricorn",
+     "lon_deg": 298.733333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Moon 28.44' in house 5; sign not printed"
+    },
+    "Mercury": {
+     "text": "5°36′ Scorpio",
+     "lon_deg": 215.6,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Mer 5.36' in house 3; sign not printed; ~4.4 deg behind modern sky (Renaissance Mercury tables)"
+    },
+    "Venus": {
+     "text": "11°36′ Virgo",
+     "lon_deg": 161.6,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Ven 11.36' in house 1; sign not printed"
+    },
+    "Mars": {
+     "text": "10°29′ Leo",
+     "lon_deg": 130.483333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Mar 10.29' in house 12; sign not printed"
+    },
+    "Jupiter": {
+     "text": "18°41′ Taurus",
+     "lon_deg": 48.683333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Jup 18.41' in house 10; sign not printed; Taurus matches 1537 sky (18°12′ Tau)"
+    },
+    "Saturn": {
+     "text": "16°49′ Virgo",
+     "lon_deg": 166.816667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Sat 16.49' in house 1; sign not printed; minutes digit '49' smudged"
+    },
+    "AscendingNode": {
+     "text": "4°32′ Gemini",
+     "lon_deg": 64.533333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Node 4.32 Gem' in house 10"
+    }
+   },
+   "primary_source": {
+    "author": "Girolamo Cardano",
+    "work": "In Cl. Ptolemaei Quadripartitum & Geniturarum Exempla (Genitura I)",
+    "edition": "Basel 1578",
+    "year": "1578",
+    "page": "p. 603 (PDF p. 531)"
+   },
+   "transcription_status": "verified_against_scan",
+   "philological_note": "First nativity of the Geniturarum Exempla (Cardano's famous chart of Edward VI; Part of Fortune also printed at 29°38′ Sco in house 4). Whole-degree cusps identify Regiomontanus cleanly (RMS 0.25 deg). Minutes in the heading read '26' (could be '16')."
+  },
+  {
+   "id": "wolf_letter_1558",
+   "title": "Hieronymus Wolf, dated letter (planetary-hour test)",
+   "tradition": "renaissance_latin",
+   "category": "ephemeris_reference",
+   "julian_day_ut": 2290117.896806,
+   "date_precision": "minute",
+   "time_basis": "10:15 local mean time",
+   "date_display": "1 January 1558 (Julian), 10:15 LMT",
+   "calendar": "julian",
+   "place": {
+    "name": "Augsburg",
+    "lat_deg": 48.13333333333333,
+    "lon_deg": 10.9
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "positions_status": "header_only",
+   "angles": {
+    "asc": null,
+    "mc": null
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Hieronymus Wolf",
+    "work": "Letter dated 1 January 1558",
+    "edition": "as cited in the Sidera courts tests",
+    "year": "1558",
+    "page": "letter"
+   },
+   "transcription_status": "not_applicable",
+   "philological_note": "Not a nativity: a dated moment used to test the civil weekday (Saturday), the 4th seasonal hour of day, and its ruler (Sun)."
+  },
+  {
+   "id": "morin_1583",
+   "title": "Jean-Baptiste Morin, own nativity (Regiomontanus houses)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2299291.853251,
+   "date_precision": "minute",
+   "time_basis": "Instant derived from the printed RAMC 284 deg 27 min at Villefranche longitude 4.72 deg E",
+   "date_display": "23 February 1583 (Gregorian), evening",
+   "calendar": "gregorian",
+   "place": {
+    "name": "Villefranche-en-Beaujolais",
+    "lat_deg": 45.99,
+    "lon_deg": 4.72,
+    "note": "Sidera's house benchmark computes this figure at Paris latitude 48°50′; see open questions"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "ramc_deg": 284.45,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "00°01′ Taurus",
+     "lon_deg": 30.010348,
+     "basis": "derived",
+     "note": "From printed RAMC 284°27′ at latitude 48°50′ (as in sidera.houses.HOUSE_BENCHMARKS)"
+    },
+    "mc": {
+     "text": "13°18′ Capricorn",
+     "lon_deg": 283.29589,
+     "basis": "derived",
+     "note": "From printed RAMC 284°27′"
+    }
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Jean-Baptiste Morin",
+    "work": "Astrologia Gallica, Book XVII",
+    "edition": "The Hague 1661",
+    "year": "1661",
+    "page": "PDF p. 484 (book p. 410)"
+   },
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Morin's comparison of Campanus and Regiomontanus cusps for his own figure.",
+   "open_questions": [
+    "Check whether the printed figure uses latitude 48°50′ (Paris) or Villefranche (about 46°); the house benchmark uses 48°50′."
+   ]
+  },
+  {
+   "id": "cromwell_1599",
+   "title": "Oliver Cromwell, nativity (Partridge's speculum)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2305206.543031,
+   "date_precision": "minute",
+   "time_basis": "Instant derived from RAMC 237 deg 40 min fitted to Partridge's printed meridian distances",
+   "date_display": "25 April 1599 (Julian), early morning",
+   "calendar": "julian",
+   "place": {
+    "name": "Huntingdon",
+    "lat_deg": 52.36666666666667,
+    "lon_deg": -0.18
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "ramc_deg": 237.66666666666666,
+   "house_system_claimed": "placidus",
+   "positions_status": "partial_text",
+   "angles": {
+    "asc": {
+     "text": "25°44′ Capricorn",
+     "lon_deg": 295.726443,
+     "basis": "derived",
+     "note": "From RAMC 237°40′, latitude 52°22′"
+    },
+    "mc": {
+     "text": "29°52′ Scorpio",
+     "lon_deg": 239.865335,
+     "basis": "derived",
+     "note": "From RAMC 237°40′"
+    }
+   },
+   "planets": {
+    "Saturn": {
+     "text": "11°53′ Libra",
+     "lon_deg": 191.875248,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 192.0667, dec -2.0000 (obliquity 23.5); ecliptic latitude +2.94"
+    },
+    "Jupiter": {
+     "text": "15°07′ Cancer",
+     "lon_deg": 105.116468,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 106.3833, dec +22.4000 (obliquity 23.5); ecliptic latitude -0.24"
+    },
+    "Mars": {
+     "text": "10°25′ Aries",
+     "lon_deg": 10.409695,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 9.9833, dec +3.1500 (obliquity 23.5); ecliptic latitude -1.07"
+    },
+    "Sun": {
+     "text": "13°55′ Taurus",
+     "lon_deg": 43.913984,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 41.4333, dec +16.0833 (obliquity 23.5); ecliptic latitude +0.03"
+    },
+    "Venus": {
+     "text": "29°46′ Taurus",
+     "lon_deg": 59.76091,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 57.4333, dec +20.6833 (obliquity 23.5); ecliptic latitude +0.55"
+    },
+    "Mercury": {
+     "text": "16°20′ Taurus",
+     "lon_deg": 46.325189,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 43.7500, dec +17.0667 (obliquity 23.5); ecliptic latitude +0.32"
+    },
+    "Moon": {
+     "text": "14°36′ Virgo",
+     "lon_deg": 164.606176,
+     "basis": "derived",
+     "note": "From Partridge's printed speculum RA 164.8667, dec +3.7833 (obliquity 23.5); ecliptic latitude -2.49"
+    }
+   },
+   "primary_source": {
+    "author": "John Partridge",
+    "work": "Supplement to Placidus de Titus (Cromwell speculum)",
+    "edition": "London 1790",
+    "year": "1790",
+    "page": "PDF p. 183"
+   },
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Partridge prints a speculum (RA, declination, semi-arcs); ecliptic longitudes here are derived from the printed RA and declination, not printed longitudes. Partridge's Huntingdon Placidus poles: 2nd/12th 41 deg 44 min, 3rd/11th 24 deg 08 min.",
+   "open_questions": [
+    "sidera.houses.HOUSE_BENCHMARKS records RAMC 67.20 for Cromwell; directions.cromwell_ctx fits 237°40′ (57°40′ is the RAIC). The two must be reconciled."
+   ]
+  },
+  {
+   "id": "placidus_mantua_1609",
+   "title": "Placidus de Titis / C. M. Cardeno, Mantua nativity (13 June 1609)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2308898.962652,
+   "date_precision": "minute",
+   "time_basis": "16h 8m Italian hours (from sunset of 12 June); UT pinned from printed RAMC 79°07′ above MC at Mantua (10.79 E)",
+   "date_display": "13 June 1609 (Gregorian), 16h 8m Italian hours",
+   "calendar": "gregorian",
+   "place": {
+    "name": "Mantua (Pol. 45)",
+    "lat_deg": 45.0,
+    "lon_deg": 10.79,
+    "note": "Printed Pol. 45; Mantua (45.16 N, 10.79 E) named in text below figure"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.5,
+   "ramc_deg": 79.11666666666666,
+   "house_system_claimed": "placidus",
+   "positions_status": "full_text",
+   "angles": {
+    "asc": {
+     "text": "21°24′ Virgo",
+     "lon_deg": 171.4,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "mc": {
+     "text": "20°00′ Gemini",
+     "lon_deg": 80.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    }
+   },
+   "house_cusps": {
+    "1": {
+     "text": "21°24′ Virgo",
+     "lon_deg": 171.4,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "2": {
+     "text": "16° Libra",
+     "lon_deg": 196.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "3": {
+     "text": "16° Scorpio",
+     "lon_deg": 226.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "4": {
+     "text": "20°00′ Sagittarius",
+     "lon_deg": 260.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "5": {
+     "text": "25° Capricorn",
+     "lon_deg": 295.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "6": {
+     "text": "26° Aquarius",
+     "lon_deg": 326.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "7": {
+     "text": "21°24′ Pisces",
+     "lon_deg": 351.4,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "8": {
+     "text": "16° Aries",
+     "lon_deg": 16.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "9": {
+     "text": "16° Taurus",
+     "lon_deg": 46.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "10": {
+     "text": "20°00′ Gemini",
+     "lon_deg": 80.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "11": {
+     "text": "25° Cancer",
+     "lon_deg": 115.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    },
+    "12": {
+     "text": "26° Leo",
+     "lon_deg": 146.0,
+     "basis": "printed_transcription",
+     "confidence": "sure"
+    }
+   },
+   "planets": {
+    "Sun": {
+     "text": "27°17′ Gemini",
+     "lon_deg": 87.283333,
+     "basis": "printed_transcription",
+     "confidence": "sure",
+     "note": "literally printed 'Sun 27.17' under MC 20.0 Gem; genuine 1675 typographic error for 22°17′ Gem (true Sun 22°15′ Gem)"
+    },
+    "Moon": {
+     "text": "8°26′ Scorpio",
+     "lon_deg": 218.433333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Moon 8.26' in house 2; sign not printed"
+    },
+    "Mercury": {
+     "text": "15°58′ Gemini",
+     "lon_deg": 75.966667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Mer 15.58' in house 9; sign not printed"
+    },
+    "Venus": {
+     "text": "0°45′ Leo",
+     "lon_deg": 120.75,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Ven 0.45' in house 11; sign not printed"
+    },
+    "Mars": {
+     "text": "18°31′ Cancer",
+     "lon_deg": 108.516667,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Mar 18.31' in house 10; sign not printed"
+    },
+    "Jupiter": {
+     "text": "4°02′ Gemini",
+     "lon_deg": 64.033333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Jup 4.2' in house 9; sign not printed"
+    },
+    "Saturn": {
+     "text": "12°56′ Aquarius",
+     "lon_deg": 312.933333,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Sat 12.56 R' (retrograde) in house 5; sign not printed"
+    },
+    "AscendingNode": {
+     "text": "28°27′ Cancer",
+     "lon_deg": 118.45,
+     "basis": "printed_transcription",
+     "confidence": "unsure",
+     "note": "printed 'Node 28.27' in house 11; opposite South Node also printed at 28°27′ Cap in house 5"
+    }
+   },
+   "primary_source": {
+    "author": "Placidus de Titis",
+    "work": "Physiomathematica (Cardeno Mantua example)",
+    "edition": "Milan 1675 (1657/1675 issue)",
+    "year": "1675",
+    "page": "p. 313 (PDF p. 325)"
+   },
+   "transcription_status": "verified_against_scan",
+   "philological_note": "Primary Placidus benchmark: printed RAMC '79. 7.' above MC agrees with RA(20°00′ Gem, eps 23.5) = 79°07′ to 0.02 arcmin, and Sidera's house-system ranker selects Placidus first (RMS 0.20 deg, implied lat 45.39 N vs printed Pol. 45), ahead of Regiomontanus (0.44 deg, lat 36.4 N). The Sun is literally printed 27.17 (a 5-degree misprint for 22°17′ Gem; all other bodies match 13 June 1609)."
+  },
+  {
+   "id": "louis_xiv_1638",
+   "title": "King Louis XIV, nativity (Morin)",
+   "tradition": "renaissance_latin",
+   "category": "nativity",
+   "julian_day_ut": 2319574.958629,
+   "date_precision": "minute",
+   "time_basis": "Instant derived from Morin's RAMC 151 deg 44 min at Saint-Germain-en-Laye (2.08 deg E)",
+   "date_display": "5 September 1638 (Gregorian), late morning",
+   "calendar": "gregorian",
+   "place": {
+    "name": "Saint-Germain-en-Laye",
+    "lat_deg": 49.0,
+    "lon_deg": 2.08,
+    "note": "Morin works with latitude 49"
+   },
+   "numeral_script": "latin",
+   "zodiac_frame": "tropical",
+   "obliquity_deg": 23.525,
+   "ramc_deg": 151.73333333333332,
+   "house_system_claimed": "regiomontanus",
+   "positions_status": "angles_only",
+   "angles": {
+    "asc": {
+     "text": "14°36′ Scorpio",
+     "lon_deg": 224.592099,
+     "basis": "derived",
+     "note": "From RAMC 151°44′, latitude 49°, Rudolphine obliquity 23°31′30″"
+    },
+    "mc": {
+     "text": "29°37′ Leo",
+     "lon_deg": 149.611136,
+     "basis": "derived",
+     "note": "From RAMC 151°44′"
+    }
+   },
+   "planets": {},
+   "primary_source": {
+    "author": "Jean-Baptiste Morin",
+    "work": "Astrologia Gallica, Book XXII",
+    "edition": "The Hague 1661",
+    "year": "1661",
+    "page": "PDF p. 629"
+   },
+   "transcription_status": "carried_from_sidera_module",
+   "philological_note": "Morin's corrected sinister square of the Moon lies at 5 deg 42 min Scorpio, latitude 4 deg 17 min S (printed RA 211 deg 54 min, dec 17 deg 30 min S); printed converse ASC arc 8 deg 57 min (computed 8 deg 50 min).",
+   "open_questions": [
+    "Transcribe the planets of Morin's figure."
+   ]
+  }
+ ]
+}

@@ -6,9 +6,12 @@ Run from the Sidera repository root:
 
 Sources (PDF page numbers of the scans used):
   - Gansten (2012), Balbillus and the Method of aphesis, GRBS 52: 587-602 (Balbillus L -42, L -71)
+  - Cardano (1578, Basel; with Dasypodius's Scholia/Resolutio), Quadripartitum III.10, PDF pp. 383-384, 392-393
   - Regiomontanus, Tabulae Directionum Profectionumque (Tuebingen 1559), Problem XXVIII, PDF pp. 58-59
   - Morin, Astrologia Gallica (The Hague 1661), Book XXII, PDF pp. 629 (Louis XIV) and 668 (Hemminga)
-  - Partridge, Supplement to Placidus (London 1790), Cromwell speculum PDF p. 183, directions pp. 185-193
+  - Placidus de Titis, Physiomathematica (Milan 1675), Mantua 1609 PDF pp. 325-326
+  - Francobacci, Additamenta to Placidus (1675), Panciroli rapt squares pp. 346-347, Rome 1625 pp. 351-369
+  - Partridge, Supplement to Placidus (London 1790), Twilight pp. 96/99, Cromwell pp. 181-193
 
 Exit status 0 when every benchmark lies within its stated tolerance.
 """
@@ -84,6 +87,32 @@ def main() -> int:
     for other in ("Mars", "Jupiter"):
         for h in rapt_parallel_hits(D.CROMWELL_SPECULUM["Sun"], D.CROMWELL_SPECULUM[other], ctx):
             print(f"  Sun-{other:7s} {h.kind:15s} about {h.axis:3s} arc {format_dms(h.arc_deg)}")
+    print()
+
+    print("Partridge 1790 (Cromwell 52°00′ horizon frame): Crepusculine / Parallel-of-Twilight Sun directions")
+    hctx = D.cromwell_horizon_ctx()
+    for lbl, lon, pr in (
+        ("Sun * Mars (10°25′ Gem)", 70.0 + 25.0 / 60.0, "17°43′"),
+        ("Sun △ Sat  (11°47′ Gem)", 71.0 + 47.0 / 60.0, "18°51′"),
+        ("Sun □ Moon (14°36′ Gem)", 74.0 + 36.0 / 60.0, "21°16′"),
+        ("Sun □ Mars (10°25′ Cnc)", 100.0 + 25.0 / 60.0, "48°27′"),
+        ("Sun □ Sat  (11°47′ Cnc)", 101.0 + 47.0 / 60.0, "50°08′"),
+    ):
+        arc = D.crepusculine_arc(D.CROMWELL_SPECULUM["Sun"], BodyPosition(lbl, lon), hctx)
+        print(f"  {lbl:25s}  printed {pr}   computed {format_dms(arc)}")
+    print()
+
+    print("Francobacci 1675 (Panciroli & Rome 1625): rapt mundane squares and three-body mundane equidistances")
+    p_hits = [h for h in D.rapt_aspect_hits(D._PANCIROLI_SUN, D._PANCIROLI_MARS, 90.0, D.panciroli_ctx(), signed=True) if 50 < h.arc_deg < 65]
+    print(f"  Card. Panciroli Sun □ Mars rapt square: before sunset {format_dms(p_hits[0].arc_deg)} (pr 55°56′), "
+          f"after sunset {format_dms(p_hits[1].arc_deg)} (pr 59°57′)")
+    for lbl, mid, f1, f2, imm, approx, pr in (
+        ("Mar immob, Sun mid Jup", "Sun", "Mars", "Jupiter", "flank1", 47.47, "47°28′"),
+        ("Moo immob, Mar + Mer  ", "Moon", "Mars", "Mercury", "mid", 55.68, "55°41′"),
+        ("Moo immob, Mer + Jup  ", "Moon", "Mercury", "Jupiter", "mid", 145.85, "145°51′"),
+    ):
+        a = D._franc_eq3(mid, f1, f2, imm, approx)
+        print(f"  Rome 1625 {lbl}: printed {pr}   computed {format_dms(a)}")
     print()
 
     print("Louis XIV (Morin 1661): birth-time sensitivity of the Ascendant converse to the corrected lunar square")

@@ -71,6 +71,8 @@ __all__ = [
     "DirectionSpec",
     "DirectionHit",
     "RaptParallelHit",
+    "RaptAspectHit",
+    "MundaneEquidistanceHit",
     "UncertaintyBand",
     "BoundEra",
     "PDBenchmark",
@@ -80,6 +82,9 @@ __all__ = [
     "equatorial_to_ecliptic",
     "ascensional_difference",
     "semi_arcs",
+    "twilight_depression_hour_angle",
+    "twilight_arc",
+    "obscure_semi_arc",
     "oblique_ascension_eq",
     "oblique_descension_eq",
     "angle",
@@ -94,9 +99,12 @@ __all__ = [
     "parallel_points",
     # arcs
     "direction_arc",
+    "crepusculine_arc",
     "mundane_aspect_arc",
     "mundane_parallel_arc",
     "rapt_parallel_hits",
+    "rapt_aspect_hits",
+    "mundane_equidistance_hits",
     "direct_pair",
     "compare_direction_methods",
     "directed_longitude",
@@ -118,10 +126,16 @@ __all__ = [
     "PD_BENCHMARKS",
     "PD_OPEN_DISCREPANCIES",
     "CROMWELL_SPECULUM",
+    "FRANCOBACCI_1625_SPECULUM",
     "cromwell_ctx",
+    "cromwell_horizon_ctx",
     "regio_1559_ctx",
     "louis_xiv_ctx",
     "balbillus_l71_ctx",
+    "cardano_1578_ctx",
+    "mantua_1609_ctx",
+    "panciroli_ctx",
+    "francobacci_1625_ctx",
     "run_pd_benchmarks",
 ]
 
@@ -207,6 +221,12 @@ def _finite(name: str, value: float) -> float:
     if not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ValueError(f"{name} must be a finite number, got {value!r}")
     return float(value)
+
+
+def _norm360(deg: float) -> float:
+    """Normalize onto strict [0.0, 360.0), guarding IEEE-754 (-1e-17) % 360.0 == 360.0."""
+    v = norm360(deg)
+    return 0.0 if v >= 360.0 else v
 
 
 # ---------------------------------------------------------------------------
@@ -388,6 +408,47 @@ class RaptParallelHit:
 
 
 @dataclass(frozen=True)
+class RaptAspectHit:
+    """Two bodies carried together by diurnal motion to an exact mundane aspect."""
+
+    body1: str
+    body2: str
+    aspect_deg: float
+    arc_deg: float
+    psi1_deg: float
+    psi2_deg: float
+
+    def as_dict(self) -> dict:
+        d = asdict(self)
+        d["arc_dms"] = format_dms(self.arc_deg)
+        return d
+
+
+@dataclass(frozen=True)
+class MundaneEquidistanceHit:
+    """Three-body proportional mundane equidistance (Francobacci 1675, Additamenta Cap. VII).
+
+    One body is held fixed at its natal mundane phase while the other two are carried
+    together by diurnal motion until ``mid_body`` sits proportionally equidistant between
+    ``flank1`` and ``flank2`` (``2 * psi_mid == psi1 + psi2 (mod 360)``).
+    """
+
+    mid_body: str
+    flank1: str
+    flank2: str
+    immobile: str
+    arc_deg: float
+    psi_mid_deg: float
+    psi1_deg: float
+    psi2_deg: float
+
+    def as_dict(self) -> dict:
+        d = asdict(self)
+        d["arc_dms"] = format_dms(self.arc_deg)
+        return d
+
+
+@dataclass(frozen=True)
 class UncertaintyBand:
     minutes: float
     dramc_deg: float
@@ -489,6 +550,62 @@ def semi_arcs(dec_deg: float, lat_deg: float) -> tuple[float, float]:
     return 90.0 + ad, 90.0 - ad
 
 
+def twilight_depression_hour_angle(
+    dec_deg: float, lat_deg: float, depression_deg: float = 18.0
+) -> Optional[float]:
+    """Hour angle ``H_d`` in ``[0, 180]`` from the upper meridian at solar depression ``depression_deg`` below horizon.
+
+    Solves ``sin(-d) = sin(lat) sin(dec) + cos(lat) cos(dec) cos(H_d)``.
+    Returns ``None`` when the point never reaches depression ``d`` (continual twilight:
+    ``cos(H_d) <= -1``) or never rises above depression ``d`` (``cos(H_d) >= 1``).
+    """
+    phi = math.radians(lat_deg)
+    dec = math.radians(dec_deg)
+    dep = math.radians(depression_deg)
+    denom = math.cos(phi) * math.cos(dec)
+    if abs(denom) < 1e-15:
+        return None
+    cos_h = (-math.sin(dep) - math.sin(phi) * math.sin(dec)) / denom
+    if abs(cos_h) >= 1.0:
+        return None
+    return math.degrees(math.acos(cos_h))
+
+
+def twilight_arc(dec_deg: float, lat_deg: float, depression_deg: float = 18.0) -> Optional[float]:
+    """Equatorial arc ``H_d - DSA`` traversed between the horizon and depression ``depression_deg``.
+
+    Matches Placidus's crepusculine tables and Partridge's *Table of Twilight* (1790, pp. 92-100).
+    Returns ``None`` if the point is circumpolar or remains in continual twilight.
+    """
+    dsa, nsa = semi_arcs(dec_deg, lat_deg)
+    if dsa <= 0.0 or nsa <= 0.0:
+        return None
+    hd = twilight_depression_hour_angle(dec_deg, lat_deg, depression_deg)
+    if hd is None:
+        return None
+    return hd - dsa
+
+
+def obscure_semi_arc(dec_deg: float, lat_deg: float, depression_deg: float = 18.0) -> float:
+    """Placidian obscure semi-arc ``180 - H_d`` between the twilight parallel and the lower meridian.
+
+    Returns ``0.0`` when the point never sinks to ``depression_deg`` (continual twilight),
+    and ``180.0`` when it never rises above ``-depression_deg``.
+    """
+    phi = math.radians(lat_deg)
+    dec = math.radians(dec_deg)
+    dep = math.radians(depression_deg)
+    denom = math.cos(phi) * math.cos(dec)
+    if abs(denom) < 1e-15:
+        return 0.0 if math.sin(phi) * math.sin(dec) >= -math.sin(dep) else 180.0
+    cos_h = (-math.sin(dep) - math.sin(phi) * math.sin(dec)) / denom
+    if cos_h <= -1.0:
+        return 0.0
+    if cos_h >= 1.0:
+        return 180.0
+    return 180.0 - math.degrees(math.acos(cos_h))
+
+
 def oblique_ascension_eq(ra_deg: float, dec_deg: float, pole_deg: float) -> float:
     """Oblique ascension under a (signed) pole: ``RA - AD``."""
     return norm360(ra_deg - ascensional_difference(dec_deg, pole_deg))
@@ -533,9 +650,9 @@ def mundane_phase(ra_deg: float, dec_deg: float, ctx: ChartContext, ramc_deg: Op
         raise CircumpolarError("Mundane phase undefined for a circumpolar point")
     hu = signed_diff(ramc, ra_deg)  # positive west of the upper meridian
     if abs(hu) <= dsa:
-        return norm360(90.0 * hu / dsa)
+        return _norm360(90.0 * hu / dsa)
     hl = signed_diff(ramc + 180.0, ra_deg)  # positive east of the lower meridian
-    return norm360(180.0 + 90.0 * hl / nsa)
+    return _norm360(180.0 + 90.0 * hl / nsa)
 
 
 def dtheta_to_phase(ra_deg: float, dec_deg: float, psi_target_deg: float, ctx: ChartContext) -> float:
@@ -543,11 +660,11 @@ def dtheta_to_phase(ra_deg: float, dec_deg: float, psi_target_deg: float, ctx: C
     dsa, nsa = semi_arcs(dec_deg, ctx.lat_deg)
     if dsa <= 0.0 or nsa <= 0.0:
         raise CircumpolarError("Mundane phase undefined for a circumpolar point")
-    psi = norm360(psi_target_deg)
+    psi = _norm360(psi_target_deg)
     if psi <= 90.0 or psi >= 270.0:
         s = psi if psi <= 90.0 else psi - 360.0
-        return norm360(ra_deg + s / 90.0 * dsa - ctx.ramc_deg)
-    return norm360(ra_deg + (psi - 180.0) / 90.0 * nsa - ctx.raic_deg)
+        return _norm360(ra_deg + s / 90.0 * dsa - ctx.ramc_deg)
+    return _norm360(ra_deg + (psi - 180.0) / 90.0 * nsa - ctx.raic_deg)
 
 
 def regio_position(
@@ -669,19 +786,26 @@ def _direct_kernel(
     p_ra, p_dec = p_eq
     if system == PoleSystem.CARDINAL:
         if s_angle in ("MC", "IC"):
-            return norm360(p_ra - s_ra)
+            return _norm360(p_ra - s_ra)
         if s_angle == "ASC":
-            return norm360(oblique_ascension_eq(p_ra, p_dec, ctx.lat_deg) - s_ra)
+            return _norm360(oblique_ascension_eq(p_ra, p_dec, ctx.lat_deg) - s_ra)
         if s_angle == "DSC":
-            return norm360(oblique_descension_eq(p_ra, p_dec, ctx.lat_deg) - s_ra)
-        return norm360(
+            return _norm360(oblique_descension_eq(p_ra, p_dec, ctx.lat_deg) - s_ra)
+        return _norm360(
             oblique_ascension_eq(p_ra, p_dec, ctx.lat_deg) - oblique_ascension_eq(s_ra, s_dec, ctx.lat_deg)
         )
     if system == PoleSystem.SEMI_ARC:
         return dtheta_to_phase(p_ra, p_dec, mundane_phase(s_ra, s_dec, ctx), ctx)
     if system == PoleSystem.REGIOMONTANUS:
-        foot, pole, _ = regio_position(s_ra, s_dec, ctx)
-        return norm360(oblique_ascension_eq(p_ra, p_dec, pole) - foot)
+        foot, pole, deq = regio_position(s_ra, s_dec, ctx)
+        # Guard Arctic/Antarctic circumpolar promissors that can never enter S's hemisphere.
+        x_h = math.tan(math.radians(ctx.lat_deg)) * math.tan(math.radians(p_dec))
+        cos_deq = math.cos(math.radians(deq))
+        if (x_h >= 1.0 and cos_deq < -1e-12) or (x_h <= -1.0 and cos_deq > 1e-12):
+            raise CircumpolarError(
+                f"Circumpolar promissor (dec={p_dec:.4f}, lat={ctx.lat_deg:.4f}) never enters target hemisphere"
+            )
+        return _norm360(oblique_ascension_eq(p_ra, p_dec, pole) - foot)
     raise ValueError(f"Unknown pole system {system!r}")
 
 
@@ -713,8 +837,107 @@ def direction_arc(
     if motion == DirectionMotion.DIRECT:
         return _direct_kernel(s_eq, p_eq, ctx, system, s_angle)
     if motion == DirectionMotion.CONVERSE_TRUE:
-        return _direct_kernel(p_eq, s_eq, ctx, system, None)
-    return norm360(-_direct_kernel(s_eq, p_eq, ctx, system, s_angle))
+        p_fixed, p_angle = _sig_eq(promissor, ctx, prom_use_lat)
+        return _direct_kernel(p_fixed, s_eq, ctx, system, p_angle)
+    return _norm360(-_direct_kernel(s_eq, p_eq, ctx, system, s_angle))
+
+
+def _crepusculine_kernel(
+    s_eq: tuple[float, float],
+    p_eq: tuple[float, float],
+    ctx: ChartContext,
+    depression_deg: float,
+    mode: str,
+) -> float:
+    """Forward diurnal rotation carrying P to S's crepusculine / twilight locus."""
+    s_ra, s_dec = s_eq
+    p_ra, p_dec = p_eq
+    hu_s = signed_diff(ctx.ramc_deg, s_ra)  # positive west of upper meridian
+    hl_s = signed_diff(ctx.raic_deg, s_ra)  # positive east of lower meridian (below ASC)
+    is_east = hl_s >= 0.0 if abs(hu_s) >= 90.0 else (hu_s <= 0.0)
+    phi = math.radians(ctx.lat_deg)
+    sd = math.radians(s_dec)
+    sin_h = math.sin(phi) * math.sin(sd) + math.cos(phi) * math.cos(sd) * math.cos(math.radians(hu_s))
+    dep_s = -math.degrees(math.asin(max(-1.0, min(1.0, sin_h))))
+
+    def horizon_parallel() -> float:
+        if is_east:
+            return _norm360(oblique_ascension_eq(p_ra, p_dec, ctx.lat_deg) - oblique_ascension_eq(s_ra, s_dec, ctx.lat_deg))
+        return _norm360(oblique_descension_eq(p_ra, p_dec, ctx.lat_deg) - oblique_descension_eq(s_ra, s_dec, ctx.lat_deg))
+
+    m = mode.lower()
+    if m not in ("auto", "twilight_parallel", "obscure", "horizon_parallel"):
+        raise ValueError(f"Unknown crepusculine mode {mode!r}")
+    if m == "horizon_parallel":
+        return horizon_parallel()
+    if dep_s < -1e-9:
+        raise ValueError(f"Crepusculine direction requires significator below the horizon (altitude={-dep_s:.4f}°)")
+    if m == "twilight_parallel":
+        hp = twilight_depression_hour_angle(p_dec, ctx.lat_deg, dep_s)
+        if hp is None:
+            raise CircumpolarError(f"Promissor (dec={p_dec:.4f}°) never reaches depression {dep_s:.4f}°")
+        return _norm360((p_ra - hp if is_east else p_ra + hp) - ctx.ramc_deg)
+    if m == "obscure":
+        if dep_s < depression_deg - 1e-9:
+            raise CircumpolarError(
+                f"Significator depression {dep_s:.4f}° lies above the {depression_deg:.2f}° twilight parallel"
+            )
+        o_s = obscure_semi_arc(s_dec, ctx.lat_deg, depression_deg)
+        o_p = obscure_semi_arc(p_dec, ctx.lat_deg, depression_deg)
+        if o_s <= 0.0 or o_p <= 0.0:
+            raise CircumpolarError("Obscure arc is zero (continual twilight) for significator or promissor")
+        return _norm360(p_ra + hl_s * (o_p / o_s) - ctx.raic_deg)
+    # mode == "auto"
+    if dep_s <= depression_deg + 1e-9:
+        hp = twilight_depression_hour_angle(p_dec, ctx.lat_deg, dep_s)
+        if hp is not None:
+            return _norm360((p_ra - hp if is_east else p_ra + hp) - ctx.ramc_deg)
+        return horizon_parallel()
+    o_s = obscure_semi_arc(s_dec, ctx.lat_deg, depression_deg)
+    o_p = obscure_semi_arc(p_dec, ctx.lat_deg, depression_deg)
+    if o_s > 0.0 and o_p > 0.0:
+        return _norm360(p_ra + hl_s * (o_p / o_s) - ctx.raic_deg)
+    return horizon_parallel()
+
+
+def crepusculine_arc(
+    significator: BodyPosition,
+    promissor: BodyPosition,
+    ctx: ChartContext,
+    motion: Union[DirectionMotion, str] = DirectionMotion.DIRECT,
+    depression_deg: float = 18.0,
+    mode: str = "auto",
+    sig_use_lat: bool = True,
+    prom_use_lat: bool = True,
+) -> float:
+    """Placidian Crepusculine / Parallel-of-Twilight primary direction arc in [0, 360).
+
+    Handles the three sub-horizon regimes of Placidus (*Primum Mobile*) and Partridge (1790):
+
+    * ``"twilight_parallel"``: when the significator lies within astronomical twilight
+      (``0 < dep <= 18°``), the promissor is carried to the significator's natal
+      circle of altitude (almucantar of depression ``dep``) on the same side of the
+      meridian.
+    * ``"obscure"``: when the significator lies below the twilight parallel
+      (``dep > 18°``), proportional motion is measured in the obscure semi-arc
+      ``O = NSA - T_18 = 180° - H_18`` between the twilight parallel and the IC.
+    * ``"horizon_parallel"``: maintains the significator's equatorial distance below
+      the geometric horizon (``OA_phi(P) - OA_phi(S)`` on the eastern half,
+      ``OD_phi(P) - OD_phi(S)`` on the western half), matching Partridge's 1790
+      Cromwell crepusculine table (pp. 187-193) when high-declination promissors
+      remain in continual twilight (``O_P = 0``).
+    * ``"auto"`` (default): selects ``"twilight_parallel"`` for ``0 <= dep <= depression_deg``,
+      ``"obscure"`` for ``dep > depression_deg`` whenever both bodies have positive
+      obscure semi-arcs, and falls back to ``"horizon_parallel"`` under continual twilight.
+    """
+    motion = _enum(DirectionMotion, motion)
+    s_eq, _ = _sig_eq(significator, ctx, sig_use_lat)
+    p_eq = _prom_eq(promissor, ctx, prom_use_lat)
+    if motion == DirectionMotion.DIRECT:
+        return _crepusculine_kernel(s_eq, p_eq, ctx, depression_deg, mode)
+    if motion == DirectionMotion.CONVERSE_TRUE:
+        return _crepusculine_kernel(p_eq, s_eq, ctx, depression_deg, mode)
+    return _norm360(-_crepusculine_kernel(s_eq, p_eq, ctx, depression_deg, mode))
 
 
 def mundane_aspect_arc(
@@ -780,6 +1003,38 @@ def mundane_parallel_arc(
     return norm360(-dtheta_to_phase(p_eq[0], p_eq[1], mirror(mundane_phase(*s_eq, ctx)), ctx))
 
 
+def _horizon_breakpoints(equatorials: Sequence[tuple[float, float]], ctx: ChartContext) -> list[float]:
+    """Sorted breakpoints in [0, 360] where any listed body crosses the horizon (psi 90 or 270)."""
+    bps = {0.0, 360.0}
+    for ra, dec in equatorials:
+        for psi in (90.0, 270.0):
+            t = dtheta_to_phase(ra, dec, psi, ctx)
+            if 0.0 < t < 360.0:
+                bps.add(t)
+    return sorted(bps)
+
+
+def _solve_linear_mod360_segment(
+    t0: float, t1: float, mid: float, val_mid: float, slope: float, target: float
+) -> list[float]:
+    """Roots in [t0, t1] of ``val_mid + slope * (t - mid) == target (mod 360)``."""
+    if abs(slope) < 1e-12:
+        return []
+    v0 = val_mid + slope * (t0 - mid)
+    v1 = val_mid + slope * (t1 - mid)
+    lo, hi = (v0, v1) if v0 <= v1 else (v1, v0)
+    n_lo = math.ceil((lo - target) / 360.0 - 1e-12)
+    n_hi = math.floor((hi - target) / 360.0 + 1e-12)
+    out: list[float] = []
+    for n in range(n_lo, n_hi + 1):
+        t = mid + (target + 360.0 * n - val_mid) / slope
+        if t < t0 - 1e-9 or t > t1 + 1e-9:
+            continue
+        t = 0.0 if (t < 1e-11 or t >= 360.0 - 1e-11) else _norm360(t)
+        out.append(t)
+    return out
+
+
 def rapt_parallel_hits(
     b1: BodyPosition,
     b2: BodyPosition,
@@ -794,7 +1049,7 @@ def rapt_parallel_hits(
     side of the meridian, about the MC or the IC); a rapt contraparallel is
     ``psi1 + psi2 = 180 (mod 360)`` (either side of the horizon, about the ASC or the
     DSC).  Each linear segment is solved exactly, so every branch is returned,
-    including the double branches that appear at high latitude.
+    including horizon-boundary hits and high-latitude double branches.
     """
     e1 = _prom_eq(b1, ctx, True)
     e2 = _prom_eq(b2, ctx, True)
@@ -804,13 +1059,7 @@ def rapt_parallel_hits(
         if dsa <= 0.0 or nsa <= 0.0:
             raise CircumpolarError("Rapt parallels are undefined for a circumpolar body")
         arcs.append((dsa, nsa))
-    bps = {0.0, 360.0}
-    for e in (e1, e2):
-        for psi in (90.0, 270.0):
-            t = dtheta_to_phase(e[0], e[1], psi, ctx)
-            if 0.0 < t < 360.0:
-                bps.add(t)
-    pts = sorted(bps)
+    pts = _horizon_breakpoints((e1, e2), ctx)
     targets: list[tuple[str, float]] = [("parallel", 0.0)]
     if include_contra:
         targets.append(("contraparallel", 180.0))
@@ -830,16 +1079,8 @@ def rapt_parallel_hits(
         s = slopes[0] + slopes[1]
         sum_mid = psis[0] + psis[1]
         for kind, tgt in targets:
-            lo = sum_mid + s * (t0 - mid)
-            hi = sum_mid + s * (t1 - mid)
-            n_lo = math.ceil((lo - tgt) / 360.0 - 1e-12)
-            n_hi = math.floor((hi - tgt) / 360.0 + 1e-12)
-            for n in range(n_lo, n_hi + 1):
-                t = mid + (tgt + 360.0 * n - sum_mid) / s
-                if t < t0 - 1e-9 or t >= t1 - 1e-12 or t >= 360.0:
-                    continue
-                t = max(0.0, t)
-                if any(k == kind and abs(t - tt) < 1e-7 for k, tt in seen):
+            for t in _solve_linear_mod360_segment(t0, t1, mid, sum_mid, s, tgt):
+                if any(k == kind and abs(signed_diff(t, tt)) < 1e-7 for k, tt in seen):
                     continue
                 seen.append((kind, t))
                 p1 = mundane_phase(e1[0], e1[1], ctx, ctx.ramc_deg + t)
@@ -849,6 +1090,124 @@ def rapt_parallel_hits(
                 else:
                     axis = "ASC" if p1 >= 180.0 else "DSC"
                 hits.append(RaptParallelHit(b1.name, b2.name, kind, axis, t, p1, p2))
+    hits.sort(key=lambda h: h.arc_deg)
+    return hits
+
+
+def rapt_aspect_hits(
+    b1: BodyPosition,
+    b2: BodyPosition,
+    aspect_deg: float,
+    ctx: ChartContext,
+    signed: bool = False,
+) -> list[RaptAspectHit]:
+    """All rapt mundane aspects of two bodies carried together (Francobacci 1675, Caput Ultimum).
+
+    Solves ``psi2(t) - psi1(t) == aspect (mod 360)`` (and ``-aspect`` when ``signed=False``
+    and ``aspect`` is not 0 or 180) exactly across every diurnal segment, catching double
+    crossings when one body crosses the horizon and swaps semi-arc slope (e.g., Cardinal
+    Panciroli's Sun-Mars rapt square at 55°56′ before sunset and 59°57′ after sunset).
+    """
+    e1 = _prom_eq(b1, ctx, True)
+    e2 = _prom_eq(b2, ctx, True)
+    arcs = []
+    for e in (e1, e2):
+        dsa, nsa = semi_arcs(e[1], ctx.lat_deg)
+        if dsa <= 0.0 or nsa <= 0.0:
+            raise CircumpolarError("Rapt aspects are undefined for a circumpolar body")
+        arcs.append((dsa, nsa))
+    a = signed_diff(aspect_deg, 0.0)
+    targets = [a] if (signed or abs(a) < 1e-9 or abs(abs(a) - 180.0) < 1e-9) else [a, -a]
+    pts = _horizon_breakpoints((e1, e2), ctx)
+    hits: list[RaptAspectHit] = []
+    seen: list[tuple[float, float]] = []
+    for t0, t1 in zip(pts[:-1], pts[1:]):
+        if t1 - t0 < 1e-12:
+            continue
+        mid = 0.5 * (t0 + t1)
+        slopes = []
+        psis = []
+        for e, (dsa, nsa) in zip((e1, e2), arcs):
+            psi = mundane_phase(e[0], e[1], ctx, ctx.ramc_deg + mid)
+            upper = psi <= 90.0 or psi >= 270.0
+            slopes.append(90.0 / (dsa if upper else nsa))
+            psis.append(psi)
+        s = slopes[1] - slopes[0]
+        diff_mid = psis[1] - psis[0]
+        for tgt in targets:
+            for t in _solve_linear_mod360_segment(t0, t1, mid, diff_mid, s, tgt):
+                if any(abs(tgt - tg) < 1e-7 and abs(signed_diff(t, tt)) < 1e-7 for tg, tt in seen):
+                    continue
+                seen.append((tgt, t))
+                p1 = mundane_phase(e1[0], e1[1], ctx, ctx.ramc_deg + t)
+                p2 = mundane_phase(e2[0], e2[1], ctx, ctx.ramc_deg + t)
+                hits.append(RaptAspectHit(b1.name, b2.name, tgt, t, p1, p2))
+    hits.sort(key=lambda h: h.arc_deg)
+    return hits
+
+
+def mundane_equidistance_hits(
+    mid_body: BodyPosition,
+    flank1: BodyPosition,
+    flank2: BodyPosition,
+    ctx: ChartContext,
+    immobile: str = "mid",
+) -> list[MundaneEquidistanceHit]:
+    """Three-body proportional mundane equidistance (Francobacci 1675, Additamenta Cap. VII).
+
+    Solves ``2 * psi_mid - psi_1 - psi_2 == 0 (mod 360)`` across ``t in [0, 360)`` with one
+    body held fixed at its natal mundane phase (``immobile`` in ``{"mid", "flank1", "flank2"}``)
+    and the other two carried forward together by diurnal motion across all horizon crossings.
+    """
+    imm = immobile.lower()
+    if imm not in ("mid", "flank1", "flank2"):
+        raise ValueError(f"immobile must be 'mid', 'flank1', or 'flank2', got {immobile!r}")
+    em = _prom_eq(mid_body, ctx, True)
+    e1 = _prom_eq(flank1, ctx, True)
+    e2 = _prom_eq(flank2, ctx, True)
+    arcs = []
+    for e in (em, e1, e2):
+        dsa, nsa = semi_arcs(e[1], ctx.lat_deg)
+        if dsa <= 0.0 or nsa <= 0.0:
+            raise CircumpolarError("Mundane equidistance is undefined for a circumpolar body")
+        arcs.append((dsa, nsa))
+    p_natal = [mundane_phase(e[0], e[1], ctx) for e in (em, e1, e2)]
+    movers = []
+    if imm != "mid":
+        movers.append(em)
+    if imm != "flank1":
+        movers.append(e1)
+    if imm != "flank2":
+        movers.append(e2)
+    pts = _horizon_breakpoints(movers, ctx)
+    imm_name = mid_body.name if imm == "mid" else (flank1.name if imm == "flank1" else flank2.name)
+    hits: list[MundaneEquidistanceHit] = []
+    seen: list[float] = []
+    for t0, t1 in zip(pts[:-1], pts[1:]):
+        if t1 - t0 < 1e-12:
+            continue
+        mid = 0.5 * (t0 + t1)
+        psis = []
+        slopes = []
+        for idx, (e, (dsa, nsa), tag) in enumerate(zip((em, e1, e2), arcs, ("mid", "flank1", "flank2"))):
+            if tag == imm:
+                psis.append(p_natal[idx])
+                slopes.append(0.0)
+            else:
+                psi = mundane_phase(e[0], e[1], ctx, ctx.ramc_deg + mid)
+                upper = psi <= 90.0 or psi >= 270.0
+                psis.append(psi)
+                slopes.append(90.0 / (dsa if upper else nsa))
+        val_mid = 2.0 * psis[0] - psis[1] - psis[2]
+        slope = 2.0 * slopes[0] - slopes[1] - slopes[2]
+        for t in _solve_linear_mod360_segment(t0, t1, mid, val_mid, slope, 0.0):
+            if any(abs(signed_diff(t, tt)) < 1e-7 for tt in seen):
+                continue
+            seen.append(t)
+            pm = p_natal[0] if imm == "mid" else mundane_phase(em[0], em[1], ctx, ctx.ramc_deg + t)
+            p1 = p_natal[1] if imm == "flank1" else mundane_phase(e1[0], e1[1], ctx, ctx.ramc_deg + t)
+            p2 = p_natal[2] if imm == "flank2" else mundane_phase(e2[0], e2[1], ctx, ctx.ramc_deg + t)
+            hits.append(MundaneEquidistanceHit(mid_body.name, flank1.name, flank2.name, imm_name, t, pm, p1, p2))
     hits.sort(key=lambda h: h.arc_deg)
     return hits
 
@@ -880,6 +1239,8 @@ def julian_day(year: int, month: int, day: int, hour: float = 0.0, calendar: str
 def calendar_from_jd(jd: float, calendar: str = "historical") -> tuple[int, int, int, float]:
     """Inverse of :func:`julian_day` -> (year, month, day, hour)."""
     cal = calendar.lower()
+    if cal not in ("historical", "julian", "gregorian"):
+        raise ValueError(f"Unknown calendar {calendar!r}")
     z = math.floor(jd + 0.5)
     f = jd + 0.5 - z
     gregorian = (cal == "gregorian") or (cal == "historical" and z >= 2299161)
@@ -1122,15 +1483,18 @@ def directed_longitude(
             return None
         return signed_diff(a, arc_deg)
 
-    n = int(round(360.0 / step_deg))
+    n = max(1, int(round(360.0 / step_deg)))
+    step = 360.0 / n
     roots: list[float] = []
     prev_l, prev_r = lam_s, resid(lam_s)
+    if prev_r is not None and prev_r == 0.0:
+        roots.append(_norm360(lam_s))
     for i in range(1, n + 1):
-        lon = lam_s + i * step_deg
+        lon = lam_s + i * step
         r = resid(lon)
         if r is not None and prev_r is not None and abs(r) < 90 and abs(prev_r) < 90:
             if r == 0.0:
-                roots.append(norm360(lon))
+                roots.append(_norm360(lon))
             elif prev_r * r < 0:
                 a, b, ra = prev_l, lon, prev_r
                 for _ in range(100):
@@ -1144,7 +1508,7 @@ def directed_longitude(
                         a, ra = m, rm
                     if b - a < 1e-11:
                         break
-                roots.append(norm360(0.5 * (a + b)))
+                roots.append(_norm360(0.5 * (a + b)))
         prev_l, prev_r = lon, r
     forward = motion == DirectionMotion.DIRECT
 
@@ -1323,20 +1687,36 @@ def distribute_through_bounds(
     arc_start = 0.0
     cur_lon = lam_s
     travelled = 0.0
-    while travelled < 360.0:
-        end_lon = norm360(span.end_lon)
+    while travelled < 360.0 - 1e-9:
+        end_lon = _norm360(span.end_lon)
+        step_lon = _norm360(end_lon - cur_lon)
+        if step_lon < 1e-12:
+            step_lon = 30.0
         try:
             arc_end = arc_to(end_lon)
         except CircumpolarError:
             break
+        # When significator has nonzero latitude, the first ecliptic bound boundary can
+        # already lie slightly behind its mundane locus (wrapped near 360 deg); skip it
+        # rather than emitting a spurious ~355 deg era that terminates the distribution.
+        if not eras and arc_end > 180.0 and step_lon <= 30.0:
+            travelled += step_lon
+            cur_lon = end_lon
+            span = bound_at(_norm360(end_lon + 1e-9), bsys, is_day=is_day)
+            continue
         if arc_end < arc_start - 1e-9:  # wrapped past a full circle
             break
-        inside = tuple((n, a) for n, a in partner_hits if arc_start <= a < min(arc_end, max_arc_deg))
+        is_final = arc_end >= max_arc_deg
+        inside = tuple(
+            (n, a)
+            for n, a in partner_hits
+            if (arc_start <= a <= max_arc_deg if is_final else arc_start <= a < arc_end)
+        )
         eras.append(
             BoundEra(
                 lord=span.lord,
                 sign=span.sign_name,
-                start_lon=norm360(span.start_lon) if eras else lam_s,
+                start_lon=_norm360(span.start_lon) if eras else _norm360(cur_lon),
                 end_lon=end_lon,
                 arc_start_deg=arc_start,
                 arc_end_deg=arc_end,
@@ -1345,12 +1725,12 @@ def distribute_through_bounds(
                 partners=inside,
             )
         )
-        if arc_end >= max_arc_deg:
+        if is_final:
             break
-        travelled += norm360(end_lon - cur_lon) or 30.0
+        travelled += step_lon
         cur_lon = end_lon
         arc_start = arc_end
-        span = bound_at(end_lon + 1e-9, bsys, is_day=is_day)
+        span = bound_at(_norm360(end_lon + 1e-9), bsys, is_day=is_day)
     return eras
 
 
@@ -1535,6 +1915,16 @@ def cromwell_ctx() -> ChartContext:
     return ChartContext(ramc_deg=_dm(237, 40), lat_deg=_CROMWELL_LAT, eps_deg=23.5, label="Cromwell (Partridge 1790)")
 
 
+def cromwell_horizon_ctx() -> ChartContext:
+    """Partridge's 52 deg 00' horizon-table frame for Cromwell (PDF pp. 181, 187-193).
+
+    Partridge's printed house figure (ASC 26 deg 19' Cap), ASC conjunction Sun (52 deg 09'),
+    and all crepusculine/twilight Sun directions in Gemini-Cancer use the integer 52 deg
+    ascensional-difference and twilight tables (PDF pp. 96, 136).
+    """
+    return ChartContext(ramc_deg=_dm(237, 40), lat_deg=52.0, eps_deg=23.5, label="Cromwell 52° horizon frame (Partridge 1790)")
+
+
 def _spec(name: str, ra: float, dec: float) -> BodyPosition:
     return BodyPosition(name, 0.0, 0.0, ra_deg=ra, dec_deg=dec)
 
@@ -1560,8 +1950,135 @@ def _crom_rapt_sun_mars_contra() -> float:
     return [h.arc_deg for h in hits if h.kind == "contraparallel"][0]
 
 
+def _crom_rapt_moon_sat_contra() -> float:
+    hits = rapt_parallel_hits(_crom("Moon"), _crom("Saturn"), cromwell_ctx())
+    return [h.arc_deg for h in hits if h.kind == "contraparallel" and h.arc_deg < 90.0][0]
+
+
+def _crom_rapt_moon_ven_par() -> float:
+    hits = rapt_parallel_hits(_crom("Moon"), _crom("Venus"), cromwell_ctx())
+    return [h.arc_deg for h in hits if h.kind == "parallel" and h.arc_deg < 90.0][0]
+
+
 def _crom_sun_zodiacal(lon_text_deg: float) -> float:
     return direction_arc(_crom("Sun"), BodyPosition("point", lon_text_deg), cromwell_ctx(), PoleSystem.SEMI_ARC)
+
+
+def _crom_sun_crepusculine(lon_text_deg: float) -> float:
+    return crepusculine_arc(_crom("Sun"), BodyPosition("point", lon_text_deg), cromwell_horizon_ctx())
+
+
+def _partridge_twilight_table(lon_deg: float, lat_deg: float, dep_deg: float = 18.0) -> float:
+    _, dec = ecliptic_to_equatorial(lon_deg, 0.0, _RUDOLPHINE_EPS)
+    val = twilight_arc(dec, lat_deg, dep_deg)
+    assert val is not None
+    return val
+
+
+# --- Cardano (1578, Basel: with Dasypodius's Scholia/Resolutio dedicated to H. Rantzau) ---
+# Archival note: Conrad Dasypodius's Scholia & Resolutio (PDF pp. 645-754) are dedicated to
+# Heinrich Rantzau (pp. 645, 689), engrave full numerical circular nativity wheels for both
+# Heinrich Rantzau (11 Mar 1526, phi = 54 deg 44') and Christine Rantzau (11 Dec 1533) on
+# PDF p. 648 (printed p. 722), and give a Ramist epitome of Ptolemy's four direction methods
+# (Cap. XIIII, PDF p. 748), but omit worked primary-direction arcs for Rantzau; the same
+# volume carries Cardano's Ptolemy-vs-Regiomontanus comparison (PDF pp. 383-384) and
+# Ptolemy's four-case Tetrabiblos III.10 benchmark (PDF pp. 392-393).
+
+_ALFONSINE_EPS = _dm(23, 33)
+_PTOLEMY_14H_LAT = math.degrees(
+    math.atan(math.sin(math.radians(15.0)) / math.tan(math.radians(_PTOLEMY_EPS)))
+)
+
+
+def _cardano_ptolemy_iii10(ramc_deg: float) -> float:
+    ctx = ChartContext(ramc_deg=ramc_deg, lat_deg=_PTOLEMY_14H_LAT, eps_deg=_PTOLEMY_EPS)
+    return direction_arc(BodyPosition("0 Ari", 0.0), BodyPosition("0 Gem", 60.0), ctx, PoleSystem.SEMI_ARC)
+
+
+def cardano_1578_ctx() -> ChartContext:
+    """Cardano 1578 (book pp. 365-366, PDF pp. 383-384): 8th geniture, phi = 44 deg 20',
+    Moon at 12 deg Pisces lying 53 deg 23' east of MC."""
+    ra_m, _ = ecliptic_to_equatorial(_sign(11, 12), 0.0, _ALFONSINE_EPS)
+    return ChartContext(
+        ramc_deg=_norm360(ra_m - _dm(53, 23)),
+        lat_deg=_dm(44, 20),
+        eps_deg=_ALFONSINE_EPS,
+        label="Cardano 1578 8th geniture",
+    )
+
+
+def _cardano_moon_jup_semi_arc() -> float:
+    return direction_arc(
+        BodyPosition("Moon", _sign(11, 12)),
+        BodyPosition("Jupiter", _sign(1, 4)),
+        cardano_1578_ctx(),
+        PoleSystem.SEMI_ARC,
+    )
+
+
+def _cardano_moon_regio_pole() -> float:
+    ctx = cardano_1578_ctx()
+    ra, dec = equatorial_of(BodyPosition("Moon", _sign(11, 12)), ctx)
+    return regio_position(ra, dec, ctx)[1]
+
+
+# --- Placidus (1675), Physiomathematica Book III Cap. XVIII: Mantua 13 June 1609 ---------
+# Note on Latin polarity: S. = Septentrionalis (North), M. = Meridionalis (South).
+
+
+def mantua_1609_ctx() -> ChartContext:
+    """Placidus (1675) Book III Cap. XVIII (PDF pp. 325-326): 13 June 1609, Mantua, phi 45 deg, RAMC 79 deg 07'."""
+    return ChartContext(ramc_deg=_dm(79, 7), lat_deg=45.0, eps_deg=_RUDOLPHINE_EPS, label="Mantua 1609 (Placidus 1675)")
+
+
+MANTUA_1609_SUN = BodyPosition("Sun", _sign(2, 22, 17), 0.0)
+MANTUA_1609_MARS = BodyPosition("Mars", _sign(3, 18, 21), _dm(0, 16))
+MANTUA_1609_SUN_PRINTED = BodyPosition("Sun", _sign(2, 22, 17), 0.0, ra_deg=_dm(81, 35), dec_deg=_dm(23, 18))
+MANTUA_1609_MARS_PRINTED = BodyPosition("Mars", _sign(3, 18, 21), _dm(0, 16), ra_deg=_dm(109, 55), dec_deg=_dm(22, 36))
+
+
+# --- Cursino Francobacci (1675), Additamenta to Placidus's Physiomathematica -------------
+
+
+def panciroli_ctx() -> ChartContext:
+    """Francobacci (1675), Caput Ultimum (PDF pp. 346-347): Cardinal Panciroli, RAMC 305 deg 01'."""
+    return ChartContext(ramc_deg=_dm(305, 1), lat_deg=42.0, eps_deg=_RUDOLPHINE_EPS, label="Card. Panciroli (Francobacci 1675)")
+
+
+def _dec_for_dsa(dsa_deg: float, lat_deg: float) -> float:
+    return math.degrees(math.atan(math.sin(math.radians(dsa_deg - 90.0)) / math.tan(math.radians(lat_deg))))
+
+
+_PANCIROLI_SUN = _spec("Sun", _dm(293, 41), _dec_for_dsa(_dm(68, 58), 42.0))
+_PANCIROLI_MARS = _spec("Mars", _dm(183, 7), _dec_for_dsa(_dm(91, 13), 42.0))
+
+
+def _franc_panciroli_rapt_sq(idx: int) -> float:
+    hits = [h for h in rapt_aspect_hits(_PANCIROLI_SUN, _PANCIROLI_MARS, 90.0, panciroli_ctx(), signed=True) if 40.0 < h.arc_deg < 80.0]
+    return hits[idx].arc_deg
+
+
+def francobacci_1625_ctx() -> ChartContext:
+    """Francobacci (1675), Additamenta (PDF pp. 351-369): 22 July 1625, Rome (phi 42 deg), RAMC 278 deg 36'."""
+    return ChartContext(ramc_deg=_dm(278, 36), lat_deg=42.0, eps_deg=_RUDOLPHINE_EPS, label="Rome 1625 (Francobacci 1675)")
+
+
+#: Francobacci's printed speculum for the 22 July 1625 nativity (PDF pp. 351-352, S.=North, M.=South).
+FRANCOBACCI_1625_SPECULUM: dict[str, BodyPosition] = {
+    "Saturn": _spec("Saturn", _dm(153, 47, 30), _dm(12, 34)),
+    "Jupiter": _spec("Jupiter", _dm(177, 22), _dm(2, 45)),
+    "Mars": _spec("Mars", _dm(1, 52, 40), -_dm(4, 5)),
+    "Sun": _spec("Sun", _dm(122, 8), _dm(20, 14)),
+    "Venus": _spec("Venus", _dm(107, 16), _dm(16, 1)),
+    "Mercury": _spec("Mercury", _dm(101, 35, 40), _dm(20, 20)),
+    "Moon": _spec("Moon", _dm(344, 30), -_dm(6, 48)),
+}
+
+
+def _franc_eq3(mid_name: str, f1_name: str, f2_name: str, immobile: str, approx_deg: float) -> float:
+    sp = FRANCOBACCI_1625_SPECULUM
+    hits = mundane_equidistance_hits(sp[mid_name], sp[f1_name], sp[f2_name], francobacci_1625_ctx(), immobile=immobile)
+    return min(hits, key=lambda h: abs(h.arc_deg - approx_deg)).arc_deg
 
 
 PD_BENCHMARKS: tuple[PDBenchmark, ...] = (
@@ -1822,6 +2339,249 @@ PD_BENCHMARKS: tuple[PDBenchmark, ...] = (
         8.0 / 60.0,
         lambda: _crom_sun_zodiacal(_sign(1, 29, 52)),
     ),
+    PDBenchmark(
+        "partridge_twilight_52_10tau_18",
+        "Partridge 1790, Table of Twilight",
+        "PDF p. 96",
+        "Crepusculine twilight arc at lat 52 deg, 10 deg Taurus, 18 deg depression: 39 deg 20'",
+        _dm(39, 20),
+        3.0 / 60.0,
+        lambda: _partridge_twilight_table(_sign(1, 10), 52.0, 18.0),
+    ),
+    PDBenchmark(
+        "partridge_twilight_55_0lib_18",
+        "Partridge 1790, Table of Twilight",
+        "PDF p. 99",
+        "Crepusculine twilight arc at lat 55 deg, 0 deg Libra, 18 deg depression: 32 deg 36'",
+        _dm(32, 36),
+        2.0 / 60.0,
+        lambda: _partridge_twilight_table(_sign(6, 0), 55.0, 18.0),
+    ),
+    PDBenchmark(
+        "partridge_cromwell_asc_conj_sun",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 193",
+        "Ascendant conjunction Sun (52 deg horizon table frame, matching ASC 26 deg 19' Cap): 52 deg 09'",
+        _dm(52, 9),
+        4.0 / 60.0,
+        lambda: direction_arc(angle("ASC"), _crom("Sun"), cromwell_horizon_ctx(), PoleSystem.CARDINAL),
+    ),
+    PDBenchmark(
+        "partridge_crepusculine_sun_sextile_mars",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 187",
+        "Sun to sextile of Mars in Zodiac in Par of Twilight (10 deg 25' Gem, continual twilight): 17 deg 43'",
+        _dm(17, 43),
+        5.0 / 60.0,
+        lambda: _crom_sun_crepusculine(_sign(2, 10, 25)),
+    ),
+    PDBenchmark(
+        "partridge_crepusculine_sun_trine_saturn",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 187",
+        "Sun to trine of Saturn in Zodiac by Corpusculine Arc (11 deg 47' Gem): 18 deg 51'",
+        _dm(18, 51),
+        5.0 / 60.0,
+        lambda: _crom_sun_crepusculine(_sign(2, 11, 47)),
+    ),
+    PDBenchmark(
+        "partridge_crepusculine_sun_sq_moon",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 187",
+        "Sun to square of Moon in Zodiac by Corpusculane Arc (14 deg 36' Gem): 21 deg 16'",
+        _dm(21, 16),
+        5.0 / 60.0,
+        lambda: _crom_sun_crepusculine(_sign(2, 14, 36)),
+    ),
+    PDBenchmark(
+        "partridge_crepusculine_sun_sq_mars",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 191",
+        "Sun to square of Mars in Zodiac by Corpusculine (10 deg 25' Cnc): 48 deg 27'",
+        _dm(48, 27),
+        5.0 / 60.0,
+        lambda: _crom_sun_crepusculine(_sign(3, 10, 25)),
+    ),
+    PDBenchmark(
+        "partridge_crepusculine_sun_sq_saturn",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 191",
+        "Sun to square of Saturn in Zodiac by Corpusculine (11 deg 47' Cnc): 50 deg 08'",
+        _dm(50, 8),
+        5.0 / 60.0,
+        lambda: _crom_sun_crepusculine(_sign(3, 11, 47)),
+    ),
+    PDBenchmark(
+        "partridge_moon_parallel_saturn_conv",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 193",
+        "Moon to Mundane Parallel of Saturn, Converse Motion (horizon contraparallel, Sat dec 2 deg 00' S): 62 deg 51'",
+        _dm(62, 51),
+        4.0 / 60.0,
+        lambda: mundane_parallel_arc(_crom("Moon"), _crom("Saturn"), cromwell_ctx(), DirectionMotion.CONVERSE_TRUE, contra=True),
+    ),
+    PDBenchmark(
+        "partridge_rapt_moon_saturn_horizon",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 189",
+        "Moon to Parallel of Saturn by Rapt Motion (contraparallel about DSC, true south dec): 31 deg 39'",
+        _dm(31, 39),
+        13.0 / 60.0,
+        _crom_rapt_moon_sat_contra,
+    ),
+    PDBenchmark(
+        "partridge_rapt_moon_venus_meridian",
+        "Partridge 1790, Table of Directions",
+        "PDF p. 191",
+        "Moon to Rapt Parallel of Venus (parallel about IC): 44 deg 40'",
+        _dm(44, 40),
+        12.0 / 60.0,
+        _crom_rapt_moon_ven_par,
+    ),
+    PDBenchmark(
+        "cardano1578_ptolemy_dsc",
+        "Cardano 1578, In Cl. Ptolemaei Quadripartitum III.10 (with Dasypodius Scholia)",
+        "PDF p. 393 (book p. 375)",
+        "Ptolemy's 14h clima benchmark: 0 deg Aries setting (DSC) to 0 deg Gemini: 70 deg 32'",
+        _dm(70, 32),
+        15.0 / 60.0,
+        lambda: _cardano_ptolemy_iii10(90.0),
+    ),
+    PDBenchmark(
+        "cardano1578_ptolemy_3h_west",
+        "Cardano 1578, In Cl. Ptolemaei Quadripartitum III.10",
+        "PDF p. 393 (book p. 375)",
+        "Ptolemy's 14h clima benchmark: 0 deg Aries 3 temporal hours west of MC to 0 deg Gemini: 64 deg 24'",
+        _dm(64, 24),
+        25.0 / 60.0,
+        lambda: _cardano_ptolemy_iii10(45.0),
+    ),
+    PDBenchmark(
+        "cardano1578_moon_jup_semi_arc",
+        "Cardano 1578, In Cl. Ptolemaei Quadripartitum III.10",
+        "PDF pp. 383-384 (book pp. 365-366)",
+        "8th geniture (phi 44 deg 20', Alfonsine eps): Moon (12 Pis) to Jupiter (4 Tau) by Ptolemy semi-arc: 35 deg 28'",
+        _dm(35, 28),
+        5.0 / 60.0,
+        _cardano_moon_jup_semi_arc,
+    ),
+    PDBenchmark(
+        "cardano1578_moon_jup_regio_pole",
+        "Cardano 1578, In Cl. Ptolemaei Quadripartitum III.10",
+        "PDF p. 384 (book p. 366)",
+        "8th geniture: Regiomontanus pole of Moon's circle of position (53 deg 23' east of MC): 40 deg 10'",
+        _dm(40, 10),
+        10.0 / 60.0,
+        _cardano_moon_regio_pole,
+    ),
+    PDBenchmark(
+        "placidus1675_mantua_sun_ra",
+        "Placidus de Titis, Physiomathematica (Milan 1675), Book III Cap. XVIII",
+        "PDF pp. 325-326 (book pp. 313-314)",
+        "Mantua 13 June 1609 (RAMC 79 deg 07', phi 45 deg): Sun 22 deg 17' Gem right ascension 81 deg 35'",
+        _dm(81, 35),
+        3.0 / 60.0,
+        lambda: equatorial_of(MANTUA_1609_SUN, mantua_1609_ctx())[0],
+    ),
+    PDBenchmark(
+        "placidus1675_mantua_mars_ra",
+        "Placidus 1675, Book III Cap. XVIII",
+        "PDF pp. 325-326 (book pp. 313-314)",
+        "Mantua 13 June 1609: Mars 18 deg 21' Cnc, lat 0 deg 16' N right ascension 109 deg 55'",
+        _dm(109, 55),
+        3.0 / 60.0,
+        lambda: equatorial_of(MANTUA_1609_MARS, mantua_1609_ctx())[0],
+    ),
+    PDBenchmark(
+        "placidus1675_mantua_sun_par_mars",
+        "Placidus 1675, Book III Cap. XVIII",
+        "PDF p. 326 (book p. 314)",
+        "Mantua 13 June 1609: Sun to Mundane Parallel of Mars (direct, about MC): 33 deg 16'",
+        _dm(33, 16),
+        3.0 / 60.0,
+        lambda: mundane_parallel_arc(MANTUA_1609_SUN_PRINTED, MANTUA_1609_MARS_PRINTED, mantua_1609_ctx()),
+    ),
+    PDBenchmark(
+        "francobacci1675_panciroli_rapt_sq_1",
+        "Francobacci, Additamenta to Placidus Physiomathematica (1675), Caput Ultimum",
+        "PDF p. 346 (book p. 6)",
+        "Card. Panciroli: rapt mundane square of Sun and Mars above horizon (before sunset): 55 deg 56'",
+        _dm(55, 56),
+        7.0 / 60.0,
+        lambda: _franc_panciroli_rapt_sq(0),
+    ),
+    PDBenchmark(
+        "francobacci1675_panciroli_rapt_sq_2",
+        "Francobacci 1675, Additamenta, Caput Ultimum",
+        "PDF p. 347 (book p. 7)",
+        "Card. Panciroli: same Sun-Mars rapt mundane square re-formed after sunset (nocturnal arc): 59 deg 57'",
+        _dm(59, 57),
+        3.0 / 60.0,
+        lambda: _franc_panciroli_rapt_sq(1),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_sun_sat_jup",
+        "Francobacci 1675, Additamenta, Cap. VII §1",
+        "PDF p. 363 (book p. 23)",
+        "Rome 1625 (phi 42 deg, RAMC 278 deg 36'): Sun immobile equidistant between mobile Sat & Jup: 38 deg 46'",
+        _dm(38, 46),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Sun", "Saturn", "Jupiter", "mid", 38.77),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_sun_ven_jup",
+        "Francobacci 1675, Additamenta, Cap. VII §2",
+        "PDF p. 363 (book p. 23)",
+        "Rome 1625: Sun immobile equidistant between mobile Ven & Jup: 14 deg 05'",
+        _dm(14, 5),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Sun", "Venus", "Jupiter", "mid", 14.08),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_mer_sun_ven",
+        "Francobacci 1675, Additamenta, Cap. VII §4",
+        "PDF p. 365 (book p. 25)",
+        "Rome 1625: Mercury immobile, mobile Sun equidistant between Mer & mobile Ven: 33 deg 54'",
+        _dm(33, 54),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Sun", "Mercury", "Venus", "flank1", 33.90),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_ven_sun_mer",
+        "Francobacci 1675, Additamenta, Cap. VII §5",
+        "PDF p. 366 (book p. 26)",
+        "Rome 1625: Venus immobile, mobile Sun equidistant between Ven & mobile Mer: 35 deg 56'",
+        _dm(35, 56),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Sun", "Venus", "Mercury", "flank1", 35.93),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_mar_sun_jup",
+        "Francobacci 1675, Additamenta, Cap. VII §6",
+        "PDF p. 367 (book p. 27)",
+        "Rome 1625: Mars immobile (diurnal), mobile Sun equidistant between Mars & mobile Jup (nocturnal): 47 deg 28'",
+        _dm(47, 28),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Sun", "Mars", "Jupiter", "flank1", 47.47),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_moo_mar_mer",
+        "Francobacci 1675, Additamenta, Cap. VII §6",
+        "PDF p. 367 (book p. 27)",
+        "Rome 1625: Moon immobile (diurnal) equidistant between mobile Mars (diurnal) & Mer (nocturnal): 55 deg 41'",
+        _dm(55, 41),
+        3.0 / 60.0,
+        lambda: _franc_eq3("Moon", "Mars", "Mercury", "mid", 55.68),
+    ),
+    PDBenchmark(
+        "francobacci1675_rome_moo_mer_jup",
+        "Francobacci 1675, Additamenta, Cap. VII §7",
+        "PDF pp. 368-369 (book pp. 28-29)",
+        "Rome 1625: Moon immobile equidistant between mobile Mer & Jup (Mer crosses ASC at 73 deg 30'): 145 deg 51'",
+        _dm(145, 51),
+        4.0 / 60.0,
+        lambda: _franc_eq3("Moon", "Mercury", "Jupiter", "mid", 145.85),
+    ),
 )
 
 #: Printed arcs the engine does not reproduce within a few minutes (kept visible, not hidden).
@@ -1829,17 +2589,19 @@ PD_OPEN_DISCREPANCIES: tuple[dict, ...] = (
     {
         "id": "partridge_sun_rapt_parallel_jupiter",
         "source": "Partridge 1790, PDF p. 187",
-        "printed": "19 deg 27'",
-        "engine": "proportional rapt parallel about the IC, 18 deg 55'",
-        "note": "would need Jupiter NSA 55 deg 48' or Sun NSA 70 deg 14'; unexplained",
+        "printed": "19 deg 27' (age 18y 9m)",
+        "engine": "proportional rapt parallel about the IC: 18 deg 55' (with lat), 19 deg 05' (no-lat RA/Dec)",
+        "note": "even using ecliptic no-latitude Jupiter (RA 106 deg 27', Dec 22 deg 40') leaves a 22' gap "
+        "(32' with latitude); printed age 18y 9m aligns with ~18 deg 55' under solar RA rate",
     },
     {
-        "id": "partridge_moon_parallel_saturn_dd_vs_conv",
-        "source": "Partridge 1790, PDF pp. 185-193",
-        "printed": "D.D. 62 deg 18', Conv 62 deg 51'",
-        "engine": "mundane parallel about the horizon with Saturn taken south (RA 191 deg 55', DSA 86 deg 57'): "
-        "D.D. 62 deg 53', converse 62 deg 26'",
-        "note": "the printed labels appear swapped; Saturn's printed semi-arcs contradict its south declination",
+        "id": "partridge_moon_parallel_saturn_dd",
+        "source": "Partridge 1790, PDF pp. 183, 193",
+        "printed": "D.D. 62 deg 18' (Conv 62 deg 51' is now resolved at 62 deg 49')",
+        "engine": "horizon contraparallel D.D. with true south Saturn (Dec -2 deg 00', NSA 92 deg 36'): 63 deg 23'; "
+        "substituting speculum's misprinted NSA 87 deg 24' gives 62 deg 10'",
+        "note": "Partridge's p. 183 speculum inverted Saturn's DSA/NSA columns (92 deg 36' / 87 deg 24') by treating "
+        "Dec 2 deg 00' S as north; Conv uses Moon's NSA and matches 62 deg 51' to -2', while D.D. reflects the misprinted NSA",
     },
     {
         "id": "regio1559_exact_chain",

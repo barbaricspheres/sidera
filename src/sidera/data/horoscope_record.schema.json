@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidera.invalid/schema/horoscope_record.schema.json",
+  "title": "Sidera historical horoscope record",
+  "description": "One historical chart (nativity, ingress, conjunction, foundation, or ephemeris reference). Every numeric position carries its own provenance: printed_transcription (read from a public-domain scan), published_transcription (carried from a cited modern edition or study), derived (computed from other attested numbers, e.g. ASC from a printed RAMC), or modern_reference (a modern computed value used as a control). Validated by sidera.corpus with a pure-Python subset validator (no jsonschema dependency).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "tradition",
+    "category",
+    "julian_day_ut",
+    "date_precision",
+    "date_display",
+    "calendar",
+    "place",
+    "numeral_script",
+    "zodiac_frame",
+    "positions_status",
+    "angles",
+    "planets",
+    "primary_source",
+    "philological_note"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 3},
+    "title": {"type": "string", "minLength": 3},
+    "tradition": {"enum": ["hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin"]},
+    "category": {"enum": ["nativity", "mundane_ingress", "conjunction", "foundation", "ephemeris_reference"]},
+    "julian_day_ut": {"type": ["number", "null"], "minimum": 1000000.0, "maximum": 2500000.0},
+    "date_precision": {"enum": ["minute", "hour", "day", "month", "year", "undated"]},
+    "time_basis": {"type": "string"},
+    "date_display": {"type": "string", "minLength": 3},
+    "calendar": {"enum": ["julian", "gregorian", "julian_proleptic", "egyptian_civil", "byzantine_am", "yazdijird", "undated"]},
+    "place": {
+      "type": "object",
+      "required": ["name", "lat_deg", "lon_deg"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 2},
+        "lat_deg": {"type": ["number", "null"], "minimum": -90.0, "maximum": 90.0},
+        "lon_deg": {"type": ["number", "null"], "minimum": -180.0, "maximum": 180.0},
+        "note": {"type": "string"}
+      }
+    },
+    "numeral_script": {"enum": ["greek", "latin", "arabic"]},
+    "zodiac_frame": {"enum": ["tropical", "sidereal_babylonian", "sidereal_sasanian", "unknown"]},
+    "obliquity_deg": {"type": "number", "minimum": 22.0, "maximum": 25.0},
+    "ramc_deg": {"type": "number", "minimum": 0.0, "maximum": 360.0},
+    "house_system_claimed": {"type": "string"},
+    "positions_status": {"enum": ["full_text", "partial_text", "angles_only", "header_only", "modern_reference"]},
+    "angles": {
+      "type": "object",
+      "required": ["asc", "mc"],
+      "additionalProperties": false,
+      "properties": {
+        "asc": {"anyOf": [{"$ref": "#/$defs/position"}, {"type": "null"}]},
+        "mc": {"anyOf": [{"$ref": "#/$defs/position"}, {"type": "null"}]}
+      }
+    },
+    "house_cusps": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^([1-9]|1[0-2])$": {"$ref": "#/$defs/position"}}
+    },
+    "planets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Sun": {"$ref": "#/$defs/position"},
+        "Moon": {"$ref": "#/$defs/position"},
+        "Mercury": {"$ref": "#/$defs/position"},
+        "Venus": {"$ref": "#/$defs/position"},
+        "Mars": {"$ref": "#/$defs/position"},
+        "Jupiter": {"$ref": "#/$defs/position"},
+        "Saturn": {"$ref": "#/$defs/position"},
+        "AscendingNode": {"$ref": "#/$defs/position"}
+      }
+    },
+    "primary_source": {
+      "type": "object",
+      "required": ["author", "work", "edition", "year", "page"],
+      "additionalProperties": false,
+      "properties": {
+        "author": {"type": "string", "minLength": 2},
+        "work": {"type": "string", "minLength": 2},
+        "edition": {"type": "string", "minLength": 2},
+        "manuscript": {"type": "string"},
+        "year": {"type": "string", "minLength": 2},
+        "page": {"type": "string", "minLength": 1}
+      }
+    },
+    "secondary_source": {"type": "string"},
+    "transcription_status": {"enum": ["verified_against_scan", "provisional", "carried_from_sidera_module", "not_applicable"]},
+    "philological_note": {"type": "string", "minLength": 10},
+    "open_questions": {"type": "array", "items": {"type": "string", "minLength": 3}}
+  },
+  "$defs": {
+    "position": {
+      "type": "object",
+      "required": ["text", "lon_deg", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "lon_deg": {"type": "number", "minimum": 0.0, "maximum": 360.0},
+        "basis": {"enum": ["printed_transcription", "published_transcription", "derived", "modern_reference"]},
+        "confidence": {"enum": ["sure", "unsure"]},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

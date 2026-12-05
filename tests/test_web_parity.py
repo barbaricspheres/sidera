@@ -1,8 +1,9 @@
-"""Cross-language numerical parity, DOM/XSS safety, and CLI ergonomics tests for Sidera v0.2."""
+"""Cross-language numerical parity, DOM/XSS safety, modular file:// web layout, and CLI tests for Sidera (v0.2-v0.5)."""
 
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -89,18 +90,84 @@ from sidera.zij import (
     zij_solar_equation,
     zij_solar_position,
 )
+from sidera.core import mean_obliquity
+from sidera.courts import (
+    COSMOLOGICAL_MODELS,
+    CRISIS_STATIONS,
+    CHALDEAN_ORDER,
+    DAY_RULERS,
+    WEEKDAYS,
+    annual_stellar_parallax_bound,
+    civil_weekday,
+    comet_parallax_sphere_test,
+    compare_cosmological_distances,
+    compute_decumbiture_crises,
+    distance_from_parallax_re,
+    jd_from_local_mean_time,
+    mars_sun_orbit_intersection,
+    moon_aspects,
+    planetary_hour_table,
+    planetary_hours_at,
+    ptolemaic_shell_at,
+    ptolemaic_sphere_contiguity,
+    sun_horizon_crossings,
+    tychonic_geocentric_range_au,
+    weekday_index,
+)
+from sidera.ephem import julday, planet_state
+from sidera.phasis import (
+    ALMAGEST_EPOCH_JD,
+    GOAL_YEAR_PERIODS,
+    MEAN_SIDEREAL_DAYS,
+    MEAN_SYNODIC_DAYS,
+    _STAR_ROWS,
+    almagest_offset_audit,
+    angle_ramcs,
+    arcus_visionis,
+    compute_star_parans,
+    find_heliacal_events_in_year,
+    gaurico_precession_1530,
+    get_star,
+    precess_equatorial_from_j2000,
+    precess_star_to_jd,
+    semi_arc_deg,
+    star_lon_at_year,
+    goal_year_span_days,
+)
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-HTML_PATH = REPO_ROOT / "web" / "index.html"
+WEB_DIR = REPO_ROOT / "web"
+HTML_PATH = WEB_DIR / "index.html"
+CSS_PATH = WEB_DIR / "css" / "sidera.css"
+# Classic (non-module) scripts, in the order index.html loads them; file:// safe, no bundler.
+JS_FILES = ("sidera-math.js", "sidera-svg.js", "sidera-presets.js", "sidera-app.js")
+APP_MARKER = "/* --- TAB SWITCHING & INIT --- */"
+
+
+def _read_js(name: str) -> str:
+    return (WEB_DIR / "js" / name).read_text(encoding="utf-8")
+
+
+def _load_full_js() -> str:
+    """Every web/js file concatenated in load order (router and DOM wiring included)."""
+    return "\n".join(_read_js(name) for name in JS_FILES)
 
 
 def _load_pure_js() -> tuple[str, str]:
+    """(static bundle, pure JS).
+
+    The static bundle is ``index.html`` + ``css/sidera.css`` (the markup and styles a scholar opens over file://).
+    The pure JS is ``sidera-math.js`` + ``sidera-svg.js`` + ``sidera-presets.js`` + the handler half of
+    ``sidera-app.js`` above the TAB SWITCHING marker: everything callable under a minimal Node DOM mock.
+    """
     html = HTML_PATH.read_text(encoding="utf-8")
-    match = re.search(r"<script>([\s\S]*?)</script>", html)
-    assert match is not None, "Expected inline <script> block in web/index.html"
-    full_js = match.group(1)
-    pure_js = full_js.split("/* --- TAB SWITCHING & INIT --- */")[0]
-    return html, pure_js
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", html), "index.html must not carry inline script bodies"
+    assert 'type="module"' not in html, "ES modules fail over file:// (CORS); use classic scripts"
+    css = CSS_PATH.read_text(encoding="utf-8")
+    app = _read_js("sidera-app.js")
+    assert APP_MARKER in app
+    pure_js = "\n".join([_read_js("sidera-math.js"), _read_js("sidera-svg.js"), _read_js("sidera-presets.js"), app.split(APP_MARKER)[0]])
+    return html + "\n" + css, pure_js
 
 
 def _run_node_json(js_code: str) -> dict:
@@ -410,7 +477,7 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
     html, pure_js = _load_pure_js()
 
     # Static offline-integrity, security, and layout checks
-    assert "v0.4" in html
+    assert "v1.0-rc1" in html
     assert "Verification Notes (BRD &amp; PE)" in html
     assert 'href="greek_latin_notes.html"' in html
     assert 'id="tab-home"' in html
@@ -571,12 +638,12 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
     assert "lix" in res["pal59"]
 
     # Verify full inline <script> (including UI router & URL query parser) parses cleanly in Node
-    full_script = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+    full_script = _load_full_js()
     subprocess.run(["node", "--check"], input=full_script, check=True, capture_output=True, text=True)
 
 
 def test_package_version_and_exports_complete():
-    assert re.match(r"^0\.[3-5]\.\d+(-dev)?$", sidera.__version__)
+    assert re.match(r"^(0\.[3-9]|1\.\d+)\.\d+((a|b|rc)\d+|-dev)?$", sidera.__version__)
     assert len(sidera.__all__) == len(set(sidera.__all__))
     for name in sidera.__all__:
         assert hasattr(sidera, name), f"__all__ symbol {name!r} missing from sidera"
@@ -958,8 +1025,9 @@ def test_browser_every_instrument_renders_copy_footnote_and_new_tools_resist_bad
     html_markup = re.sub(r"<script[\s\S]*?</script>", "", html, flags=re.I)
     assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", html_markup, re.I)
     assert not re.search(r"https?://", html)
-    full_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+    full_js = _load_full_js()
     assert "data-copy-footnote" in full_js and 'document.addEventListener("click"' in full_js
+    assert "[data-copy-latex]" in full_js and "[data-chart-aspects]" in full_js
     assert "Copy Footnote" in full_js
     assert not re.search(r"\bon[a-z]+\s*=", html_markup, re.I)
     # 2.2: no triage bar above the Overview; the tradition filter and 3-door overview remain
@@ -1078,6 +1146,7 @@ def test_browser_every_instrument_renders_copy_footnote_and_new_tools_resist_bad
         if key in ("glossary", "housesPolar"):
             continue
         assert "data-copy-footnote" in out_html and "Copy Footnote" in out_html, f"no Copy Footnote in {key}"
+        assert "data-copy-latex" in out_html and "Copy LaTeX" in out_html, f"no Copy LaTeX in {key}"
         assert out_html.count("footnote-text") == 1, key
     for key in ("housesPolar",):
         assert "Error:" in res["R"][key]
@@ -1496,3 +1565,785 @@ def test_browser_js_directions_ui_footnotes_presets_and_xss_resilience():
     for key, out_html in res["bad"].items():
         assert "Error:" in out_html, f"expected clean error in {key}"
         assert "data-copy-footnote" not in out_html, f"unexpected footnote on error in {key}"
+
+
+# ---------------------------------------------------------------------------
+# v1.0 modular web layout (Bottleneck 1): classic scripts, file:// safe, offline
+# ---------------------------------------------------------------------------
+
+_LOAD_ORDER_HARNESS = r"""
+const fs = require("fs"); const vm = require("vm"); const path = require("path");
+const dir = process.argv[1]; const files = JSON.parse(process.argv[2]); const query = process.argv[3] || "";
+const defaults = JSON.parse(process.argv[4] || "{}");
+function mkEl() {
+  return { value: "", innerHTML: "", textContent: "", style: {}, dataset: {}, hidden: false,
+    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {}, setAttribute() {}, getAttribute() { return null; }, removeAttribute() {},
+    querySelector() { return null; }, querySelectorAll() { return []; }, closest() { return null; },
+    appendChild() {}, focus() {}, scrollIntoView() {} };
+}
+const els = {};
+global.document = { getElementById: id => (els[id] = els[id] || Object.assign(mkEl(), { value: defaults[id] ?? "" })),
+  querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, createElement: () => mkEl(), body: mkEl() };
+global.window = { location: { search: query, pathname: "/index.html", hash: "" }, history: { replaceState() {} },
+  addEventListener() {}, scrollTo() {} };
+global.navigator = {};
+for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(dir, f), "utf8"), { filename: f });
+console.log(JSON.stringify({ ok: true, tab: CURRENT_TAB, focus: CURRENT_FOCUS, lens: CURRENT_LENS,
+  starOptions: (els["ph-star"] || {}).innerHTML || "", phStar: (els["ph-star-out"] || {}).innerHTML || "",
+  ctHr: (els["ct-hr-out"] || {}).innerHTML || "", ctCos: (els["ct-cos-out"] || {}).innerHTML || "" }));
+"""
+
+
+def _form_defaults(html: str) -> dict:
+    """Initial control values exactly as index.html declares them (inputs, textareas, selected options)."""
+    vals: dict[str, str] = {}
+    for m in re.finditer(r"<input\b([^>]*)>", html):
+        attrs = m.group(1)
+        idm = re.search(r'\bid="([^"]+)"', attrs)
+        if idm:
+            vm_ = re.search(r'\bvalue="([^"]*)"', attrs)
+            vals[idm.group(1)] = vm_.group(1) if vm_ else ""
+    for m in re.finditer(r'<textarea\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)</textarea>', html):
+        vals[m.group(1)] = m.group(2)
+    for m in re.finditer(r'<select\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)</select>', html):
+        opts = re.findall(r'<option\b([^>]*)>([^<]*)</option>', m.group(2))
+        pick = next((o for o in opts if "selected" in o[0]), opts[0] if opts else None)
+        if pick is not None:
+            vm_ = re.search(r'value="([^"]*)"', pick[0])
+            vals[m.group(1)] = vm_.group(1) if vm_ else pick[1]
+    return vals
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_web_is_modular_classic_script_file_url_safe_and_offline():
+    html = HTML_PATH.read_text(encoding="utf-8")
+    css = CSS_PATH.read_text(encoding="utf-8")
+    # Layout: one stylesheet link and four ordered classic scripts; no modules, no inline script or style bodies
+    assert '<link rel="stylesheet" href="css/sidera.css">' in html
+    srcs = re.findall(r'<script src="js/([a-z-]+\.js)"></script>', html)
+    assert tuple(srcs) == JS_FILES, srcs
+    assert "<script>" not in html and "<style>" not in html and 'type="module"' not in html
+    assert not re.search(r"^\s*(import|export)\s", _load_full_js(), re.M), "ES module syntax breaks file:// loading"
+    n_lines = len(html.splitlines())
+    assert n_lines < 800, f"index.html exceeds 800-line modular cap ({n_lines} lines)"
+    assert len(re.findall(r'\sstyle="', html)) == 0, "presentation belongs in css/sidera.css (zero inline style=)"
+    assert "v1.0-rc1" in _read_js("sidera-app.js") and "v1.0-rc1" in _read_js("sidera-math.js")
+    # UX guarantees carried by the stylesheet
+    assert "@media (prefers-color-scheme: dark)" in css and ".table-wrap" in css and "flex-wrap: wrap" in css
+    assert "@media print" in css
+    # Offline integrity and no inline handlers anywhere under web/
+    for f in [HTML_PATH, CSS_PATH] + [WEB_DIR / "js" / name for name in JS_FILES]:
+        text = f.read_text(encoding="utf-8")
+        assert not re.search(r"https?://", text), f"network URL in {f.name}"
+        assert "fetch(" not in text and "XMLHttpRequest" not in text, f"network call in {f.name}"
+    assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", html, re.I)
+    # Every JS file parses on its own
+    for name in JS_FILES:
+        subprocess.run(["node", "--check", str(WEB_DIR / "js" / name)], check=True, capture_output=True, text=True)
+    # Browser-faithful load: each file runs as its own classic script against one shared global (as over file://),
+    # so a load-time reference to a later file fails here even though plain concatenation would hoist it.
+    for query in ("", "?tool=phasis&focus=1", "?tool=courts&tradition=greek", "?tool=bogus&tradition=xx"):
+        proc = subprocess.run(
+            ["node", "-e", _LOAD_ORDER_HARNESS, str(WEB_DIR / "js"), json.dumps(list(JS_FILES)), query,
+             json.dumps(_form_defaults(html))],
+            check=True, capture_output=True, text=True,
+        )
+        out = json.loads(proc.stdout.strip())
+        assert out["ok"] is True
+        if "phasis" in query:
+            assert out["tab"] == "phasis" and out["focus"] is True
+            assert out["starOptions"].count("<option") == 30
+            assert "Regulus" in out["phStar"] and "data-copy-latex" in out["phStar"]
+        if "courts" in query:
+            assert out["tab"] == "courts" and out["lens"] == "greek"
+            assert "data-copy-footnote" in out["ctHr"] and "data-copy-latex" in out["ctCos"]
+        if "bogus" in query:
+            assert out["tab"] == "home" and out["lens"] == "all"
+    # The two v0.5 instruments are first-class tabs with lens, overview door and deep-link target
+    assert re.search(r'data-tab="phasis" data-traditions="greek,persian"', html)
+    assert re.search(r'data-tab="courts" data-traditions="greek"', html)
+    for tool in ("phasis", "courts"):
+        assert f'data-open-tool="{tool}"' in html and f'id="tab-{tool}"' in html
+
+
+# ---------------------------------------------------------------------------
+# v1.0 SVG anti-collision fan-out (Bottleneck 4): stelliums never overlap
+# ---------------------------------------------------------------------------
+
+STELLIUM_CASES = {
+    # 5 planets inside 6 degrees of Scorpio
+    "scorpio5": [("Sun", 221.0), ("Mercury", 222.5), ("Venus", 223.0), ("Mars", 224.2), ("Saturn", 226.9), ("Moon", 40.0), ("Jupiter", 120.0)],
+    # Tarutius, Horoscope of Rome (754 BCE): four planets at exactly 15 Scorpio, Ascendant there too
+    "tarutius": [("Sun", 45.0), ("Moon", 195.0), ("Mercury", 225.0), ("Venus", 225.0), ("Mars", 225.0), ("Jupiter", 345.0), ("Saturn", 225.0)],
+    # all seven inside 15 degrees, straddling 0 Aries
+    "seven_across_aries": [("Sun", 352.0), ("Moon", 354.5), ("Mercury", 357.0), ("Venus", 359.5), ("Mars", 1.0), ("Jupiter", 3.5), ("Saturn", 6.0)],
+    # 1504 Cancer conjunction cluster
+    "cancer1504": [("Sun", 72.4), ("Moon", 95.0), ("Mercury", 60.2), ("Venus", 98.1), ("Mars", 96.0), ("Jupiter", 96.9), ("Saturn", 97.6)],
+}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_svg_anti_collision_fan_out_never_overlaps_stellium_labels():
+    _, pure_js = _load_pure_js()
+    harness = (
+        pure_js
+        + f"""
+        const cases = {json.dumps(STELLIUM_CASES)};
+        const out = {{}};
+        const pts = (svg, cls) => [...svg.matchAll(new RegExp('<text class="' + cls + '" x="([-0-9.]+)" y="([-0-9.]+)"', "g"))].map(m => [Number(m[1]), Number(m[2])]);
+        for (const [key, rows] of Object.entries(cases)) {{
+          const planets = rows.map(([name, lon]) => ({{ name, lon }}));
+          const asc = key === "tarutius" ? 225.0 : 200.0;
+          const o = {{ asc, planets, aspects: true }};
+          const wheel = renderChartSvg({{ ...o, style: "wheel" }});
+          const square = renderChartSvg({{ ...o, style: "square" }});
+          const layout = chartWheelLayout(o, chartPlanets(planets));
+          out[key] = {{
+            disp: chartFanOutAngles(rows.map(r => r[1]), 8),
+            glyphs: pts(wheel, "t-planet"), degs: pts(wheel, "t-deg"),
+            squareGlyphs: pts(square, "t-planet(?: t-planet-sm)?"),
+            shifted: layout.filter(L => L.shifted).length,
+            leads: (wheel.match(/class="c-lead"/g) || []).length,
+            chords: (wheel.match(/class="c-asp-/g) || []).length,
+            hiddenChords: renderChartSvg({{ ...o, aspects: false }}).includes('class="c-aspects" display="none"'),
+            wheel, square,
+          }};
+        }}
+        out.edge = {{ empty: chartFanOutAngles([]), one: chartFanOutAngles([123.4]),
+                      crowd: chartFanOutAngles(Array.from({{ length: 60 }}, () => 10.0), 8) }};
+        console.log(JSON.stringify(out));
+        """
+    )
+    js = _run_node_json(harness)
+
+    def min_pair(points):
+        best = 1e9
+        for i in range(len(points)):
+            for j in range(i + 1, len(points)):
+                best = min(best, ((points[i][0] - points[j][0]) ** 2 + (points[i][1] - points[j][1]) ** 2) ** 0.5)
+        return best
+
+    for key, rows in STELLIUM_CASES.items():
+        r = js[key]
+        lons = [lon for _, lon in rows]
+        disp = r["disp"]
+        # 1. circular separation >= 8 deg between every pair of display angles, across 0/360 too
+        for i in range(len(disp)):
+            for j in range(i + 1, len(disp)):
+                assert abs(signed_diff(disp[i], disp[j])) >= 8.0 - 1e-9, (key, i, j, disp)
+        # 2. zodiacal order preserved (cyclic order of display angles equals cyclic order of true longitudes)
+        order_true = sorted(range(len(lons)), key=lambda k: (lons[k], k))
+        order_disp = sorted(range(len(disp)), key=lambda k: disp[k])
+        rot = order_disp.index(order_true[0])
+        assert order_disp[rot:] + order_disp[:rot] == order_true, key
+        # 3. minimal displacement: a cluster of n stays within (n-1)/2 * 8 deg of its members
+        assert max(abs(signed_diff(d, t)) for d, t in zip(disp, lons)) <= 3 * 8.0 + 1e-9, key
+        # 4. pixel-level: no two planet glyphs or degree labels closer than 10 px, wheel and square
+        assert len(r["glyphs"]) == len(rows) and len(r["degs"]) == len(rows)
+        assert min_pair(r["glyphs"]) >= 10.0, (key, min_pair(r["glyphs"]))
+        assert min_pair(r["degs"]) >= 10.0, (key, min_pair(r["degs"]))
+        assert len(r["squareGlyphs"]) == len(rows)
+        assert min_pair(r["squareGlyphs"]) >= 10.0, (key, min_pair(r["squareGlyphs"]))
+        # 5. every displaced label is tied to its true degree by a leader line
+        assert r["leads"] == r["shifted"] and r["shifted"] >= 2, key
+        # 6. Ptolemaic aspect chords match an independent count; hidden unless requested
+        expected = sum(
+            1
+            for i in range(len(lons))
+            for j in range(i + 1, len(lons))
+            for ang in (60, 90, 120, 180)
+            if abs(abs(signed_diff(lons[i], lons[j])) - ang) <= 6.0
+        )
+        assert r["chords"] == expected, (key, r["chords"], expected)
+        assert r["hiddenChords"] is True or expected == 0
+        for svg in (r["wheel"], r["square"]):
+            assert "NaN" not in svg and "undefined" not in svg and not re.search(r"https?://", svg)
+    assert js["tarutius"]["shifted"] >= 4
+    assert js["edge"]["empty"] == [] and abs(js["edge"]["one"][0] - 123.4) < 1e-12
+    crowd = js["edge"]["crowd"]
+    assert len(crowd) == 60 and min(abs(signed_diff(crowd[i], crowd[(i + 1) % 60])) for i in range(60)) >= 6.0 - 1e-9
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_copy_latex_tables_escape_and_footnote():
+    _, pure_js = _load_pure_js()
+    harness = (
+        pure_js
+        + r"""
+        const rows = [["Body", "Lon. & Lat.", "Δ (arcmin)"], ["Sun", "12° Leo 30′", "−2.5 ± 0.1"], ["50% $x_1$ {a} #~^\\", "", ""]];
+        console.log(JSON.stringify({
+          tab: tableToLatexJS(rows), empty: tableToLatexJS([]),
+          full: resultLatexJS([rows], "Sidera v1.0-rc1, test & check 100%"),
+          fn: footnoteHtml("x <b>y</b>"),
+        }));
+        """
+    )
+    js = _run_node_json(harness)
+    tab = js["tab"]
+    assert tab.startswith("\\begin{tabular}{lll}") and tab.endswith("\\end{tabular}")
+    assert "\\toprule" in tab and "\\midrule" in tab and "\\bottomrule" in tab
+    assert "Lon. \\& Lat." in tab and "12\\textdegree{} Leo 30$'$" in tab and "$-$2.5 $\\pm$ 0.1" in tab
+    assert "50\\% \\$x\\_1\\$ \\{a\\} \\#\\textasciitilde{}\\textasciicircum{}\\textbackslash{}" in tab
+    assert js["empty"] == ""
+    assert "% Sidera v1.0-rc1" in js["full"]
+    assert "\\begin{table}[ht]" in js["full"] and "\\footnote{Sidera v1.0-rc1, test \\& check 100\\%}" in js["full"]
+    assert "data-copy-latex" in js["fn"] and "Copy LaTeX" in js["fn"] and "<b>" not in js["fn"]
+
+
+# ---------------------------------------------------------------------------
+# v0.5 browser instruments: tab-phasis and tab-courts (UI, XSS, footnotes)
+# ---------------------------------------------------------------------------
+
+PHASIS_COURTS_IDS = [
+    "ph-star", "ph-year", "ph-star-out", "ph-audit-out", "ph-hel-star", "ph-hel-year", "ph-hel-lat", "ph-hel-lon",
+    "ph-hel-av", "ph-hel-cal", "ph-hel-out", "ph-par-year", "ph-par-month", "ph-par-day", "ph-par-lat", "ph-par-orb",
+    "ph-par-planets", "ph-par-out", "ph-goal-body", "ph-goal-out",
+    "ct-hr-year", "ct-hr-month", "ct-hr-day", "ct-hr-hour", "ct-hr-lat", "ct-hr-lon", "ct-hr-h0", "ct-hr-cal", "ct-hr-out",
+    "ct-dec-year", "ct-dec-month", "ct-dec-day", "ct-dec-hour", "ct-dec-lat", "ct-dec-lon", "ct-dec-orb", "ct-dec-planets",
+    "ct-dec-out", "ct-cos-par", "ct-cos-kind", "ct-cos-star", "ct-cos-out",
+]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_browser_phasis_and_courts_tabs_render_footnotes_latex_and_resist_bad_input():
+    html, pure_js = _load_pure_js()
+    for pid in PHASIS_COURTS_IDS:
+        assert f'id="{pid}"' in html, f"missing control {pid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(PHASIS_COURTS_IDS)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        const payload = '<img src=x onerror="alert(1)">';
+        const R = {}, bad = {};
+        populateStarSelects(); R.options = E("ph-star").innerHTML;
+        set("ph-star", "Regulus"); set("ph-year", "1530"); runPhStar(); R.star = E("ph-star-out").innerHTML;
+        set("ph-star", "Achernar"); runPhStar(); R.achernar = E("ph-star-out").innerHTML;
+        runPhAudit(); R.audit = E("ph-audit-out").innerHTML;
+        loadPhPreset("heliacal", "sirius139"); R.sirius = E("ph-hel-out").innerHTML;
+        loadPhPreset("heliacal", "canopus1558"); R.canopus = E("ph-hel-out").innerHTML;
+        set("ph-par-year", "2000"); set("ph-par-month", "1"); set("ph-par-day", "1"); set("ph-par-lat", "40"); set("ph-par-orb", "1");
+        set("ph-par-planets", "Jupiter = 25° Aries 15'\\nSaturn = 10° Taurus 24'"); runPhParans(); R.parans = E("ph-par-out").innerHTML;
+        set("ph-goal-body", "all"); runPhGoal(); R.goal = E("ph-goal-out").innerHTML;
+        loadCtPreset("wolf1558"); R.wolf = E("ct-hr-out").innerHTML;
+        set("ct-hr-h0", "0"); runCtHours(); R.wolfGeom = E("ct-hr-out").innerHTML;
+        set("ct-dec-year", "1500"); set("ct-dec-month", "3"); set("ct-dec-day", "1"); set("ct-dec-hour", "9"); set("ct-dec-lat", "45.46");
+        set("ct-dec-lon", "9.19"); set("ct-dec-orb", "6"); set("ct-dec-planets", "Saturn = 5° Cancer\\nJupiter = 20° Leo");
+        runCtDecumbiture(); R.decumb = E("ct-dec-out").innerHTML;
+        set("ct-cos-par", "15"); set("ct-cos-kind", "upper"); set("ct-cos-star", "1"); runCtCosmology(); R.cosmo = E("ct-cos-out").innerHTML;
+        set("ct-cos-par", "60"); set("ct-cos-kind", "exact"); runCtCosmology(); R.cosmoSub = E("ct-cos-out").innerHTML;
+
+        set("ph-star", payload); runPhStar(); bad.star = E("ph-star-out").innerHTML;
+        set("ph-star", "Regulus"); set("ph-year", ""); runPhStar(); bad.starYear = E("ph-star-out").innerHTML;
+        set("ph-hel-star", "Sirius"); set("ph-hel-year", "139"); set("ph-hel-lat", "95"); runPhHeliacal(); bad.helLat = E("ph-hel-out").innerHTML;
+        set("ph-hel-lat", "29.85"); set("ph-hel-av", payload); runPhHeliacal(); bad.helAv = E("ph-hel-out").innerHTML;
+        set("ph-hel-av", ""); set("ph-hel-cal", payload); runPhHeliacal(); bad.helCal = E("ph-hel-out").innerHTML;
+        set("ph-par-planets", payload + " = 10 Aries"); runPhParans(); bad.parPlanet = E("ph-par-out").innerHTML;
+        set("ph-par-planets", "Jupiter = 10 Aries\\nJupiter = 11 Aries"); runPhParans(); bad.parDup = E("ph-par-out").innerHTML;
+        set("ph-par-planets", ""); set("ph-par-month", "2"); set("ph-par-day", "30"); runPhParans(); bad.parDate = E("ph-par-out").innerHTML;
+        set("ph-goal-body", payload); runPhGoal(); bad.goal = E("ph-goal-out").innerHTML;
+        set("ct-hr-lat", "89.5"); set("ct-hr-month", "6"); set("ct-hr-day", "21"); runCtHours(); bad.hrPolar = E("ct-hr-out").innerHTML;
+        set("ct-hr-lat", ""); runCtHours(); bad.hrEmpty = E("ct-hr-out").innerHTML;
+        set("ct-hr-lat", "48"); set("ct-hr-year", "1582"); set("ct-hr-month", "10"); set("ct-hr-day", "10"); set("ct-hr-cal", "historical"); runCtHours(); bad.hrGap = E("ct-hr-out").innerHTML;
+        set("ct-dec-planets", payload); runCtDecumbiture(); bad.decPayload = E("ct-dec-out").innerHTML;
+        set("ct-dec-planets", ""); set("ct-dec-hour", "25"); runCtDecumbiture(); bad.decHour = E("ct-dec-out").innerHTML;
+        set("ct-cos-par", payload); runCtCosmology(); bad.cosPayload = E("ct-cos-out").innerHTML;
+        set("ct-cos-par", "0"); runCtCosmology(); bad.cosZero = E("ct-cos-out").innerHTML;
+        console.log(JSON.stringify({ R, bad }));
+        """
+    )
+    res = _run_node_json(harness)
+    for key, out_html in {**res["R"], **res["bad"]}.items():
+        assert "<img" not in out_html and "<script" not in out_html, f"unescaped markup in {key}"
+        for leak in ("NaN", "undefined", "Infinity", "[object"):
+            assert leak not in out_html, f"{leak} leaked in {key}"
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", out_html, re.I), f"inline handler in {key}"
+        assert not re.search(r"https?://", out_html), f"URL in {key}"
+    R, bad = res["R"], res["bad"]
+    assert R["options"].count("<option") == 30 and "not in Almagest" in R["options"]
+    for key, out_html in R.items():
+        if key == "options":
+            continue
+        assert "data-copy-footnote" in out_html and "Copy Footnote" in out_html, f"no Copy Footnote in {key}"
+        assert "data-copy-latex" in out_html and "Copy LaTeX" in out_html, f"no Copy LaTeX in {key}"
+        assert out_html.count("footnote-text") == 1, key
+        if key != "canopus":
+            assert "<table>" in out_html and "table-wrap" in out_html, f"no result table in {key}"
+    assert "Regulus" in R["star"] and "Alfonsine" in R["star"] and "Tetrabiblos" in R["star"]
+    assert "not catalogued" in R["achernar"]
+    assert R["audit"].count("<tr>") == 29 + 1
+    assert "Heliacal rising" in R["sirius"] and "0139-07-" in R["sirius"]
+    assert "never crosses the horizon" in R["canopus"]
+    assert "Saturn" in R["parans"] and "paran" in R["parans"]
+    assert R["goal"].count("<tr>") == 8 + 1
+    assert "Hour of Sun" in R["wolf"] and "Saturn</strong> (Saturday)" in R["wolf"] and R["wolf"].count("<tr") == 25
+    assert "crisis of the 7th day" in R["decumb"] and "Saturn" in R["decumb"] and "Jupiter" in R["decumb"]
+    assert "Supralunar: at least 229 Earth radii, within the Venus region" in R["cosmo"]
+    assert "Tycho" in R["cosmo"] and "cross" in R["cosmo"]
+    assert "Sublunar" in R["cosmoSub"] or "Supralunar at about" in R["cosmoSub"]
+    for key, out_html in bad.items():
+        assert "Error:" in out_html, f"expected a clean error for {key}: {out_html[:200]}"
+        assert "data-copy-footnote" not in out_html, key
+    assert "&lt;img" in bad["star"] and "&lt;img" in bad["parPlanet"]
+
+
+# ---------------------------------------------------------------------------
+# v0.5 phasis & courts kernels: JS-vs-Python parity (deterministic < 1e-6 deg; offline ephemeris to stated tolerances)
+# ---------------------------------------------------------------------------
+
+KERNEL_TOL = 1e-6
+_JS_CACHE: dict[str, str] = {}
+
+def _run_js(body: str):
+    if "src" not in _JS_CACHE:
+        _JS_CACHE["src"] = _load_pure_js()[1]
+    code = (
+        _JS_CACHE["src"]
+        + "\nconst __rep = (k, v) => (v === Infinity ? '__inf__' : (v === -Infinity ? '__-inf__' : v));\n"
+        + "const __out = (() => {\n" + body + "\n})();\n"
+        + "process.stdout.write(JSON.stringify(__out, __rep));\n"
+    )
+    proc = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-3000:]
+    return json.loads(proc.stdout, object_hook=None)
+
+
+def _fix_inf(v):
+    if v == "__inf__":
+        return math.inf
+    if v == "__-inf__":
+        return -math.inf
+    if isinstance(v, list):
+        return [_fix_inf(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _fix_inf(x) for k, x in v.items()}
+    return v
+
+
+def _ang(a: float, b: float) -> float:
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def _close(py, js, tol=KERNEL_TOL, path="", angle_keys=()):
+    """Recursive comparison: numbers within tol (angular wrap for angle_keys), all else equal."""
+    js = _fix_inf(js)
+    if isinstance(py, tuple):
+        py = list(py)
+    if isinstance(py, dict):
+        assert isinstance(js, dict), path
+        assert set(py) == set(js), f"{path}: keys {sorted(set(py) ^ set(js))}"
+        for k in py:
+            _close(py[k], js[k], tol, f"{path}.{k}", angle_keys)
+    elif isinstance(py, list):
+        assert isinstance(js, list) and len(py) == len(js), f"{path}: len {len(py)} vs {len(js) if isinstance(js, list) else js}"
+        for i, (a, b) in enumerate(zip(py, js)):
+            _close(a, b, tol, f"{path}[{i}]", angle_keys)
+    elif isinstance(py, bool) or py is None or isinstance(py, str):
+        assert py == js, f"{path}: {py!r} vs {js!r}"
+    elif isinstance(py, (int, float)):
+        assert isinstance(js, (int, float)) and not isinstance(js, bool), f"{path}: {js!r}"
+        if math.isinf(py):
+            assert py == js, path
+        elif path.split(".")[-1] in angle_keys:
+            assert _ang(py, js) < tol, f"{path}: {py} vs {js}"
+        else:
+            assert abs(py - js) < tol, f"{path}: {py} vs {js}"
+    else:
+        raise AssertionError(f"{path}: unhandled type {type(py)}")
+
+
+STAR_NAMES = [s.name for s in _STAR_ROWS]
+EPOCHS = {
+    "almagest_137": ALMAGEST_EPOCH_JD,
+    "bc500": julday(-500, 3, 21, 12.0, calendar="julian"),
+    "ad1500": julday(1500, 6, 1, 0.0, calendar="julian"),
+    "j2000": 2451545.0,
+    "ad2100": julday(2100, 1, 1, 0.0, calendar="gregorian"),
+}
+
+
+# ---------------------------------------------------------------------------
+# Deterministic kernels
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_star_table_matches_python_exactly():
+    js = _run_js("return {stars: PHASIS_STARS_JS, alias: [getStarJS('Pleiades').name, getStarJS(' dog star ').name, "
+                 "getStarJS('Cor Leonis').name, getStarJS('basiliscus').name, getStarJS('SPICA').name], "
+                 "epoch: ALMAGEST_EPOCH_JD_JS};")
+    assert len(js["stars"]) == 30
+    assert sum(1 for s in js["stars"] if s["almagest_lon"] is not None) == 29
+    assert js["epoch"] == ALMAGEST_EPOCH_JD
+    for s, j in zip(_STAR_ROWS, js["stars"]):
+        for k in ("name", "designation", "ra", "dec", "mag", "pm_ra", "pm_dec", "almagest_lon", "almagest_lat",
+                  "almagest_mag", "almagest_verified", "tetrabiblos_group", "note"):
+            assert getattr(s, k) == j[k], (s.name, k)
+        assert list(s.temperament) == j["temperament"]
+    assert js["alias"] == [get_star("Pleiades").name, get_star(" dog star ").name, get_star("Cor Leonis").name,
+                           get_star("basiliscus").name, get_star("SPICA").name]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_obliquity_and_precession_all_stars_all_epochs():
+    years = [-1000.0, 137.0, 1252.0, 1530.0, 2000.0, 2500.0]
+    js = _run_js(f"""
+      const names = {json.dumps(STAR_NAMES)}, epochs = {json.dumps(EPOCHS)}, years = {json.dumps(years)};
+      const out = {{obl: years.map(meanObliquityJS), pos: {{}}, nopm: {{}}, lonyr: {{}}, eq: {{}}}};
+      for (const [k, jd] of Object.entries(epochs)) {{
+        out.pos[k] = names.map(n => precessStarToJdJS(n, jd));
+        out.nopm[k] = names.map(n => precessStarToJdJS(n, jd, false));
+        out.eq[k] = precessEquatorialFromJ2000JS(101.287, -16.716, jd);
+      }}
+      for (const y of years) out.lonyr[y] = names.map(n => starLonAtYearJS(n, y));
+      return out;""")
+    for y, v in zip(years, js["obl"]):
+        assert abs(mean_obliquity(y) - v) < 1e-12
+    ang = ("ra", "lon")
+    for k, jd in EPOCHS.items():
+        for n, jp, jn in zip(STAR_NAMES, js["pos"][k], js["nopm"][k]):
+            p = precess_star_to_jd(n, jd)
+            _close(p.__dict__, jp, angle_keys=ang, path=f"{k}.{n}")
+            q = precess_star_to_jd(n, jd, apply_proper_motion=False)
+            _close(q.__dict__, jn, angle_keys=ang, path=f"{k}.{n}.nopm")
+        ra, dec = precess_equatorial_from_j2000(101.287, -16.716, jd)
+        assert _ang(ra, js["eq"][k][0]) < KERNEL_TOL and abs(dec - js["eq"][k][1]) < KERNEL_TOL
+    for y in years:
+        for n, v in zip(STAR_NAMES, js["lonyr"][str(int(y)) if float(y).is_integer() else str(y)]):
+            assert _ang(star_lon_at_year(n, y), v) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_gaurico_and_almagest_offset_audit():
+    years = [1530.0, 1252.0, 137.0]
+    js = _run_js(f"""
+      const names = {json.dumps(STAR_NAMES)}, years = {json.dumps(years)};
+      return {{g: years.map(y => names.map(n => gauricoStarPrecessionJS(n, y))), gd: gauricoStarPrecessionJS('Regulus'),
+               audit: almagestOffsetAuditJS()}};""")
+    ang = ("modern_lon", "ptolemaic_rate_lon", "alfonsine_frozen_lon", "alfonsine_mean_lon", "modern_lon_ad137")
+    for y, row in zip(years, js["g"]):
+        for n, j in zip(STAR_NAMES, row):
+            _close(gaurico_precession_1530(n, y), j, angle_keys=ang, path=f"gaurico.{n}.{y}")
+    _close(gaurico_precession_1530("Regulus"), js["gd"], angle_keys=ang)
+    audit = almagest_offset_audit()
+    assert len(audit) == 29
+    _close(audit, js["audit"], angle_keys=ang, path="audit")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_semi_arc_angle_ramcs_arcus_visionis():
+    cases = [(-16.7, 31.2, 0.0), (45.9, 51.5, 0.0), (-52.7, 45.0, 0.0), (80.0, 60.0, -0.5667), (12.0, 0.0, -0.8333),
+             (-29.6, 41.9, 0.0), (89.0, 52.0, 0.0)]
+    js = _run_js(f"""
+      const cases = {json.dumps(cases)};
+      return {{sa: cases.map(c => semiArcDegJS(...c)), ar: cases.map(c => angleRamcsJS(123.4, c[0], c[1], c[2])),
+               av: [{json.dumps(STAR_NAMES)}.map(n => arcusVisionisJS(n)),
+                    ['Saturn','Jupiter','Mars','Venus','Mercury'].map(p => arcusVisionisJS(p)),
+                    arcusVisionisJS('Sirius', 9.5), arcusVisionisJS('Mars', 7)]}};""")
+    for c, v, r in zip(cases, js["sa"], js["ar"]):
+        py = semi_arc_deg(*c)
+        assert (py is None and v is None) or abs(py - v) < 1e-9
+        _close(angle_ramcs(123.4, c[0], c[1], c[2]), r, tol=1e-9,
+               angle_keys=("rising", "culminating", "setting", "anti-culminating"))
+    assert js["av"][0] == [arcus_visionis(n) for n in STAR_NAMES]
+    assert js["av"][1] == [arcus_visionis(p) for p in ("Saturn", "Jupiter", "Mars", "Venus", "Mercury")]
+    assert js["av"][2] == arcus_visionis("Sirius", override=9.5)
+    assert js["av"][3] == arcus_visionis("Mars", override=7)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_goal_year_periods_and_residuals():
+    js = _run_js("const o = {}; for (const b of Object.keys(GOAL_YEAR_PERIODS_JS)) o[b] = "
+                 "{periods: GOAL_YEAR_PERIODS_JS[b], spans: GOAL_YEAR_PERIODS_JS[b].map(goalYearSpanDaysJS), res: goalYearResidualsJS(b)}; return o;")
+    assert set(js) == set(GOAL_YEAR_PERIODS)
+    for body, gps in GOAL_YEAR_PERIODS.items():
+        for gp, jp, span, res in zip(gps, js[body]["periods"], js[body]["spans"], js[body]["res"]):
+            assert (gp.body, gp.years, gp.synodic_periods, gp.sidereal_revolutions, gp.note) == (
+                jp["body"], jp["years"], jp["synodic_periods"], jp["sidereal_revolutions"], jp["note"])
+            assert span == goal_year_span_days(gp)
+            assert res["span_days"] == span
+            assert abs(res["synodic_residual_cycles"] - (span / MEAN_SYNODIC_DAYS[body] - gp.synodic_periods)) < 1e-12
+            assert abs(res["sidereal_residual_cycles"] - (span / MEAN_SIDEREAL_DAYS[body] - gp.sidereal_revolutions)) < 1e-12
+
+
+def _close_parans(py, js):
+    """Same records; order equal up to ties (culminating/anti-culminating pairs share an orb to the ulp)."""
+    assert len(py) == len(js)
+    for a, b in zip(py, js):
+        assert abs(a["orb_deg"] - b["orb_deg"]) < KERNEL_TOL
+    key = lambda r: (r["star"], r["planet"], r["star_angle"], r["planet_angle"])
+    _close(sorted(py, key=key), sorted(js, key=key), angle_keys=("ramc_star", "ramc_planet", "ramc"))
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("jd,lat,eps,orb", [
+    (julday(1500, 3, 12, 6.0, calendar="julian"), 45.47, None, 1.0),
+    (ALMAGEST_EPOCH_JD, 31.2, 23.8556, 1.5),
+    (2451545.0, 51.5, None, 2.0),
+])
+def test_star_parans_with_python_planets(jd, lat, eps, orb):
+    planets = {p: {"lon": planet_state(jd, p).lon, "lat": planet_state(jd, p).lat}
+               for p in ("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")}
+    py = compute_star_parans(jd, lat, obliquity_deg=eps, orb_deg=orb)
+    js = _run_js(f"return computeStarParansFromPlanetsJS({jd!r}, {lat!r}, {json.dumps(eps)}, {orb!r}, {json.dumps(planets)});")
+    assert len(py) > 0
+    _close_parans(py, js)
+    sub = compute_star_parans(jd, lat, obliquity_deg=eps, orb_deg=orb, stars=["Sirius", "Regulus"])
+    js2 = _run_js(f"return computeStarParansFromPlanetsJS({jd!r}, {lat!r}, {json.dumps(eps)}, {orb!r}, {json.dumps(planets)}, ['Sirius','Regulus']);")
+    _close_parans(sub, js2)
+
+
+PH_CASES = {
+    "milan_1500": (julday(1500, 3, 12, 9.5, calendar="julian"), 45.4642, 9.19),
+    "milan_1500_night": (julday(1500, 3, 12, 22.25, calendar="julian"), 45.4642, 9.19),
+    "london_1650": (julday(1650, 6, 21, 14.0, calendar="gregorian"), 51.5074, -0.1278),
+    "london_1650_predawn": (julday(1650, 12, 3, 5.0, calendar="gregorian"), 51.5074, -0.1278),
+    "alexandria_137": (julday(137, 7, 20, 3.0, calendar="julian"), 31.2, 29.9),
+}
+_PH_MAP = {
+    "jd_ut": "jdUt", "is_day": "isDay", "seasonal_hour": "seasonalHour", "hour_of_planetary_day": "hourOfPlanetaryDay",
+    "hour_fraction": "hourFraction", "seasonal_hours_elapsed": "seasonalHoursElapsed",
+    "hour_length_minutes": "hourLengthMinutes", "day_hour_length_minutes": "dayHourLengthMinutes",
+    "night_hour_length_minutes": "nightHourLengthMinutes", "sunrise_jd": "sunriseJd", "sunset_jd": "sunsetJd",
+    "next_sunrise_jd": "nextSunriseJd", "planetary_day_ruler": "planetaryDayRuler",
+    "planetary_day_name": "planetaryDayName", "civil_weekday": "civilWeekday", "hour_ruler": "hourRuler",
+    "hour_start_jd": "hourStartJd", "hour_end_jd": "hourEndJd",
+}
+_TBL_MAP = {"hour": "hour", "is_day": "isDay", "seasonal_hour": "seasonalHour", "ruler": "ruler",
+            "start_jd": "startJd", "end_jd": "endJd"}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("case", list(PH_CASES))
+def test_planetary_hour_from_python_crossings(case):
+    jd, lat, lon = PH_CASES[case]
+    ph = planetary_hours_at(jd, lat, lon)
+    tbl = planetary_hour_table(jd, lat, lon)
+    js = _run_js(f"return [planetaryHourFromCrossingsJS({jd!r}, {ph.sunrise_jd!r}, {ph.sunset_jd!r}, {ph.next_sunrise_jd!r}, {lon!r}),"
+                 f" planetaryHourTableFromCrossingsJS({jd!r}, {ph.sunrise_jd!r}, {ph.sunset_jd!r}, {ph.next_sunrise_jd!r}, {lon!r})];")
+    _close({_PH_MAP[k]: v for k, v in ph.as_dict().items()}, js[0], tol=1e-9)
+    _close([{_TBL_MAP[k]: v for k, v in r.items()} for r in tbl], js[1], tol=1e-9)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_moon_aspects_from_python_longitudes():
+    jds = [julday(1500, m, 5, 10.0, calendar="julian") for m in range(1, 13)] + [2451545.0 + 7.3 * k for k in range(12)]
+    payload = []
+    for jd in jds:
+        payload.append({"moon": planet_state(jd, "Moon").lon,
+                        "lons": {p: planet_state(jd, p).lon for p in ("Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")}})
+    js = _run_js(f"return {json.dumps(payload)}.map(c => [moonAspectsFromLonsJS(c.moon, c.lons), moonAspectsFromLonsJS(c.moon, c.lons, 9)]);")
+    n = 0
+    for jd, (a6, a9) in zip(jds, js):
+        _close(moon_aspects(jd), a6, tol=1e-9)
+        _close(moon_aspects(jd, 9.0), a9, tol=1e-9)
+        n += len(a6)
+    assert n > 0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_courts_calendar_helpers():
+    cases = [(1500, 3, 12, 9.5, 9.19, "historical"), (1650, 6, 21, 14.0, -0.1278, "historical"),
+             (137, 7, 20, 3.0, 29.9, "julian"), (1600, 1, 1, 0.0, 12.5, "gregorian"), (-746, 2, 26, 10.0, 31.0, "julian")]
+    js = _run_js(f"""
+      const cases = {json.dumps(cases)};
+      const jds = cases.map(c => jdFromLocalMeanTimeJS(...c));
+      return {{jds, wd: jds.map(j => weekdayIndexJS(j)), civ: jds.map((j, i) => civilWeekdayJS(j, cases[i][4])),
+               consts: [WEEKDAYS_JS, DAY_RULERS_JS, CHALDEAN_ORDER_JS, CRISIS_STATIONS_JS]}};""")
+    for c, jd, wd, civ in zip(cases, js["jds"], js["wd"], js["civ"]):
+        py = jd_from_local_mean_time(*c[:5], calendar=c[5])
+        assert abs(py - jd) < 1e-9
+        assert weekday_index(py) == wd
+        assert civil_weekday(py, c[4]) == civ
+    assert js["consts"][0] == list(WEEKDAYS) and js["consts"][1] == list(DAY_RULERS) and js["consts"][2] == list(CHALDEAN_ORDER)
+    assert js["consts"][3] == [list(s) for s in CRISIS_STATIONS]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_cosmology_all():
+    parallaxes = [0.0, 1.0, 15.0, 53.6, 60.0, 100.0, 2.9, 0.18, 0.17]
+    dists = [10.0, 40.0, 64.1667, 100.0, 1100.0, 1200.0, 5000.0, 19000.0, 21000.0]
+    js = _run_js(f"""
+      const px = {json.dumps(parallaxes)}, ds = {json.dumps(dists)};
+      return {{models: COSMOLOGICAL_MODELS_JS, contig: ptolemaicSphereContiguityJS(),
+               tych: [tychonicGeocentricRangeAuJS('Mars'), tychonicGeocentricRangeAuJS('Venus'), tychonicGeocentricRangeAuJS('Mars', 1.5237)],
+               mars: [marsSunOrbitIntersectionJS(), marsSunOrbitIntersectionJS(2.5), marsSunOrbitIntersectionJS(0.5, 1.0)],
+               cmp: compareCosmologicalDistancesJS(),
+               dist: px.map(distanceFromParallaxReJS), shell: ds.map(ptolemaicShellAtJS),
+               comet: px.flatMap(p => [cometParallaxSphereTestJS(p), cometParallaxSphereTestJS(p, false)]),
+               bound: [annualStellarParallaxBoundJS(), annualStellarParallaxBoundJS(0.5), annualStellarParallaxBoundJS(1.0, 23455)]}};""")
+    _close(COSMOLOGICAL_MODELS, js["models"], tol=1e-12)
+    _close(ptolemaic_sphere_contiguity(), js["contig"], tol=1e-12)
+    _close([tychonic_geocentric_range_au("Mars"), tychonic_geocentric_range_au("Venus"), tychonic_geocentric_range_au("Mars", 1.5237)],
+           js["tych"], tol=1e-12)
+    _close([mars_sun_orbit_intersection(), mars_sun_orbit_intersection(2.5), mars_sun_orbit_intersection(0.5, 1.0)], js["mars"], tol=1e-12)
+    _close(compare_cosmological_distances(), js["cmp"], tol=1e-9)
+    _close([distance_from_parallax_re(p) for p in parallaxes], js["dist"], tol=1e-9)
+    assert js["shell"] == [ptolemaic_shell_at(d) for d in dists]
+    _close([r for p in parallaxes for r in (comet_parallax_sphere_test(p), comet_parallax_sphere_test(p, False))], js["comet"], tol=1e-9)
+    _close([annual_stellar_parallax_bound(), annual_stellar_parallax_bound(0.5), annual_stellar_parallax_bound(1.0, 23455)],
+           js["bound"], tol=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# Offline ephemeris tolerances vs Swiss Ephemeris
+# ---------------------------------------------------------------------------
+
+EPH_YEARS = {137: "julian", 1500: "julian", 1650: "gregorian", 2000: "gregorian"}
+
+
+def _eph_jds():
+    out = []
+    for y, cal in EPH_YEARS.items():
+        for m in range(1, 13):
+            out.append((y, julday(y, m, 1 + 2 * m, (7.3 * m) % 24, calendar=cal)))
+    return out
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_sun_and_moon_longitudes_within_tolerance():
+    jds = _eph_jds()
+    js = _run_js(f"return {json.dumps([j for _, j in jds])}.map(j => [sunApparentJS(j).lon, moonApparentJS(j).lon, moonApparentJS(j).lat, moonApparentJS(j).speed]);")
+    worst: dict[int, list[float]] = {}
+    for (y, jd), (slon, mlon, mlat, msp) in zip(jds, js):
+        s, m = planet_state(jd, "Sun"), planet_state(jd, "Moon")
+        w = worst.setdefault(y, [0.0, 0.0, 0.0, 0.0])
+        w[0] = max(w[0], _ang(slon, s.lon))
+        w[1] = max(w[1], _ang(mlon, m.lon))
+        w[2] = max(w[2], abs(mlat - m.lat))
+        w[3] = max(w[3], abs(msp - m.speed))
+    print("worst |dSun|, |dMoon lon|, |dMoon lat|, |dMoon speed| by year:", worst)
+    for y, (ds, dm, db, dv) in worst.items():
+        assert ds < 0.01, (y, ds)
+        assert dm < 0.05, (y, dm)
+        assert db < 0.05, (y, db)
+        assert dv < 0.01, (y, dv)
+
+
+SUNRISE_SITES = {
+    "milan_1500": (julday(1500, 3, 12, 0.0, calendar="julian"), 45.4642, 9.19),
+    "london_1650": (julday(1650, 6, 21, 0.0, calendar="gregorian"), 51.5074, -0.1278),
+    "london_1650_winter": (julday(1650, 12, 3, 0.0, calendar="gregorian"), 51.5074, -0.1278),
+    "alexandria_137": (julday(137, 7, 20, 0.0, calendar="julian"), 31.2, 29.9),
+    "london_2000": (julday(2000, 9, 23, 0.0, calendar="gregorian"), 51.5074, -0.1278),
+}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("site", list(SUNRISE_SITES))
+def test_sunrise_sunset_within_two_minutes(site):
+    jd0, lat, lon = SUNRISE_SITES[site]
+    py = sun_horizon_crossings(jd0, jd0 + 2.0, lat, lon)
+    js = _run_js(f"return sunHorizonCrossingsJS({jd0!r}, {jd0 + 2.0!r}, {lat!r}, {lon!r});")
+    assert [k for _, k in py] == [k for _, k in js]
+    worst = max(abs(a - b[0]) * 1440.0 for (a, _), b in zip(py, js))
+    print(f"{site}: worst sunrise/sunset error {worst:.3f} min")
+    assert worst < 2.0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("case", list(PH_CASES))
+def test_planetary_hour_ruler_identical(case):
+    jd, lat, lon = PH_CASES[case]
+    ph = planetary_hours_at(jd, lat, lon)
+    tbl = planetary_hour_table(jd, lat, lon)
+    js = _run_js(f"return [planetaryHoursAtJS({jd!r}, {lat!r}, {lon!r}), planetaryHourTableJS({jd!r}, {lat!r}, {lon!r})];")
+    jh, jt = js
+    assert jh["hourRuler"] == ph.hour_ruler
+    assert jh["planetaryDayRuler"] == ph.planetary_day_ruler
+    assert jh["seasonalHour"] == ph.seasonal_hour and jh["isDay"] == ph.is_day
+    assert jh["civilWeekday"] == ph.civil_weekday
+    assert abs(jh["sunriseJd"] - ph.sunrise_jd) * 1440 < 2.0
+    assert abs(jh["sunsetJd"] - ph.sunset_jd) * 1440 < 2.0
+    assert [r["ruler"] for r in jt] == [r["ruler"] for r in tbl]
+    assert max(abs(a["start_jd"] - b["startJd"]) for a, b in zip(tbl, jt)) * 1440 < 2.0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_planetary_hour_milan_1500_and_london_1650_named():
+    for jd, lat, lon in (PH_CASES["milan_1500"], PH_CASES["london_1650"]):
+        ph = planetary_hours_at(jd, lat, lon)
+        js = _run_js(f"return planetaryHoursAtJS({jd!r}, {lat!r}, {lon!r}).hourRuler;")
+        assert js == ph.hour_ruler
+
+
+HELIACAL_CASES = [
+    ("Sirius", 137, 31.2, 29.9),      # Alexandria, Ptolemy's epoch
+    ("Sirius", -1000, 29.85, 31.25),  # Memphis, Sothic rising
+    ("Regulus", 1500, 45.4642, 9.19),  # Milan
+    ("Spica", 137, 31.2, 29.9),
+]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("star,year,lat,lon", HELIACAL_CASES)
+def test_heliacal_events_within_two_days(star, year, lat, lon):
+    py = find_heliacal_events_in_year(star, year, lat, lon)
+    js = _run_js(f"return findHeliacalEventsInYearJS({star!r}, {year}, {lat!r}, {lon!r});")
+    assert js["target"] == py["target"] and js["arcus_visionis_deg"] == py["arcus_visionis_deg"]
+    assert js["circumpolar_or_hidden"] == py["circumpolar_or_hidden"]
+    py_by = {}
+    for e in py["events"]:
+        py_by.setdefault(e["phase"], []).append(e)
+    js_by = {}
+    for e in js["events"]:
+        js_by.setdefault(e["phase"], []).append(e)
+    assert set(py_by) == set(js_by)
+    worst = 0.0
+    for ph in py_by:
+        assert len(py_by[ph]) == len(js_by[ph]), ph
+        for a, b in zip(py_by[ph], js_by[ph]):
+            worst = max(worst, abs(a["jd_event"] - b["jd_event"]))
+    print(f"{star} {year}: worst heliacal event offset {worst:.4f} d")
+    assert worst <= 2.0 + 0.01
+    if star == "Sirius":
+        hr_py = [e for e in py["events"] if e["phase"] == "heliacal_rising"][0]
+        hr_js = [e for e in js["events"] if e["phase"] == "heliacal_rising"][0]
+        assert abs(hr_py["jd_event"] - hr_js["jd_event"]) <= 2.01
+        if hr_py["date"] == hr_js["date"]:
+            assert abs(hr_py["ut_hour"] - hr_js["ut_hour"]) < 0.1
+
+
+DECUMB_CASES = [
+    (julday(1500, 3, 12, 9.5, calendar="julian"), 45.4642, 9.19),
+    (julday(1650, 6, 21, 14.0, calendar="gregorian"), 51.5074, -0.1278),
+    (julday(137, 7, 20, 3.0, calendar="julian"), 31.2, 29.9),
+    (julday(2000, 1, 1, 12.0, calendar="gregorian"), 51.5074, -0.1278),
+]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("jd,lat,lon", DECUMB_CASES)
+def test_decumbiture_station_times(jd, lat, lon):
+    py = compute_decumbiture_crises(jd, lat, lon)
+    js = _run_js(f"return computeDecumbitureCrisesJS({jd!r}, {lat!r}, {lon!r});")
+    assert abs(js["moon_lon_onset"] - py["moon_lon_onset"]) < 0.05
+    assert len(js["stations"]) == len(py["stations"]) == 8
+    worst = 0.0
+    for a, b in zip(py["stations"], js["stations"]):
+        assert (a["arc_deg"], a["kind"], a["label"]) == (b["arc_deg"], b["kind"], b["label"])
+        worst = max(worst, abs(a["jd_ut"] - b["jd_ut"]))
+        # Sun aspects only are computed in JS; they must agree with Python's Sun aspects (borderline orbs excepted).
+        sun_py = [x["aspect"] for x in a["aspects"] if x["planet"] == "Sun" and abs(x["orb_deg"] - 6.0) > 0.05]
+        sun_js = [x["aspect"] for x in b["aspects"] if x["planet"] == "Sun" and abs(x["orb_deg"] - 6.0) > 0.05]
+        assert sun_py == sun_js
+    print(f"decumbiture jd={jd}: worst station-time error {worst:.5f} d")
+    assert worst < 0.05
+    if py["planetary_hour_onset"] is not None:
+        assert js["planetary_hour_onset"]["hourRuler"] == py["planetary_hour_onset"]["hour_ruler"]
+    assert js["date_onset_local"] == py["date_onset_local"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_decumbiture_with_caller_planets_matches_python_tally():
+    jd, lat, lon = DECUMB_CASES[0]
+    py = compute_decumbiture_crises(jd, lat, lon)
+    # Freeze the outer planets at onset; compare only Saturn/Jupiter (slow) contacts.
+    lons = {p: planet_state(jd, p).lon for p in ("Saturn",)}
+    js = _run_js(f"return computeDecumbitureCrisesJS({jd!r}, {lat!r}, {lon!r}, 6, {json.dumps(lons)});")
+    for a, b in zip(py["stations"], js["stations"]):
+        sp = sorted(x["aspect"] + x["planet"] for x in a["aspects"] if x["planet"] in lons and abs(x["orb_deg"] - 6.0) > 1.5)
+        sj = sorted(x["aspect"] + x["planet"] for x in b["aspects"] if x["planet"] in lons and abs(x["orb_deg"] - 6.0) > 1.5)
+        assert sp == sj, (a["arc_deg"], sp, sj)

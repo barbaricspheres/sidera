@@ -5,8 +5,8 @@ Three tiers:
      quadrants, both hemispheres, circumpolar guards).
   B. Time keys, calendar arithmetic, circumambulation through the bounds,
      scanning, inversion, and rapt parallels against brute force.
-  C. Primary-source benchmarks (Balbillus via Gansten 2012, Regiomontanus 1559,
-     Morin 1661, Partridge 1790).
+  C. Primary-source benchmarks (Balbillus via Gansten 2012, Cardano/Ptolemy 1578,
+     Regiomontanus 1559, Morin 1661, Placidus & Francobacci 1675, Partridge 1790).
 """
 
 from __future__ import annotations
@@ -624,6 +624,169 @@ def test_cromwell_speculum_frame():
     for name, md in (("Sun", 16 + 14 / 60), ("Venus", 0 + 14 / 60), ("Mercury", 13 + 55 / 60), ("Mars", 47 + 41 / 60)):
         assert abs(signed_diff(sp[name].ra_deg, ctx.raic_deg)) == pytest.approx(md, abs=1e-9)
     assert abs(signed_diff(sp["Moon"].ra_deg, ctx.ramc_deg)) == pytest.approx(72 + 48 / 60, abs=1e-9)
+
+
+def test_cromwell_horizon_frame_asc_matches_figure():
+    """Partridge's Cromwell figure (PDF p. 181) prints ASC 26 deg 19' Cap, matching lat 52 deg 00'."""
+    ctx = D.cromwell_horizon_ctx()
+    assert _close(ctx.asc_lon_deg, 270.0 + 26.0 + 19.0 / 60.0, 1.0 * ARCMIN)
+
+
+# ---------------------------------------------------------------------------
+# Audit regressions, crepusculine arcs, rapt aspects, and 3-body equidistances
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("ang", D.ANGLE_NAMES)
+@pytest.mark.parametrize("sysm", SYSTEMS)
+def test_converse_true_angle_promissor_all_systems(ang, sysm):
+    """True converse to an angle promissor equals direct from that angle across all systems."""
+    ctx = ChartContext(ramc_deg=110.0, lat_deg=42.0, eps_deg=23.44)
+    body = BodyPosition("Mars", 215.0, -1.5)
+    c = direction_arc(body, angle(ang), ctx, sysm, DirectionMotion.CONVERSE_TRUE)
+    d = direction_arc(angle(ang), body, ctx, sysm, DirectionMotion.DIRECT)
+    assert _close(c, d, 1e-9)
+
+
+def test_regiomontanus_circumpolar_unreachable_hemisphere():
+    """At Arctic latitude 70 N, a never-setting promissor (+23 dec) cannot reach lower-hemisphere circles."""
+    ctx = ChartContext(ramc_deg=30.0, lat_deg=70.0, eps_deg=23.44)
+    circumpolar_prom = BodyPosition("Solstice", 90.0, 0.0)
+    with pytest.raises(CircumpolarError):
+        direction_arc(angle("IC"), circumpolar_prom, ctx, PoleSystem.REGIOMONTANUS)
+    lower_sig = BodyPosition("Lower", 250.0, 0.0)  # RA ~248, near IC (210)
+    with pytest.raises(CircumpolarError):
+        direction_arc(lower_sig, circumpolar_prom, ctx, PoleSystem.REGIOMONTANUS)
+
+
+def test_rapt_parallel_boundary_and_wrap_dedup():
+    """Exact horizon-crossing rapt parallels/contraparallels are neither missed nor duplicated at 0/360."""
+    ctx = ChartContext(ramc_deg=0.0, lat_deg=45.0, eps_deg=23.44)
+    # Two bodies that rise simultaneously on ASC (psi1 = psi2 = 270 at t = 0)
+    b1 = BodyPosition("A", 0.0, 0.0, ra_deg=90.0, dec_deg=0.0)
+    ad2 = D.ascensional_difference(15.0, 45.0)
+    b2 = BodyPosition("B", 0.0, 0.0, ra_deg=90.0 + ad2, dec_deg=15.0)
+    hits = D.rapt_parallel_hits(b1, b2, ctx)
+    contras = [h for h in hits if h.kind == "contraparallel"]
+    assert any(abs(signed_diff(h.arc_deg, 0.0)) < 1e-7 for h in contras)
+    # No duplicate near 0 and 360
+    assert len([h for h in contras if abs(signed_diff(h.arc_deg, 0.0)) < 1e-3]) == 1
+    # One rising (psi=270) while the other sets (psi=90) at t=20 deg -> exact parallel on horizon
+    b3 = BodyPosition("C", 0.0, 0.0, ra_deg=110.0, dec_deg=0.0)
+    b4 = BodyPosition("D", 0.0, 0.0, ra_deg=290.0, dec_deg=0.0)
+    hits2 = D.rapt_parallel_hits(b3, b4, ctx)
+    pars = [h for h in hits2 if h.kind == "parallel"]
+    assert any(abs(signed_diff(h.arc_deg, 20.0)) < 1e-7 for h in pars)
+
+
+@pytest.mark.parametrize("lat_body", [0.0, 5.0, -5.0])
+def test_distribute_through_bounds_wrap_360_to_0_aries(lat_body):
+    """Circumambulation across 360 -> 0 Aries succeeds cleanly even when significator carries +/-5 deg latitude."""
+    ctx = ChartContext(ramc_deg=200.0, lat_deg=45.0, eps_deg=23.44)
+    sig = BodyPosition("Moon", 359.0, lat_body)
+    eras = D.distribute_through_bounds(sig, ctx, BoundSystem.EGYPTIAN, DirectionSpec(), max_arc_deg=40.0)
+    assert len(eras) >= 4
+    assert eras[0].arc_start_deg == 0.0
+    assert eras[-1].arc_end_deg >= 40.0
+    assert any(e.sign == "Aries" for e in eras)
+    for a, b in zip(eras[:-1], eras[1:]):
+        assert a.arc_end_deg == pytest.approx(b.arc_start_deg)
+        assert b.arc_end_deg > a.arc_end_deg
+
+
+def test_directed_longitude_non_divisor_step_and_zero_arc():
+    ctx = ChartContext(ramc_deg=100.0, lat_deg=40.0, eps_deg=23.44)
+    sig = BodyPosition("Sun", 55.0)
+    roots0 = D.directed_longitude(sig, 0.0, ctx, step_deg=0.7)
+    assert roots0 and _close(roots0[0], 55.0, 1e-7)
+    roots20 = D.directed_longitude(sig, 20.0, ctx, step_deg=0.7)
+    assert roots20 and _close(direction_arc(sig, BodyPosition("x", roots20[0]), ctx), 20.0, 1e-7)
+
+
+def test_crepusculine_all_three_regimes_and_invariants():
+    """Verify exact spherical invariants for twilight_parallel, obscure, and horizon_parallel modes."""
+    def altitude(ra_deg: float, dec_deg: float, ctx: ChartContext) -> float:
+        hu = math.radians(signed_diff(ctx.ramc_deg, ra_deg))
+        phi, dec = math.radians(ctx.lat_deg), math.radians(dec_deg)
+        return math.degrees(math.asin(math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(hu)))
+
+    # 1. Twilight parallel (0 < dep <= 18 deg), both eastern (below ASC) and western (below DSC) sides
+    ctx = ChartContext(ramc_deg=0.0, lat_deg=45.0, eps_deg=23.44)
+    for s_ra, p_ra in ((105.0, 115.0), (255.0, 245.0)):  # below ASC (east) and below DSC (west), both sub-horizon
+        sig = BodyPosition("S", 0.0, 0.0, ra_deg=s_ra, dec_deg=0.0)
+        prom = BodyPosition("P", 0.0, 0.0, ra_deg=p_ra, dec_deg=-2.0)
+        arc = D.crepusculine_arc(sig, prom, ctx, mode="twilight_parallel")
+        assert _close(D.crepusculine_arc(sig, prom, ctx, mode="auto"), arc, 1e-9)
+        alt_s = altitude(s_ra, 0.0, ctx)
+        alt_p = altitude(prom.ra_deg, prom.dec_deg, ctx.rotated(arc))
+        assert alt_p == pytest.approx(alt_s, abs=1e-7)
+        # Converse identity:
+        conv = D.crepusculine_arc(sig, prom, ctx, DirectionMotion.CONVERSE_TRUE, mode="twilight_parallel")
+        assert _close(conv, D.crepusculine_arc(prom, sig, ctx, DirectionMotion.DIRECT, mode="twilight_parallel"), 1e-9)
+
+    # 2. Obscure arc (dep > 18 deg, both bodies have positive obscure semi-arc)
+    sig_obs = BodyPosition("S_obs", 0.0, 0.0, ra_deg=165.0, dec_deg=0.0)  # 15 deg E of IC (180), dep ~43 deg
+    prom_obs = BodyPosition("P_obs", 0.0, 0.0, ra_deg=200.0, dec_deg=-10.0)
+    arc_obs = D.crepusculine_arc(sig_obs, prom_obs, ctx, mode="obscure")
+    assert _close(D.crepusculine_arc(sig_obs, prom_obs, ctx, mode="auto"), arc_obs, 1e-9)
+    o_s = D.obscure_semi_arc(0.0, 45.0, 18.0)
+    o_p = D.obscure_semi_arc(-10.0, 45.0, 18.0)
+    hl_s = signed_diff(ctx.raic_deg, sig_obs.ra_deg)
+    hl_p = signed_diff(ctx.rotated(arc_obs).raic_deg, prom_obs.ra_deg)
+    assert hl_p / o_p == pytest.approx(hl_s / o_s, abs=1e-8)
+
+    # 3. Continual twilight fallback (Cromwell Sun -> 10°25' Gem, O_p = 0)
+    crom_ctx = D.cromwell_horizon_ctx()
+    p_gem = BodyPosition("* Mars", 70.0 + 25.0 / 60.0)
+    assert D.obscure_semi_arc(equatorial_of(p_gem, crom_ctx)[1], crom_ctx.lat_deg) == 0.0
+    assert D.twilight_arc(equatorial_of(p_gem, crom_ctx)[1], crom_ctx.lat_deg) is None
+    arc_auto = D.crepusculine_arc(D.CROMWELL_SPECULUM["Sun"], p_gem, crom_ctx, mode="auto")
+    arc_hp = D.crepusculine_arc(D.CROMWELL_SPECULUM["Sun"], p_gem, crom_ctx, mode="horizon_parallel")
+    assert _close(arc_auto, arc_hp, 1e-12)
+    with pytest.raises(CircumpolarError):
+        D.crepusculine_arc(D.CROMWELL_SPECULUM["Sun"], p_gem, crom_ctx, mode="obscure")
+
+    # 4. Above-horizon guard
+    above = BodyPosition("Above", 0.0, 0.0, ra_deg=10.0, dec_deg=0.0)
+    with pytest.raises(ValueError):
+        D.crepusculine_arc(above, prom_obs, ctx, mode="auto")
+
+
+def test_rapt_aspect_hits_double_crossing_and_invariants():
+    """Cardinal Panciroli Sun-Mars rapt square hits twice around sunset; every hit satisfies psi2 - psi1 == aspect."""
+    ctx = D.panciroli_ctx()
+    hits = D.rapt_aspect_hits(D._PANCIROLI_SUN, D._PANCIROLI_MARS, 90.0, ctx, signed=True)
+    near_sunset = [h for h in hits if 50.0 < h.arc_deg < 65.0]
+    assert len(near_sunset) == 2
+    assert near_sunset[0].arc_deg == pytest.approx(56.0, abs=0.1)
+    assert near_sunset[1].arc_deg == pytest.approx(59.97, abs=0.1)
+    for h in hits:
+        assert _close(h.psi2_deg - h.psi1_deg, h.aspect_deg, 1e-7)
+        assert "arc_dms" in h.as_dict()
+
+
+def test_mundane_equidistance_hits_invariants():
+    """Francobacci 1625 three-body equidistances satisfy 2*psi_mid - psi1 - psi2 == 0 across horizon crossings."""
+    ctx = D.francobacci_1625_ctx()
+    sp = D.FRANCOBACCI_1625_SPECULUM
+    for mid, f1, f2, imm in (
+        ("Sun", "Saturn", "Jupiter", "mid"),
+        ("Sun", "Mars", "Jupiter", "flank1"),
+        ("Moon", "Mercury", "Jupiter", "mid"),
+    ):
+        hits = D.mundane_equidistance_hits(sp[mid], sp[f1], sp[f2], ctx, immobile=imm)
+        assert hits
+        for h in hits:
+            assert _close(2.0 * h.psi_mid_deg - h.psi1_deg - h.psi2_deg, 0.0, 1e-7)
+            assert 0.0 <= h.arc_deg < 360.0
+            assert "arc_dms" in h.as_dict()
+    with pytest.raises(ValueError):
+        D.mundane_equidistance_hits(sp["Sun"], sp["Mars"], sp["Jupiter"], ctx, immobile="bad")
+
+
+def test_calendar_from_jd_invalid_calendar():
+    with pytest.raises(ValueError):
+        D.calendar_from_jd(2451545.0, calendar="unknown")
 
 
 # ---------------------------------------------------------------------------
