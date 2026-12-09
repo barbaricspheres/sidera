@@ -22,6 +22,7 @@ url: "https://barbaricspheres.github.io/sidera/"
 authors:
   - given-names: "Jonathan"
     family-names: "Kraft"
+    orcid: "https://orcid.org/0009-0002-8211-7853"
     affiliation: "Independent Researcher (Barbaric Spheres)"
     website: "https://github.com/barbaricspheres/sidera"
 keywords:

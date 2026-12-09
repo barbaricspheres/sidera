@@ -9,6 +9,7 @@ tags:
   - paleography
 authors:
   - name: Jonathan Kraft
+    orcid: 0009-0002-8211-7853
     affiliation: 1
 affiliations:
   - name: Independent Researcher, Astral Sciences and Historical Computing (Barbaric Spheres)

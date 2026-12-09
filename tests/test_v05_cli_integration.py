@@ -1799,12 +1799,14 @@ def test_v13_citation_cff_and_zenodo_json_valid_and_synced():
     assert cff["repository-code"] == "https://github.com/barbaricspheres/sidera"
     assert cff["authors"][0]["given-names"] == "Jonathan"
     assert cff["authors"][0]["family-names"] == "Kraft"
+    assert cff["authors"][0]["orcid"] == "https://orcid.org/0009-0002-8211-7853"
 
     zen = json.loads(zenodo_path.read_text(encoding="utf-8"))
     assert zen["version"] == "1.3.0"
     assert zen["license"] == "AGPL-3.0-or-later"
     assert zen["upload_type"] == "software"
     assert zen["creators"][0]["name"] == "Kraft, Jonathan"
+    assert zen["creators"][0]["orcid"] == "0009-0002-8211-7853"
     assert any("github.com/barbaricspheres/sidera" in r["identifier"] for r in zen["related_identifiers"])
 
 
@@ -1821,6 +1823,7 @@ def test_v13_joss_paper_structure_word_count_and_bidirectional_bib_resolution():
     fm = yaml.safe_load(fm_text)
     assert fm["bibliography"] == "paper.bib"
     assert fm["authors"][0]["name"] == "Jonathan Kraft"
+    assert fm["authors"][0]["orcid"] == "0009-0002-8211-7853"
 
     for heading in (
         "# Summary",
