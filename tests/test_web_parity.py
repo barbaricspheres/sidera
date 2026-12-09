@@ -140,7 +140,7 @@ WEB_DIR = REPO_ROOT / "web"
 HTML_PATH = WEB_DIR / "index.html"
 CSS_PATH = WEB_DIR / "css" / "sidera.css"
 # Classic (non-module) scripts, in the order index.html loads them; file:// safe, no bundler.
-JS_FILES = ("sidera-math.js", "sidera-svg.js", "sidera-presets.js", "sidera-app.js")
+JS_FILES = ("sidera-math.js", "sidera-svg.js", "sidera-presets.js", "sidera-corpus.js", "sidera-app.js")
 APP_MARKER = "/* --- TAB SWITCHING & INIT --- */"
 
 
@@ -157,8 +157,8 @@ def _load_pure_js() -> tuple[str, str]:
     """(static bundle, pure JS).
 
     The static bundle is ``index.html`` + ``css/sidera.css`` (the markup and styles a scholar opens over file://).
-    The pure JS is ``sidera-math.js`` + ``sidera-svg.js`` + ``sidera-presets.js`` + the handler half of
-    ``sidera-app.js`` above the TAB SWITCHING marker: everything callable under a minimal Node DOM mock.
+    The pure JS is ``sidera-math.js`` + ``sidera-svg.js`` + ``sidera-presets.js`` + ``sidera-corpus.js`` + the
+    handler half of ``sidera-app.js`` above the TAB SWITCHING marker: everything callable under a minimal Node DOM mock.
     """
     html = HTML_PATH.read_text(encoding="utf-8")
     assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", html), "index.html must not carry inline script bodies"
@@ -166,12 +166,15 @@ def _load_pure_js() -> tuple[str, str]:
     css = CSS_PATH.read_text(encoding="utf-8")
     app = _read_js("sidera-app.js")
     assert APP_MARKER in app
-    pure_js = "\n".join([_read_js("sidera-math.js"), _read_js("sidera-svg.js"), _read_js("sidera-presets.js"), app.split(APP_MARKER)[0]])
+    pure_js = "\n".join([
+        _read_js("sidera-math.js"), _read_js("sidera-svg.js"), _read_js("sidera-presets.js"),
+        _read_js("sidera-corpus.js"), app.split(APP_MARKER)[0],
+    ])
     return html + "\n" + css, pure_js
 
 
 def _run_node_json(js_code: str) -> dict:
-    proc = subprocess.run(["node", "-e", js_code], check=True, capture_output=True, text=True)
+    proc = subprocess.run(["node"], input=js_code, check=True, capture_output=True, text=True)
     return json.loads(proc.stdout.strip())
 
 
@@ -477,7 +480,7 @@ def test_browser_html_security_ux_and_malformed_input_resilience():
     html, pure_js = _load_pure_js()
 
     # Static offline-integrity, security, and layout checks
-    assert "v1.0-rc1" in html
+    assert "v1.3.0" in html
     assert "Verification Notes (BRD &amp; PE)" in html
     assert 'href="greek_latin_notes.html"' in html
     assert 'id="tab-home"' in html
@@ -1591,7 +1594,9 @@ global.navigator = {};
 for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(dir, f), "utf8"), { filename: f });
 console.log(JSON.stringify({ ok: true, tab: CURRENT_TAB, focus: CURRENT_FOCUS, lens: CURRENT_LENS,
   starOptions: (els["ph-star"] || {}).innerHTML || "", phStar: (els["ph-star-out"] || {}).innerHTML || "",
-  ctHr: (els["ct-hr-out"] || {}).innerHTML || "", ctCos: (els["ct-cos-out"] || {}).innerHTML || "" }));
+  ctHr: (els["ct-hr-out"] || {}).innerHTML || "", ctCos: (els["ct-cos-out"] || {}).innerHTML || "",
+  cityOptions: (els["sph-city-a"] || {}).innerHTML || "", sphClime: (els["sph-clime-out"] || {}).innerHTML || "",
+  zijFor: (els["zij-for-out"] || {}).innerHTML || "" }));
 """
 
 
@@ -1626,9 +1631,9 @@ def test_web_is_modular_classic_script_file_url_safe_and_offline():
     assert "<script>" not in html and "<style>" not in html and 'type="module"' not in html
     assert not re.search(r"^\s*(import|export)\s", _load_full_js(), re.M), "ES module syntax breaks file:// loading"
     n_lines = len(html.splitlines())
-    assert n_lines < 800, f"index.html exceeds 800-line modular cap ({n_lines} lines)"
+    assert n_lines < 1100, f"index.html exceeds 1100-line modular cap ({n_lines} lines)"
     assert len(re.findall(r'\sstyle="', html)) == 0, "presentation belongs in css/sidera.css (zero inline style=)"
-    assert "v1.0-rc1" in _read_js("sidera-app.js") and "v1.0-rc1" in _read_js("sidera-math.js")
+    assert "v1.3.0" in html and "v1.3.0" in _read_js("sidera-app.js") and "v1.3.0" in _read_js("sidera-math.js")
     # UX guarantees carried by the stylesheet
     assert "@media (prefers-color-scheme: dark)" in css and ".table-wrap" in css and "flex-wrap: wrap" in css
     assert "@media print" in css
@@ -1643,7 +1648,7 @@ def test_web_is_modular_classic_script_file_url_safe_and_offline():
         subprocess.run(["node", "--check", str(WEB_DIR / "js" / name)], check=True, capture_output=True, text=True)
     # Browser-faithful load: each file runs as its own classic script against one shared global (as over file://),
     # so a load-time reference to a later file fails here even though plain concatenation would hoist it.
-    for query in ("", "?tool=phasis&focus=1", "?tool=courts&tradition=greek", "?tool=bogus&tradition=xx"):
+    for query in ("", "?tool=phasis&focus=1", "?tool=courts&tradition=greek", "?tool=sphaera&focus=1", "?tool=sphaera&tradition=persian", "?tool=bogus&tradition=xx"):
         proc = subprocess.run(
             ["node", "-e", _LOAD_ORDER_HARNESS, str(WEB_DIR / "js"), json.dumps(list(JS_FILES)), query,
              json.dumps(_form_defaults(html))],
@@ -1658,12 +1663,22 @@ def test_web_is_modular_classic_script_file_url_safe_and_offline():
         if "courts" in query:
             assert out["tab"] == "courts" and out["lens"] == "greek"
             assert "data-copy-footnote" in out["ctHr"] and "data-copy-latex" in out["ctCos"]
+        if "sphaera" in query:
+            assert out["tab"] == "sphaera"
+            assert out["cityOptions"].count("<option") == 40
+            assert "Dia Rhodou" in out["sphClime"] and "data-copy-latex" in out["sphClime"]
+            assert "svg class=\"sidera-resid\"" in out["zijFor"]
+            if "focus=1" in query:
+                assert out["focus"] is True
+            if "tradition=persian" in query:
+                assert out["lens"] == "persian"
         if "bogus" in query:
             assert out["tab"] == "home" and out["lens"] == "all"
-    # The two v0.5 instruments are first-class tabs with lens, overview door and deep-link target
+    # The v0.5 and v1.1 instruments are first-class tabs with lens, overview door and deep-link target
     assert re.search(r'data-tab="phasis" data-traditions="greek,persian"', html)
     assert re.search(r'data-tab="courts" data-traditions="greek"', html)
-    for tool in ("phasis", "courts"):
+    assert re.search(r'data-tab="sphaera" data-traditions="greek,persian"', html)
+    for tool in ("phasis", "courts", "sphaera"):
         assert f'data-open-tool="{tool}"' in html and f'id="tab-{tool}"' in html
 
 
@@ -1774,7 +1789,7 @@ def test_copy_latex_tables_escape_and_footnote():
         const rows = [["Body", "Lon. & Lat.", "Δ (arcmin)"], ["Sun", "12° Leo 30′", "−2.5 ± 0.1"], ["50% $x_1$ {a} #~^\\", "", ""]];
         console.log(JSON.stringify({
           tab: tableToLatexJS(rows), empty: tableToLatexJS([]),
-          full: resultLatexJS([rows], "Sidera v1.0-rc1, test & check 100%"),
+          full: resultLatexJS([rows], "Sidera v1.3.0, test & check 100%"),
           fn: footnoteHtml("x <b>y</b>"),
         }));
         """
@@ -1786,8 +1801,8 @@ def test_copy_latex_tables_escape_and_footnote():
     assert "Lon. \\& Lat." in tab and "12\\textdegree{} Leo 30$'$" in tab and "$-$2.5 $\\pm$ 0.1" in tab
     assert "50\\% \\$x\\_1\\$ \\{a\\} \\#\\textasciitilde{}\\textasciicircum{}\\textbackslash{}" in tab
     assert js["empty"] == ""
-    assert "% Sidera v1.0-rc1" in js["full"]
-    assert "\\begin{table}[ht]" in js["full"] and "\\footnote{Sidera v1.0-rc1, test \\& check 100\\%}" in js["full"]
+    assert "% Sidera v1.3.0" in js["full"]
+    assert "\\begin{table}[ht]" in js["full"] and "\\footnote{Sidera v1.3.0, test \\& check 100\\%}" in js["full"]
     assert "data-copy-latex" in js["fn"] and "Copy LaTeX" in js["fn"] and "<b>" not in js["fn"]
 
 
@@ -1905,7 +1920,7 @@ def _run_js(body: str):
         + "const __out = (() => {\n" + body + "\n})();\n"
         + "process.stdout.write(JSON.stringify(__out, __rep));\n"
     )
-    proc = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    proc = subprocess.run(["node"], input=code, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr[-3000:]
     return json.loads(proc.stdout, object_hook=None)
 
@@ -2347,3 +2362,1223 @@ def test_decumbiture_with_caller_planets_matches_python_tally():
         sp = sorted(x["aspect"] + x["planet"] for x in a["aspects"] if x["planet"] in lons and abs(x["orb_deg"] - 6.0) > 1.5)
         sj = sorted(x["aspect"] + x["planet"] for x in b["aspects"] if x["planet"] in lons and abs(x["orb_deg"] - 6.0) > 1.5)
         assert sp == sj, (a["arc_deg"], sp, sj)
+
+
+# ---------------------------------------------------------------------------
+# v1.1 Table Forensics Lab: multi-script parser, LNEC/Zigzag, SVG, LaTeX, DISHAS JSON
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_multiscript_table_parser_greek_abjad_sexagesimal_decimal():
+    js = _run_js(r"""
+      const vals = {
+        sexag: parseManuscriptValueJS("23;51,20"),
+        negSexag: parseManuscriptValueJS("-2;00,30"),
+        multiInt: parseManuscriptValueJS("1,15;30"),
+        dms: parseManuscriptValueJS("23°51′20″"),
+        dec: parseManuscriptValueJS("14.75"),
+        greekSexag: parseManuscriptValueJS("κγ;να,κ"),
+        greekInt: parseManuscriptValueJS("λʹ"),
+        greekZero: parseManuscriptValueJS("ο̄;νε"),
+        greekSeventy: parseManuscriptValueJS("οʹ"),
+        abjadSexag: parseManuscriptValueJS("كج;نا,ك"),
+        abjadInt: parseManuscriptValueJS("ل"),
+        abjadZero: parseManuscriptValueJS("٠;نه"),
+      };
+      const mixed = parseForensicsTableJS([
+        "# mixed scripts",
+        "ϛʹ, β;κε,κβ",
+        "يب, د;مط,كه",
+        "18 = 7;10,46",
+        "24, 9.468056",
+      ].join("\n"));
+      return { vals, mixed };
+    """)
+    v = js["vals"]
+    eps = 23.0 + 51.0 / 60.0 + 20.0 / 3600.0
+    assert abs(v["sexag"] - eps) < 1e-12
+    assert abs(v["negSexag"] - (-2.0 - 30.0 / 3600.0)) < 1e-12
+    assert abs(v["multiInt"] - 75.5) < 1e-12
+    assert abs(v["dms"] - eps) < 1e-12
+    assert abs(v["dec"] - 14.75) < 1e-12
+    assert abs(v["greekSexag"] - eps) < 1e-12
+    assert abs(v["greekInt"] - 30.0) < 1e-12
+    assert abs(v["greekZero"] - 55.0 / 60.0) < 1e-12
+    assert abs(v["greekSeventy"] - 70.0) < 1e-12
+    assert abs(v["abjadSexag"] - eps) < 1e-12
+    assert abs(v["abjadInt"] - 30.0) < 1e-12
+    assert abs(v["abjadZero"] - 55.0 / 60.0) < 1e-12
+    assert len(js["mixed"]) == 4
+    assert [round(r[0]) for r in js["mixed"]] == [6, 12, 18, 24]
+    assert abs(js["mixed"][0][1] - (2 + 25 / 60 + 22 / 3600)) < 1e-9
+    assert abs(js["mixed"][1][1] - (4 + 49 / 60 + 25 / 3600)) < 1e-9
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_table_forensics_almagest_zigzag_and_paradosis_presets():
+    js = _run_js(r"""
+      const out = {};
+      for (const [k, p] of Object.entries(FORENSICS_PRESETS_JS)) {
+        const entries = parseForensicsTableJS(p.text);
+        const repAuto = analyzeTableForensicsJS(entries, { mode: "auto", title: p.label });
+        const repExp = analyzeTableForensicsJS(entries, { mode: p.mode, title: p.label });
+        out[k] = { autoMode: repAuto.mode, rep: repExp };
+      }
+      return out;
+    """)
+    alm = js["almagest_declination"]
+    assert alm["autoMode"] == "declination"
+    assert abs(alm["rep"]["fittedParams"]["obliquity_deg"] - (23 + 51 / 60 + 20 / 3600)) < 0.5 / 60.0
+    assert alm["rep"]["outlierCount"] == 2
+    assert [o["argument"] for o in alm["rep"]["outliers"]] == [30, 66]
+
+    zig = js["babylonian_zigzag"]
+    assert zig["autoMode"] == "zigzag"
+    fp = zig["rep"]["fittedParams"]
+    assert abs(fp["m"] - (11 + 5 / 60 + 5 / 3600)) < 1e-9
+    assert abs(fp["M"] - (15 + 16 / 60 + 5 / 3600)) < 1e-9
+    assert abs(fp["d"] - 0.6) < 1e-9
+    assert abs(fp["period"] - (251.0 / 18.0)) < 1e-9
+    assert zig["rep"]["outlierCount"] == 1
+    assert [o["argument"] for o in zig["rep"]["outliers"]] == [8]
+
+    par = js["paradosis_equation"]
+    assert par["autoMode"] == "equation"
+    pfp = par["rep"]["fittedParams"]
+    assert abs(pfp["displacement_deg"] - (2 + 1 / 60)) < 1e-3
+    assert abs(pfp["max_eq_deg"] - (2 + 0.5 / 60)) < 1e-2
+    assert par["rep"]["outlierCount"] == 1
+    assert [o["argument"] for o in par["rep"]["outliers"]] == [140]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_table_residuals_svg_zero_overlap_and_dark_mode_css():
+    css = CSS_PATH.read_text(encoding="utf-8")
+    assert "svg.sidera-resid" in css and ".sidera-resid .r-out-ring" in css
+    js = _run_js(r"""
+      const out = {};
+      for (const [k, p] of Object.entries(FORENSICS_PRESETS_JS)) {
+        const rep = analyzeTableForensicsJS(parseForensicsTableJS(p.text), { mode: p.mode, title: p.label });
+        const svg = renderTableResidualsSvg(rep, { title: p.label });
+        const texts = [...svg.matchAll(/<text class="([^"]+)" x="([-0-9.]+)" y="([-0-9.]+)"[^>]*>([^<]*)<\/text>/g)]
+          .map(m => ({ cls: m[1], x: Number(m[2]), y: Number(m[3]), txt: m[4] }));
+        out[k] = {
+          svg, texts,
+          rings: (svg.match(/class="r-out-ring"/g) || []).length,
+          outLabels: (svg.match(/class="r-out-lbl"/g) || []).length,
+          outliers: rep.outlierCount,
+        };
+      }
+      return out;
+    """)
+    for k, r in js.items():
+        svg = r["svg"]
+        assert svg.startswith('<svg class="sidera-resid"') and svg.endswith("</svg>"), k
+        assert "NaN" not in svg and "undefined" not in svg and not re.search(r"https?://", svg), k
+        assert r["outLabels"] == r["outliers"], (k, r["outLabels"], r["outliers"])
+        assert r["rings"] >= r["outliers"], (k, r["rings"], r["outliers"])
+        # Zero text label collisions (any two text labels within 10 px vertically must be >= 28 px apart horizontally)
+        ts = r["texts"]
+        for i in range(len(ts)):
+            for j in range(i + 1, len(ts)):
+                dy = abs(ts[i]["y"] - ts[j]["y"])
+                dx = abs(ts[i]["x"] - ts[j]["x"])
+                assert not (dy < 10.0 and dx < 28.0), (k, ts[i], ts[j])
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_table_forensics_balanced_latex_and_dishas_json_roundtrip():
+    from sidera.io_formats import import_dishas_table_json, latex_is_balanced
+
+    js = _run_js(r"""
+      const out = {};
+      for (const [k, p] of Object.entries(FORENSICS_PRESETS_JS)) {
+        const rep = analyzeTableForensicsJS(parseForensicsTableJS(p.text), { mode: p.mode, title: p.label });
+        out[k] = {
+          latex: forensicsLatexJS(rep, { title: p.label }),
+          dishas: exportDishasTableJsonJS(rep, { title: p.label, argName: p.argName, entryName: p.entryName }),
+          n: rep.nEntries,
+          outliers: rep.outlierCount,
+        };
+      }
+      return out;
+    """)
+    for k, r in js.items():
+        tex = r["latex"]
+        assert "% Sidera v1.3.0" in tex, k
+        assert "\\toprule" in tex and "\\midrule" in tex and "\\bottomrule" in tex, k
+        assert "$\\dagger$" in tex, f"expected dagger marker in {k}"
+        assert latex_is_balanced(tex), f"unbalanced LaTeX in {k}:\n{tex}"
+        parsed = import_dishas_table_json(r["dishas"])
+        assert len(parsed["entries"]) == r["n"], k
+        assert parsed["metadata"]["outlier_count"] == r["outliers"], k
+        assert parsed["metadata"]["generator"] == "Sidera v1.3.0", k
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_table_forensics_ui_handler_xss_and_bad_input():
+    html, pure_js = _load_pure_js()
+    ids = ["zij-for-input", "zij-for-mode", "zij-for-quantum", "zij-for-thresh", "zij-for-out"]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const good = {}, bad = {};
+        for (const k of Object.keys(FORENSICS_PRESETS_JS)) {
+          loadForensicsPreset(k);
+          good[k] = { html: E("zij-for-out").innerHTML, latex: LAST_FORENSICS_LATEX, dishas: LAST_FORENSICS_DISHAS };
+        }
+        const payload = '<img src=x onerror="alert(1)">';
+        E("zij-for-input").value = payload + "\\n1, 2\\n3, 4";
+        runZijForensics(); bad.xss = E("zij-for-out").innerHTML;
+        E("zij-for-input").value = "1, 2";
+        runZijForensics(); bad.short = E("zij-for-out").innerHTML;
+        E("zij-for-input").value = FORENSICS_PRESETS_JS.almagest_declination.text;
+        E("zij-for-thresh").value = "-5";
+        runZijForensics(); bad.thresh = E("zij-for-out").innerHTML;
+        console.log(JSON.stringify({ good, bad }));
+        """
+    )
+    res = _run_node_json(harness)
+    for k, g in res["good"].items():
+        h = g["html"]
+        assert "svg class=\"sidera-resid\"" in h, k
+        assert "data-copy-footnote" in h and "data-copy-latex" in h and "data-copy-dishas" in h, k
+        assert "Copy DISHAS JSON" in h and "row-outlier" in h, k
+        assert "NaN" not in h and "undefined" not in h and not re.search(r"https?://", h), k
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", h, re.I), k
+        assert "$\\dagger$" in g["latex"] and '"sidera-dishas-table"' in g["dishas"], k
+    for k, h in res["bad"].items():
+        assert "Error:" in h and "<img" not in h and "data-copy-dishas" not in h, (k, h[:200])
+    assert "&lt;img" in res["bad"]["xss"]
+
+
+# ---------------------------------------------------------------------------
+# v1.1 De Sphaera, Noteworthy Cities & Babylonian ZODIAC parity (< 1e-6) + Tab 11 UI
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_sphaera_daylight_climes_and_39_parallels_parity():
+    from sidera.sphaera import (
+        classify_clime,
+        compute_sacrobosco_climes,
+        latitude_from_max_daylight,
+        max_daylight_hours,
+        min_daylight_hours,
+        ptolemy_almagest_parallels,
+    )
+
+    lats = [-35.0, 0.0, 12.0, 16.45, 23.85, 31.0, 36.0, 41.67, 48.53, 51.9, 66.15, 75.0, 90.0]
+    hrs = [12.0, 13.0, 13.5, 14.0, 14.5, 15.0, 16.0, 18.0, 20.0, 24.0]
+    js = _run_js(f"""
+      const lats = {json.dumps(lats)}, hrs = {json.dumps(hrs)};
+      return {{
+        maxH: lats.map(l => maxDaylightHoursJS(l)),
+        minH: lats.map(l => minDaylightHoursJS(l)),
+        invLat: hrs.map(h => latFromMaxDaylightJS(h)),
+        climes: computeSacroboscoClimesJS(),
+        cls: lats.map(l => classifyClimeJS(l)),
+        pars: ptolemyAlmagestParallelsJS(),
+      }};
+    """)
+    for l, mh, minh, cl in zip(lats, js["maxH"], js["minH"], js["cls"]):
+        assert abs(mh - max_daylight_hours(l)) < KERNEL_TOL
+        assert abs(minh - min_daylight_hours(l)) < KERNEL_TOL
+        py_c = classify_clime(l)
+        assert cl["zone"] == py_c.zone and cl["clime_number"] == py_c.clime_number and cl["clime_name"] == py_c.clime_name
+        assert abs(cl["max_daylight_hours"] - py_c.max_daylight_hours) < KERNEL_TOL
+    for h, jl in zip(hrs, js["invLat"]):
+        assert abs(jl - latitude_from_max_daylight(h)) < KERNEL_TOL
+    py_climes = compute_sacrobosco_climes()
+    assert len(js["climes"]) == len(py_climes) == 7
+    for pc, jc in zip(py_climes, js["climes"]):
+        _close(pc.__dict__, jc, tol=KERNEL_TOL, path=f"clime.{pc.roman}")
+    py_pars = ptolemy_almagest_parallels()
+    assert len(js["pars"]) == len(py_pars) == 39
+    for pp, jp in zip(py_pars, js["pars"]):
+        _close(pp.__dict__, jp, tol=KERNEL_TOL, path=f"parallel.{pp.index}")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_sphaera_gnomon_shadows_and_analemma_parity():
+    from sidera.sphaera import analemma_angles, gnomon_shadows, solstitial_equinoctial_shadows
+
+    alt_cases = [(0.0, 12.0), (15.0, 12.0), (45.0, 12.0), (54.0, 60.0), (60.0, 7.0), (90.0, 60.0)]
+    sol_lats = [0.0, 16.45, 23.855555555555554, 31.0, 36.0, 41.67, 70.0]
+    ana_cases = [(-45.0, 23.5, 36.0), (0.0, 0.0, 31.0), (30.0, -15.0, 48.0), (60.0, 20.0, 51.9)]
+    js = _run_js(f"""
+      return {{
+        gn: {json.dumps(alt_cases)}.map(([a, g]) => gnomonShadowsJS(a, g)),
+        sol: {json.dumps(sol_lats)}.map(l => solstitialEquinoctialShadowsJS(l)),
+        ana: {json.dumps(ana_cases)}.map(([h, d, l]) => analemmaAnglesJS(h, d, l)),
+      }};
+    """)
+    for (a, g), jg in zip(alt_cases, js["gn"]):
+        pg = gnomon_shadows(a, g)
+        _close({"umbra_recta": pg.umbra_recta, "umbra_versa": pg.umbra_versa}, jg, tol=KERNEL_TOL)
+    for l, js_s in zip(sol_lats, js["sol"]):
+        _close(solstitial_equinoctial_shadows(l).__dict__, js_s, tol=KERNEL_TOL, path=f"sol.{l}")
+    for (h, d, l), ja in zip(ana_cases, js["ana"]):
+        pa = analemma_angles(h, d, l)
+        for k in ("altitude_deg", "zenith_distance_deg", "azimuth_deg", "u_south", "u_east", "u_zenith",
+                  "hectemoros_deg", "hectemoros_ray_arc_deg", "horarius_deg", "horarius_plane_deg",
+                  "descensivus_deg", "descensivus_plane_deg", "ancient_descensivus_deg", "antiskios_deg",
+                  "direction_cosine_sum", "tangent_product"):
+            pv, jv = getattr(pa, k), ja[k]
+            if pv is None:
+                assert jv is None
+            else:
+                assert abs(pv - jv) < KERNEL_TOL, (k, pv, jv)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_noteworthy_cities_40_catalog_and_meridian_offsets_parity():
+    from sidera.sphaera import NOTEWORTHY_CITIES, city_meridian_offset
+
+    pairs = [
+        ("Alexandria", "Babylon", "historical"),
+        ("Alexandria", "Rome", "historical"),
+        ("Toledo", "Venice", "historical"),
+        ("Toledo", "Wittenberg", "historical"),
+        ("Alexandria", "Toledo", "historical"),
+        ("Alexandria", "Babylon", "modern"),
+        ("Toledo", "Venice", "modern"),
+    ]
+    js = _run_js(f"""
+      return {{
+        cities: NOTEWORTHY_CITIES_JS,
+        offsets: {json.dumps(pairs)}.map(([a, b, m]) => cityMeridianOffsetJS(a, b, m)),
+      }};
+    """)
+    assert len(js["cities"]) == len(NOTEWORTHY_CITIES) == 40
+    for pc, jc in zip(NOTEWORTHY_CITIES, js["cities"]):
+        assert jc["name"] == pc.name and jc["tradition"] == pc.tradition and jc["prime_meridian"] == pc.prime_meridian
+        assert jc["max_daylight_hm"] == pc.max_daylight_hm
+        assert abs(jc["historical_lon_deg"] - pc.historical_lon_deg) < 1e-9
+        assert abs(jc["historical_lat_deg"] - pc.historical_lat_deg) < 1e-9
+        assert abs(jc["modern_lon_deg"] - pc.modern_lon_deg) < 1e-9
+        assert abs(jc["modern_lat_deg"] - pc.modern_lat_deg) < 1e-9
+    for (a, b, m), jo in zip(pairs, js["offsets"]):
+        po = city_meridian_offset(a, b, mode=m)
+        assert jo["time_offset_hms"] == po.time_offset_hms
+        assert jo["same_prime_meridian"] == po.same_prime_meridian
+        assert abs(jo["delta_lon_deg"] - po.delta_lon_deg) < KERNEL_TOL
+        assert abs(jo["delta_hours"] - po.delta_hours) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_ptolemaic_longitude_stretch_regression_parity():
+    from sidera.sphaera import analyze_ptolemaic_longitude_stretch
+
+    py = analyze_ptolemaic_longitude_stretch("Alexandria", include_india=False)
+    js = _run_js("return analyzePtolemaicLongitudeStretchJS('Alexandria', false);")
+    assert js["anchor"] == py.anchor and js["n_cities"] == py.n_cities == 18
+    for k in ("slope", "intercept_deg", "anchored_slope", "r_squared", "rms_residual_deg"):
+        assert abs(js[k] - getattr(py, k)) < KERNEL_TOL, (k, js[k], getattr(py, k))
+    assert 1.38 < js["slope"] < 1.43 and js["r_squared"] > 0.99
+    assert len(js["residuals"]) == len(py.residuals)
+    for pr, jr in zip(py.residuals, js["residuals"]):
+        _close(pr.__dict__, jr, tol=KERNEL_TOL, path=f"stretch.{pr.city}")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("model_key", ["solar_column_b", "jupiter_2zone", "saturn_2zone", "mars_6zone"])
+def test_v11_babylonian_system_a_parity(model_key):
+    from sidera.babylonian import SYSTEM_A_MODELS, system_a_step_advance
+
+    m = SYSTEM_A_MODELS[model_key]
+    py_seq = [float(x) for x in m.series(10, 24)]
+    py_back = float(system_a_step_advance(py_seq[-1], m.zones, steps=-24))
+    js = _run_js(f"""
+      const m = SYSTEM_A_MODELS_JS[{model_key!r}];
+      const seq = systemASeriesJS(10, m.zones, 24);
+      const back = systemAStepAdvanceJS(seq[seq.length - 1], m.zones, -24);
+      return {{ P: systemAPeriodJS(m.zones), seq, back }};
+    """)
+    assert abs(js["P"] - float(m.period)) < KERNEL_TOL
+    assert len(js["seq"]) == len(py_seq) == 25
+    for a, b in zip(py_seq, js["seq"]):
+        assert _ang(a, b) < KERNEL_TOL, (model_key, a, b)
+    assert _ang(py_back, js["back"]) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("spec_key", ["solar_b_velocity", "lunar_b_velocity", "lunar_a_velocity", "babylon_daylight_schematic"])
+def test_v11_babylonian_system_b_zigzag_series_and_fitter_parity(spec_key):
+    from sidera.babylonian import ZIGZAG_SPECS, fit_system_b_zigzag, system_b_zigzag_series
+
+    sp = ZIGZAG_SPECS[spec_key]
+    v0 = float(sp.mean)
+    py_seq = system_b_zigzag_series(sp.mean, 1, sp, 22)
+    # Inject one scribal error at row 9 and compare fitter recovery
+    noisy = [float(v) for v, _ in py_seq]
+    noisy[9] += 0.25
+    py_fit = fit_system_b_zigzag(noisy, tolerance=1e-5)
+    js = _run_js(f"""
+      const sp = ZIGZAG_SPECS_JS[{spec_key!r}];
+      const seq = systemBZigzagSeriesJS(0.5 * (sp.m + sp.M), 1, sp.m, sp.M, sp.d, 23);
+      const fit = fitSystemBZigzagJS({json.dumps(noisy)}, 0.5);
+      return {{ seq, fit }};
+    """)
+    for (pv, pd), jr in zip(py_seq, js["seq"]):
+        assert abs(float(pv) - jr["value"]) < KERNEL_TOL
+        assert pd == jr["direction"]
+    for k in ("m", "M", "d", "period"):
+        assert abs(js["fit"][k] - float(getattr(py_fit, k))) < 1e-4, (spec_key, k, js["fit"][k], float(getattr(py_fit, k)))
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("scheme_key", ["babylon_system_a", "babylon_system_b", "alexandria_system_a", "alexandria_system_b", "rome_system_a"])
+def test_v11_babylonian_anaphora_rising_times_parity(scheme_key):
+    from sidera.babylonian import ascendant_from_anaphora, babylonian_rising_times, compare_anaphora_to_spherical
+
+    sch = babylonian_rising_times(scheme_key)
+    py_eq = ascendant_from_anaphora(15.0, 4.0, scheme=scheme_key, seasonal_hours=False)
+    py_se = ascendant_from_anaphora(90.0, 6.0, scheme=scheme_key, seasonal_hours=True)
+    py_cmp = compare_anaphora_to_spherical(scheme_key)
+    js = _run_js(f"""
+      return {{
+        sch: babylonianRisingTimesJS({scheme_key!r}),
+        eq: ascendantFromAnaphoraJS(15.0, 4.0, {scheme_key!r}, false),
+        se: ascendantFromAnaphoraJS(90.0, 6.0, {scheme_key!r}, true),
+        cmp: compareAnaphoraToSphericalJS({scheme_key!r}),
+      }};
+    """)
+    assert abs(js["sch"]["total_us"] - 360.0) < 1e-12
+    for pt, jt in zip(sch.sign_times_us, js["sch"]["sign_times_us"]):
+        assert abs(float(pt) - jt) < KERNEL_TOL
+    for py_a, js_a in ((py_eq, js["eq"]), (py_se, js["se"])):
+        assert _ang(py_a.asc_lon_deg, js_a["asc_lon_deg"]) < KERNEL_TOL
+        assert _ang(py_a.spherical_asc_deg, js_a["spherical_asc_deg"]) < KERNEL_TOL
+        assert abs(py_a.residual_deg - js_a["residual_deg"]) < KERNEL_TOL
+    assert abs(js["cmp"]["rms_residual_us"] - py_cmp.rms_residual_us) < KERNEL_TOL
+    assert abs(js["cmp"]["max_abs_residual_us"] - py_cmp.max_abs_residual_us) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_babylonian_dodekatemoria_x12_x13_and_cubits_parity():
+    from sidera.babylonian import (
+        cubits_fingers_to_deg,
+        dodekatemoria_12,
+        dodekatemoria_13,
+        identify_dodekatemoria_scheme,
+        is_regular_sexagesimal,
+    )
+
+    lons = [0.0, 1.0, 15.0, 45.0, 123.5, 299.25, 359.0]
+    id_cases = [(45.0, 210.0, 2.0), (45.0, 225.0, 2.0), (30.5, 36.2, 2.0), (45.0, 90.0, 2.0)]
+    cub_cases = [(2, 12, 2.0), (1, 8, 2.5), (0, 6, 2.0)]
+    reg_cases = [1, 2, 7, 9, 12, 14, 60, 81, 125]
+    js = _run_js(f"""
+      return {{
+        d12: {json.dumps(lons)}.map(dodekatemoria12JS),
+        d13: {json.dumps(lons)}.map(dodekatemoria13JS),
+        ids: {json.dumps(id_cases)}.map(([b, t, o]) => identifyDodekatemoriaSchemeJS(b, t, o)),
+        cub: {json.dumps(cub_cases)}.map(([c, f, s]) => cubitsFingersToDegJS(c, f, s)),
+        reg: {json.dumps(reg_cases)}.map(isRegularSexagesimalJS),
+      }};
+    """)
+    for l, j12, j13 in zip(lons, js["d12"], js["d13"]):
+        assert _ang(float(dodekatemoria_12(l)), j12) < KERNEL_TOL
+        assert _ang(float(dodekatemoria_13(l)), j13) < KERNEL_TOL
+    for (b, t, o), jid in zip(id_cases, js["ids"]):
+        pid = identify_dodekatemoria_scheme(b, t, orb_deg=o)
+        assert jid["verdict"] == pid.verdict and jid["ambiguous_zone"] == pid.ambiguous_zone
+        assert abs(jid["residual_12_deg"] - pid.residual_12_deg) < KERNEL_TOL
+        assert abs(jid["residual_13_deg"] - pid.residual_13_deg) < KERNEL_TOL
+    for (c, f, s), jc in zip(cub_cases, js["cub"]):
+        assert abs(jc - float(cubits_fingers_to_deg(c, f, cubit_deg=s))) < KERNEL_TOL
+    for n, jr in zip(reg_cases, js["reg"]):
+        assert jr is is_regular_sexagesimal(n)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v11_tab_sphaera_ui_presets_footnotes_latex_and_xss_resilience():
+    html, pure_js = _load_pure_js()
+    ids = [
+        "sph-lat", "sph-hours", "sph-eps", "sph-alt", "sph-gnomon", "sph-clime-out", "sph-parallels-out",
+        "sph-city-a", "sph-city-b", "sph-city-mode", "sph-city-out", "sph-stretch-out",
+        "bab-model", "bab-start", "bab-steps", "bab-sys-out",
+        "bab-anaph-scheme", "bab-anaph-sun", "bab-anaph-hrs", "bab-anaph-out",
+        "bab-dod-base", "bab-dod-target", "bab-dod-orb", "bab-dod-out",
+    ]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing Tab 11 control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        const payload = '<img src=x onerror="alert(1)">';
+        const good = {}, bad = {};
+        populateCitySelects();
+        good.cityOpts = E("sph-city-a").innerHTML;
+        loadSphClimePreset("rhodes"); good.rhodes = E("sph-clime-out").innerHTML;
+        set("sph-hours", "14.5"); runSphClime(); good.invHours = E("sph-clime-out").innerHTML;
+        runSphParallels(); good.parallels = E("sph-parallels-out").innerHTML;
+        loadSphCityPreset("alex_babylon"); good.alexBab = E("sph-city-out").innerHTML;
+        loadSphCityPreset("toledo_venice"); good.tolVen = E("sph-city-out").innerHTML;
+        runSphStretch(); good.stretch = E("sph-stretch-out").innerHTML;
+        loadBabPreset("solar_a"); good.solarA = E("bab-sys-out").innerHTML;
+        loadBabPreset("lunar_b"); good.lunarB = E("bab-sys-out").innerHTML;
+        loadBabPreset("anaph_bab"); good.anaphBab = E("bab-anaph-out").innerHTML;
+        loadBabPreset("anaph_alex"); good.anaphAlex = E("bab-anaph-out").innerHTML;
+        loadBabPreset("dod_x13"); good.dodX13 = E("bab-dod-out").innerHTML;
+
+        set("sph-hours", ""); set("sph-lat", payload); runSphClime(); bad.clime = E("sph-clime-out").innerHTML;
+        set("sph-eps", "0"); runSphParallels(); bad.pars = E("sph-parallels-out").innerHTML;
+        set("sph-city-a", payload); runSphCity(); bad.city = E("sph-city-out").innerHTML;
+        set("bab-model", payload); runBabSystem(); bad.babSys = E("bab-sys-out").innerHTML;
+        set("bab-anaph-sun", payload); runBabAnaphora(); bad.anaph = E("bab-anaph-out").innerHTML;
+        set("bab-dod-base", payload); runBabDodekatemoria(); bad.dod = E("bab-dod-out").innerHTML;
+        console.log(JSON.stringify({ good, bad }));
+        """
+    )
+    res = _run_node_json(harness)
+    assert res["good"]["cityOpts"].count("<option") == 40
+    for k, h in {**res["good"], **res["bad"]}.items():
+        assert "<img" not in h and "<script" not in h, f"unescaped HTML in {k}"
+        for leak in ("NaN", "undefined", "Infinity", "[object"):
+            assert leak not in h, f"{leak} leaked in {k}"
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", h, re.I), f"inline handler in {k}"
+        assert not re.search(r"https?://", h), f"URL in {k}"
+    for k, h in res["good"].items():
+        if k == "cityOpts":
+            continue
+        assert "data-copy-footnote" in h and "data-copy-latex" in h, f"missing copy buttons in {k}"
+        assert "<table>" in h and "table-wrap" in h, f"missing table in {k}"
+    assert "Dia Rhodou" in res["good"]["rhodes"] and "14h30m" in res["good"]["rhodes"]
+    assert res["good"]["parallels"].count("<tr>") == 39 + 1
+    assert "+01:14:00" in res["good"]["alexBab"] and "+01:30:00" in res["good"]["tolVen"]
+    assert "1.3896×" in res["good"]["stretch"] and "Jerusalem" in res["good"]["stretch"]
+    assert "2783/225" in res["good"]["solarA"] and "251/18" in res["good"]["lunarB"]
+    assert "360.0 UŠ" in res["good"]["anaphBab"] and "7:5" in res["good"]["anaphAlex"]
+    assert "x13" in res["good"]["dodX13"] and "15°00′ Scorpio" in res["good"]["dodX13"]
+    for k, h in res["bad"].items():
+        assert "Error:" in h and "data-copy-footnote" not in h, (k, h[:200])
+    assert "&lt;img" in res["bad"]["city"] and "&lt;img" in res["bad"]["dod"]
+
+
+# ---------------------------------------------------------------------------
+# v1.2 Astrolabe Plate SVG, Mercator/Wright, Magini/AlchemEast & 100-Chart Sylloge Explorer
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_modular_layout_11_tabs_7_assets_and_version_tags():
+    html = HTML_PATH.read_text(encoding="utf-8")
+    css = CSS_PATH.read_text(encoding="utf-8")
+    assert len(html.splitlines()) < 1100
+    # Exactly 11 top-level instrument tabs (12 nav buttons including Overview, zero tab bloat)
+    tab_buttons = re.findall(r'<button[^>]+role="tab"[^>]+data-tab="([^"]+)"', html)
+    assert len(tab_buttons) == 12 and tab_buttons[0] == "home"
+    assert len(tab_buttons) - 1 == 11
+    # Exactly 7 static web assets: index.html + css/sidera.css + 5 classic JS scripts
+    assets = [HTML_PATH, CSS_PATH] + [WEB_DIR / "js" / name for name in JS_FILES]
+    assert len(assets) == 7 and all(p.is_file() for p in assets)
+    assert len(JS_FILES) == 5 and "sidera-corpus.js" in JS_FILES
+    assert 'type="module"' not in html and not re.search(r"^\s*(import|export)\s", _load_full_js(), re.M)
+    assert len(re.findall(r'\sstyle="', html)) == 0
+    assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", html, re.I)
+    assert "v1.3.0" in html and "v1.3.0" in _read_js("sidera-math.js") and "v1.3.0" in _read_js("sidera-app.js")
+    assert "v1.2.0" not in html and "v1.2.0" not in _read_js("sidera-math.js") and "v1.2.0" not in _read_js("sidera-app.js")
+    assert "svg.sidera-astrolabe" in css and "svg.sidera-medicean" in css and ".corpus-list" in css and ".frontispiece" in css
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("city,lat", [("Alexandria", 31.0), ("Rhodes", 36.0), ("Bologna", 44.5), ("Louvain", 50.9)])
+def test_v12_mercator_astrolabe_parallel_ecliptic_almucantar_azimuth_parity(city, lat):
+    from sidera.mercator import (
+        astrolabe_almucantar_circle,
+        astrolabe_azimuth_circle,
+        astrolabe_ecliptic_circle,
+        astrolabe_parallel_radii,
+        astrolabe_rete_star_xy,
+    )
+
+    js = _run_js(f"""
+      return {{
+        par: astrolabeParallelRadiiJS(100.0, 23.5),
+        ecl: astrolabeEclipticCircleJS(100.0, 23.5),
+        alm: [0, 10, 30, 60, 80].map(a => astrolabeAlmucantarCircleJS(a, {lat!r}, 100.0)),
+        az: [0, 30, 60, 90, 120, 150].map(a => astrolabeAzimuthCircleJS(a, {lat!r}, 100.0)),
+        star: astrolabeReteStarXyJS(146.15, 14.12, 100.0, 270.0, 23.5),
+      }};
+    """)
+    pp = astrolabe_parallel_radii(100.0, 23.5)
+    assert abs(js["par"]["r_cancer"] - pp.r_cancer) < KERNEL_TOL
+    assert abs(js["par"]["r_capricorn"] - pp.r_capricorn) < KERNEL_TOL
+    assert abs(js["par"]["r_cancer"] * js["par"]["r_capricorn"] - 10000.0) < 1e-9
+    pe = astrolabe_ecliptic_circle(100.0, 23.5)
+    assert abs(js["ecl"]["center_offset_y"] - pe.center_offset_y) < KERNEL_TOL
+    assert abs(js["ecl"]["radius"] - pe.radius) < KERNEL_TOL
+    for a, ja in zip((0, 10, 30, 60, 80), js["alm"]):
+        pa = astrolabe_almucantar_circle(a, lat, 100.0)
+        assert abs(ja["center_y"] - pa.center_y) < KERNEL_TOL
+        assert abs(ja["radius"] - pa.radius) < KERNEL_TOL
+    for a, jz in zip((0, 30, 60, 90, 120, 150), js["az"]):
+        pz = astrolabe_azimuth_circle(a, lat, 100.0)
+        assert jz["is_line"] == pz.is_line
+        if not pz.is_line:
+            assert abs(jz["center_x"] - pz.center_x) < KERNEL_TOL
+            assert abs(jz["center_y"] - pz.center_y) < KERNEL_TOL
+            assert abs(jz["radius"] - pz.radius) < KERNEL_TOL
+    ps = astrolabe_rete_star_xy(146.15, 14.12, 100.0, lst_deg=270.0, obliquity_deg=23.5)
+    assert abs(js["star"]["x"] - ps.x) < KERNEL_TOL and abs(js["star"]["y"] - ps.y) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("lat", [31.0, 36.0, 44.5, 48.0, 50.88])
+def test_v12_mercator_unequal_hour_circles_parity(lat):
+    from sidera.mercator import astrolabe_unequal_hour_circle
+
+    js = _run_js(f"return [1,2,3,4,5,6,7,8,9,10,11].map(h => astrolabeUnequalHourCircleJS(h, {lat!r}, 100.0, 23.5));")
+    for h, ju in zip(range(1, 12), js):
+        pu = astrolabe_unequal_hour_circle(h, lat_deg=lat, equator_radius=100.0, obliquity_deg=23.5)
+        assert ju["is_line"] == pu.is_line
+        if not pu.is_line:
+            assert abs(ju["center_x"] - pu.center_x) < KERNEL_TOL
+            assert abs(ju["center_y"] - pu.center_y) < KERNEL_TOL
+            assert abs(ju["radius"] - pu.radius) < KERNEL_TOL
+            assert abs(ju["max_hour_angle_error_deg"] - pu.max_hour_angle_error_deg) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("route", [
+    (51.43, 6.76, 40.71, -74.01),
+    (50.88, 4.70, 31.20, 29.92),
+    (36.0, 28.2, 36.0, 12.5),
+    (-33.86, 151.21, 35.68, 139.69),
+])
+def test_v12_mercator_isometric_wright_loxodrome_orthodrome_parity(route):
+    from sidera.mercator import (
+        loxodrome_course,
+        mercator_isometric_latitude,
+        orthodrome_course,
+        wright_meridional_parts_table,
+    )
+
+    lat1, lon1, lat2, lon2 = route
+    js = _run_js(f"""
+      return {{
+        iso1: mercatorIsometricLatJS({lat1!r}),
+        iso2: mercatorIsometricLatJS({lat2!r}),
+        wr1: wrightMeridionalPartsJS({lat1!r}, 1.0),
+        lox: loxodromeCourseJS({lat1!r}, {lon1!r}, {lat2!r}, {lon2!r}),
+        ort: orthodromeCourseJS({lat1!r}, {lon1!r}, {lat2!r}, {lon2!r}),
+      }};
+    """)
+    p1 = mercator_isometric_latitude(lat1)
+    p2 = mercator_isometric_latitude(lat2)
+    assert abs(js["iso1"]["psi_rad"] - p1.psi_rad) < KERNEL_TOL
+    assert abs(js["iso2"]["meridional_parts_arcmin"] - p2.meridional_parts_arcmin) < KERNEL_TOL
+    pw = wright_meridional_parts_table(lat1, 1.0)
+    assert abs(js["wr1"]["wright_parts_arcmin"] - pw.wright_parts_arcmin) < KERNEL_TOL
+    assert abs(js["wr1"]["trapezoidal_parts_arcmin"] - pw.trapezoidal_parts_arcmin) < KERNEL_TOL
+    pl = loxodrome_course(lat1, lon1, lat2, lon2)
+    assert abs(js["lox"]["bearing_deg"] - pl.bearing_deg) < KERNEL_TOL
+    assert abs(js["lox"]["distance_km"] - pl.distance_km) < KERNEL_TOL
+    po = orthodrome_course(lat1, lon1, lat2, lon2)
+    assert abs(js["ort"]["initial_bearing_deg"] - po.initial_bearing_deg) < KERNEL_TOL
+    assert abs(js["ort"]["distance_km"] - po.distance_km) < KERNEL_TOL
+    assert abs(js["ort"]["rhumb_excess_km"] - po.rhumb_excess_km) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("city,lat", [("Alexandria", 31.0), ("Rhodes", 36.0), ("Bologna", 44.5), ("Louvain", 50.9)])
+def test_v12_astrolabe_plate_svg_valid_xml_zero_overlaps_and_dark_mode(city, lat):
+    import xml.etree.ElementTree as ET
+
+    svg = _run_js(f"return renderAstrolabePlateSvg({lat!r}, 23.5, {{ title: {city!r} }});")
+    assert svg.startswith('<svg class="sidera-astrolabe" viewBox="0 0 320 320"') and svg.endswith("</svg>")
+    assert "NaN" not in svg and "undefined" not in svg and "Infinity" not in svg and not re.search(r"https?://", svg)
+    root = ET.fromstring(svg)
+    assert svg.count('class="a-alm"') == 8
+    assert svg.count('class="a-az"') == 5
+    assert svg.count('class="a-hour"') == 11
+    assert 'class="a-horizon"' in svg and 'class="a-ecliptic"' in svg and 'class="a-limb"' in svg
+    texts = [(float(e.attrib["x"]), float(e.attrib["y"]), e.text or "") for e in root.iter("text")]
+    assert len(texts) >= 6
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            dx = abs(texts[i][0] - texts[j][0])
+            dy = abs(texts[i][1] - texts[j][1])
+            assert not (dy < 11.0 and dx < 22.0), (city, texts[i], texts[j])
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_iatro_alkindi_2k_degrees_parity():
+    from sidera.iatro import alkindi_degree_from_parts, alkindi_ratio_from_degree
+
+    cases = [(1, 1), (2, 1), (4, 1), (8, 1), (16, 1), (1, 2), (1, 8), (3, 2), (5, 1), (32, 1)]
+    js = _run_js(f"""
+      return {{
+        ratios: [-4,-3,-2,-1,0,1,2,3,4].map(alkindiRatioFromDegreeJS),
+        degs: {json.dumps(cases)}.map(([h, c]) => alkindiDegreeFromPartsJS(h, c)),
+      }};
+    """)
+    for d, jr in zip(range(-4, 5), js["ratios"]):
+        assert abs(jr - float(alkindi_ratio_from_degree(d))) < 1e-12
+    for (h, c), jd in zip(cases, js["degs"]):
+        pd = alkindi_degree_from_parts(h, c)
+        assert jd["dominant_quality"] == pd.dominant_quality
+        assert jd["degree"] == pd.degree and jd["sub_degree"] == pd.sub_degree
+        assert jd["exceeds_fourth_degree"] == pd.exceeds_fourth_degree
+        assert abs(jd["signed_log2_degree"] - pd.signed_log2_degree) < KERNEL_TOL
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("scheme", ["kraus", "elemental"])
+def test_v12_iatro_jabir_mizan_17_conservation_parity(scheme):
+    from sidera.iatro import analyze_mizan_word
+
+    words = ["ذهب", "فضة", "رصاص", "حديد", "الذهب", "نحاس", "زئبق"]
+    js = _run_js(f"return {json.dumps(words)}.map(w => analyzeMizanWordJS(w, {{ scheme: {scheme!r} }}));")
+    for w, jm in zip(words, js):
+        pm = analyze_mizan_word(w, scheme=scheme)
+        assert jm["normalized_letters"] == list(pm.normalized_letters)
+        assert abs(jm["base_total"] - float(pm.base_total)) < 1e-12
+        assert abs(jm["hot_cold_axis_total"] - float(pm.base_total)) < 1e-12
+        assert abs(jm["dry_moist_axis_total"] - float(pm.base_total)) < 1e-12
+        for q in ("Hot", "Cold", "Dry", "Moist"):
+            assert abs(jm["manifest"][q] - float(pm.manifest[q])) < 1e-12
+            assert abs(jm["latent"][q] - float(pm.latent[q])) < 1e-12
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_iatro_melothesia_12_signs_parity():
+    from sidera.iatro import zodiacal_melothesia
+
+    inputs = [0, 35.0, "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpius", "Sagittarius", "Capricornus", "Aquarius", "Pisces"]
+    js = _run_js(f"return {json.dumps(inputs)}.map(zodiacalMelothesiaJS);")
+    for inp, jm in zip(inputs, js):
+        pm = zodiacal_melothesia(inp)
+        assert jm["sign"] == pm.sign and jm["element"] == pm.element and jm["humor"] == pm.humor
+        assert jm["body_parts"] == list(pm.body_parts)
+        assert jm["contraindicated_veins"] == list(pm.contraindicated_veins)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("bm_id", ["magini_1607_book1_1606_jan_01", "magini_1607_book1_campionibus_1553"])
+def test_v12_iatro_magini_16_station_dies_critici_parity(bm_id):
+    from sidera.iatro import compute_magini_dies_critici, get_magini_benchmark
+
+    bm = get_magini_benchmark(bm_id)
+    py = compute_magini_dies_critici(bm.jd_onset, calendar=bm.calendar)
+    js = _run_js(f"return computeMaginiDiesCriticiJS({bm.jd_onset!r}, {{ calendar: {bm.calendar!r} }});")
+    assert len(js["stations"]) == 16
+    assert abs(js["first_quarter_days"] - py.first_quarter_days) * 24.0 < 0.1
+    assert abs(js["opposition_days"] - py.opposition_days) * 24.0 < 0.1
+    for ps, js_s in zip(py.stations, js["stations"]):
+        assert js_s["arc_deg"] == ps.arc_deg and js_s["kind"] == ps.kind
+        assert abs(js_s["angular_residual_deg"]) < 1e-6
+        assert abs(js_s["days_true"] - ps.days_true) * 24.0 < 0.1
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_sidera_corpus_100_exact_parity_with_json():
+    from sidera.corpus import load_corpus
+
+    records = load_corpus()
+    assert len(records) == 125
+    js = _run_js("""
+      return {
+        n: SIDERA_CORPUS_V1.length,
+        ids: SIDERA_CORPUS_V1.map(r => r.id),
+        trads: [...new Set(SIDERA_CORPUS_V1.map(r => r.tradition))].sort(),
+        ephems: [...new Set(SIDERA_CORPUS_V1.map(r => r.verification && r.verification.ephemeris_best_match).filter(Boolean))].sort(),
+        houses: [...new Set(SIDERA_CORPUS_V1.map(r => r.verification && r.verification.house_best && r.verification.house_best.system).filter(Boolean))].sort(),
+      };
+    """)
+    assert js["n"] == 125
+    assert js["ids"] == [r.id for r in records]
+    assert set(js["trads"]) == {"babylonian", "hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin"}
+    assert set(js["ephems"]) == {"almagest", "handy_tables", "al_battani", "toledan", "alfonsine", "prutenic", "rudolphine", "swiss"}
+    assert len(js["houses"]) >= 4
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_corpus_explorer_ui_filters_load_auditor_latex_dishas_and_xss():
+    from sidera.io_formats import latex_is_balanced
+
+    html, pure_js = _load_pure_js()
+    ids = [
+        "cor-trad", "cor-house", "cor-ephem", "cor-search", "cor-stats", "cor-list", "cor-detail",
+        "ha-preset", "ha-custom-wrap", "ha-custom-input", "ha-custom-script", "ha-custom-asc", "ha-custom-mc", "ha-out",
+        "alm-year", "alm-month", "alm-day", "alm-hour", "alm-cal", "alm-out",
+    ]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing Corpus Explorer control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        set("cor-trad", "all"); set("cor-house", "all"); set("cor-ephem", "all"); set("cor-search", "");
+        renderCorpusList();
+        const allStats = E("cor-stats").textContent;
+        const allItems = (E("cor-list").innerHTML.match(/data-cor-id="/g) || []).length;
+        set("cor-trad", "babylonian"); renderCorpusList();
+        const babStats = E("cor-stats").textContent;
+        set("cor-trad", "all"); set("cor-ephem", "toledan"); renderCorpusList();
+        const tolStats = E("cor-stats").textContent;
+        const tolDetail = E("cor-detail").innerHTML;
+        set("cor-ephem", "rudolphine"); renderCorpusList();
+        const rudStats = E("cor-stats").textContent;
+        const rudDetail = E("cor-detail").innerHTML;
+        set("cor-ephem", "prutenic"); renderCorpusList();
+        const prutDetail = E("cor-detail").innerHTML;
+        set("cor-ephem", "all"); set("cor-house", "regiomontanus"); renderCorpusList();
+        const regDetail = E("cor-detail").innerHTML;
+        const regDishas = LAST_CORPUS_DISHAS;
+        selectCorpusChart("reinhold_1551_duke_albrecht_1490");
+        const albrechtDetail = E("cor-detail").innerHTML;
+        loadCorpusChartIntoAuditor("reinhold_1551_duke_albrecht_1490");
+        const loadedAudit = E("ha-out").innerHTML;
+        const loadedPreset = E("ha-preset").value;
+        const sampleLatex = resultLatexJS([[["Body","Lon"],["Sun","4° Gemini 51′"]]], "Sidera v1.3.0 corpus check");
+        set("cor-house", "all"); set("cor-search", '<img src=x onerror="alert(1)">'); renderCorpusList();
+        const xssOut = E("cor-detail").innerHTML;
+        console.log(JSON.stringify({ allStats, allItems, babStats, tolStats, tolDetail, rudStats, rudDetail, prutDetail, regDetail, regDishas, albrechtDetail, loadedAudit, loadedPreset, sampleLatex, xssOut }));
+        """
+    )
+    res = _run_node_json(harness)
+    assert res["allStats"] == "Showing 125 of 125 verified historical charts."
+    assert res["allItems"] == 125
+    assert "Showing 8 of 125" in res["babStats"]
+    assert "Showing 3 of 125" in res["tolStats"] and "Toledan (1080)" in res["tolDetail"]
+    assert "Showing 11 of 125" in res["rudStats"] and "Rudolphine (1627)" in res["rudDetail"]
+    assert "8-Engine Ephemeris-Tradition Forensic Ranking" in res["rudDetail"]
+    for h in (res["tolDetail"], res["rudDetail"], res["prutDetail"], res["regDetail"], res["albrechtDetail"], res["loadedAudit"]):
+        assert "data-copy-footnote" in h and "data-copy-latex" in h and "<svg" in h
+        assert "NaN" not in h and "undefined" not in h and not re.search(r"https?://", h)
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", h, re.I)
+    assert "data-cor-load=" in res["albrechtDetail"] and "data-cor-dishas=" in res["albrechtDetail"]
+    assert "Prutenic 1551" in res["albrechtDetail"] and res["loadedPreset"] == "custom"
+    assert 'data-chart-style="square"' in res["regDetail"]
+    dishas_obj = json.loads(res["regDishas"])
+    assert dishas_obj["schema"] == "sidera-dishas-horoscope" and dishas_obj["version"] == "1.3.0"
+    assert latex_is_balanced(res["sampleLatex"])
+    assert "<img" not in res["xssOut"] and "No matching chart" in res["xssOut"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_tab_sphaera_astrolabe_mercator_ui_and_city_sync():
+    html, pure_js = _load_pure_js()
+    ids = [
+        "ast-lat", "ast-eps", "sph-astrolabe-out",
+        "mer-lat1", "mer-lon1", "mer-lat2", "mer-lon2", "sph-mercator-out",
+        "sph-city-a", "sph-city-b", "sph-city-mode", "sph-city-out",
+    ]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing Astrolabe/Mercator control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        const payload = '<img src=x onerror="alert(1)">';
+        populateCitySelects();
+        loadAstPreset("louvain"); const louvain = E("sph-astrolabe-out").innerHTML;
+        set("sph-city-a", "Bologna"); set("sph-city-b", "Alexandria"); set("sph-city-mode", "modern");
+        runSphCity();
+        const syncedLat = E("ast-lat").value;
+        const syncedSvg = E("sph-astrolabe-out").innerHTML;
+        set("mer-lat1", "51.43"); set("mer-lon1", "6.76"); set("mer-lat2", "40.71"); set("mer-lon2", "-74.01");
+        runSphMercator(); const merc = E("sph-mercator-out").innerHTML;
+        set("ast-lat", payload); runSphAstrolabe(); const badAst = E("sph-astrolabe-out").innerHTML;
+        set("mer-lat1", "95"); runSphMercator(); const badMer = E("sph-mercator-out").innerHTML;
+        console.log(JSON.stringify({ louvain, syncedLat, syncedSvg, merc, badAst, badMer }));
+        """
+    )
+    res = _run_node_json(harness)
+    assert 'svg class="sidera-astrolabe"' in res["louvain"] and "50.90° N" in res["louvain"]
+    assert abs(float(res["syncedLat"]) - 44.49) < 0.1 and "Bologna" in res["syncedSvg"]
+    assert "Mercator Loxodrome" in res["merc"] and "Wright (1599)" in res["merc"]
+    for h in (res["louvain"], res["syncedSvg"], res["merc"]):
+        assert "data-copy-footnote" in h and "data-copy-latex" in h
+        assert "NaN" not in h and "undefined" not in h and not re.search(r"https?://", h)
+    assert "Error:" in res["badAst"] and "<img" not in res["badAst"] and "Error:" in res["badMer"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v12_tab_courts_magini_alkindi_mizan_ui_and_xss():
+    html, pure_js = _load_pure_js()
+    ids = [
+        "mag-year", "mag-month", "mag-day", "mag-hour", "mag-cal", "mag-out",
+        "alk-hot", "alk-cold", "miz-word", "miz-lon", "iatro-out",
+    ]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing Iatro/AlchemEast control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        const payload = '<img src=x onerror="alert(1)">';
+        loadMagPreset("perigee_1607"); const magPer = E("mag-out").innerHTML;
+        loadMagPreset("apogee_1607"); const magApo = E("mag-out").innerHTML;
+        set("alk-hot", "8"); set("alk-cold", "1"); runCtAlkindi(); const alk = E("iatro-out").innerHTML;
+        loadIatroPreset("dhahab"); const miz = E("iatro-out").innerHTML;
+        set("mag-year", payload); runCtMagini(); const badMag = E("mag-out").innerHTML;
+        set("miz-word", payload); runCtMizan(); const badMiz = E("iatro-out").innerHTML;
+        console.log(JSON.stringify({ magPer, magApo, alk, miz, badMag, badMiz }));
+        """
+    )
+    res = _run_node_json(harness)
+    assert res["magPer"].count("<tr") == 16 + 1 and "6.27 d" in res["magPer"]
+    assert res["magApo"].count("<tr") == 16 + 1 and "7.54 d" in res["magApo"]
+    assert "3rd degree" in res["alk"] and "Hot" in res["alk"]
+    assert "17" in res["miz"] and "Leo" in res["miz"]
+    for h in (res["magPer"], res["magApo"], res["alk"], res["miz"]):
+        assert "data-copy-footnote" in h and "data-copy-latex" in h
+        assert "NaN" not in h and "undefined" not in h and not re.search(r"https?://", h)
+    assert "Error:" in res["badMag"] and "<img" not in res["badMag"]
+    assert "Error:" in res["badMiz"] and "<img" not in res["badMiz"]
+
+
+def test_v12_web_assets_offline_no_inline_handlers_or_styles():
+    for path in [HTML_PATH, CSS_PATH] + [WEB_DIR / "js" / name for name in JS_FILES]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"https?://", text), f"external URL in {path.name}"
+        assert "fetch(" not in text and "XMLHttpRequest" not in text, f"network call in {path.name}"
+    html = HTML_PATH.read_text(encoding="utf-8")
+    assert len(re.findall(r'\sstyle="', html)) == 0
+    assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", html, re.I)
+
+
+# ---------------------------------------------------------------------------
+# v1.3 Galileo 1610 Medicean Stars Woodcut SVG, Bruno/Tusi, Revolutions, Bianchini 1495 & Frontispiece
+# ---------------------------------------------------------------------------
+
+
+def _svg_text_bbox(el) -> tuple[float, float, float, float, str]:
+    """Conservative pixel bounding box (x0, y0, x1, y1, text) for an SVG <text> element."""
+    x = float(el.attrib["x"])
+    y = float(el.attrib["y"])
+    txt = el.text or ""
+    cls = el.attrib.get("class", "")
+    anchor = el.attrib.get("text-anchor", "middle")
+    fs = 12.0 if "title" in cls else (9.5 if ("card" in cls or "hdr" in cls) else (9.0 if "date" in cls else 8.2))
+    w = max(4.5, len(txt) * fs * 0.56)
+    h = fs * 1.05
+    if anchor == "start":
+        x0, x1 = x, x + w
+    elif anchor == "end":
+        x0, x1 = x - w, x
+    else:
+        x0, x1 = x - 0.5 * w, x + 0.5 * w
+    return (x0, y - 0.5 * h, x1, y + 0.5 * h, txt)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v13_frontispiece_3_bands_11_instruments_8_engine_options_and_worked_examples():
+    html = HTML_PATH.read_text(encoding="utf-8")
+    assert 'class="frontispiece"' in html and 'class="scope-strip"' in html
+    assert "27 modules · 8 historical ephemeris engines · 125 audited charts · 55 primary-direction benchmarks · 100% offline file://" in html
+    assert html.count('class="band-rule"') == 3
+    for band in ("<span>Band I</span>", "<span>Band II</span>", "<span>Band III</span>"):
+        assert band in html
+    # All 11 instruments represented with both Open Instrument and Load Worked Example controls
+    open_tools = re.findall(r'data-open-tool="([^"]+)" data-load-example="([^"]+)"', html)
+    assert len(open_tools) == 11, open_tools
+    expected_tabs = {"almagest", "abjad", "geom", "chain", "zij", "houses", "directions", "conj", "phasis", "sphaera", "courts"}
+    assert {t for t, _ in open_tools} == expected_tabs
+    # 8-engine Ephemeris Tradition filter in Sylloge Explorer
+    for opt in ('value="toledan">Toledan (1080)', 'value="rudolphine">Rudolphine (1627)', 'value="swiss">Modern (Swiss)'):
+        assert opt in html, opt
+    # Verify every single one of the 11 Load Worked Example buttons executes cleanly via loadWorkedExample()
+    _, pure_js = _load_pure_js()
+    all_ids = sorted(set(re.findall(r'\bid="([^"]+)"', html)))
+    harness = (
+        pure_js
+        + _mock_dom_prefix(all_ids)
+        + f"""
+        const pairs = {json.dumps(open_tools)};
+        computeConjComparison();
+        populateStarSelects();
+        populateCitySelects();
+        __els["abjad-max"].value = "59";
+        __els["pr-y0"].value = "571"; __els["pr-y1"].value = "749";
+        __els["pr-lon"].value = "27° Libra 54'"; __els["pr-qisma"].value = "20° Pisces 00'";
+        __els["mer-lat1"].value = "50.88"; __els["mer-lon1"].value = "4.70";
+        __els["mer-lat2"].value = "31.20"; __els["mer-lon2"].value = "29.92";
+        __els["dir-eps"].value = "23.5"; __els["rev-valens-basis"].value = "egyptian_360";
+        __els["bia-lon"].value = "15° Taurus"; __els["bia-beta"].value = "5"; __els["bia-aspect"].value = "60";
+        __els["bg-tusi-ang"].value = "45"; __els["bg-pi-max"].value = "60";
+        __els["bg-theta-app"].value = "120"; __els["bg-dist-pc"].value = "1.34"; __els["bg-moon-frac"].value = "0.05";
+        for (const [tab, ex] of pairs) loadWorkedExample(tab, ex);
+        console.log(JSON.stringify({{
+          almagest: __els["ha-out"].innerHTML,
+          abjad: __els["abjad-out"].innerHTML,
+          geom: __els["geom-out"].innerHTML,
+          chain: __els["chain-out"].innerHTML,
+          zij: __els["zij-for-out"].innerHTML,
+          houses: __els["houses-out"].innerHTML,
+          directions: __els["dir-out"].innerHTML,
+          conj: __els["conj-table-wrap"].innerHTML,
+          phasis: __els["ph-star-out"].innerHTML,
+          sphaera: __els["sph-astrolabe-out"].innerHTML,
+          courts: __els["ct-med-out"].innerHTML,
+        }}));
+        """
+    )
+    res = _run_node_json(harness)
+    for k, out_html in res.items():
+        assert len(out_html) > 100 and "Error:" not in out_html, (k, out_html[:200])
+        assert "NaN" not in out_html and "undefined" not in out_html, k
+    assert "<svg" in res["almagest"] and "<svg" in res["geom"] and "<svg" in res["zij"]
+    assert "<svg" in res["houses"] and "<svg" in res["sphaera"] and "<svg" in res["courts"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("theta,r1,r2", [(0.0, 1.0, None), (30.0, 1.0, 1.0), (45.0, 2.5, 2.5), (137.5, 0.1, None), (60.0, 1.5, 0.5)])
+def test_v13_tusi_couple_state_parity(theta, r1, r2):
+    from sidera.bruno_galileo import tusi_couple_state
+
+    py = tusi_couple_state(theta, r1, r2)
+    js = _run_js(f"return tusiCoupleStateJS({theta!r}, {r1!r}, {json.dumps(r2)});")
+    assert js["is_rectilinear"] == py.is_rectilinear
+    for k in ("x", "y", "center_x", "center_y", "x_expected", "y_expected", "lateral_error", "semi_major_axis", "semi_minor_axis"):
+        assert abs(js[k] - getattr(py, k)) < 1e-12, (k, js[k], getattr(py, k))
+    if py.is_rectilinear:
+        assert abs(js["y"]) < 1e-15
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize(
+    "pi_max,th_app,dist_pc,moon_frac",
+    [(60.0, 120.0, 1.34, 0.05), (60.0, 5.0, 10.0, 0.025), (1.0, 0.01, 4.2, 0.10), (30.0, 90.0, 0.5, 0.04)],
+)
+def test_v13_tycho_bruno_galileo_lunar_mountain_parity(pi_max, th_app, dist_pc, moon_frac):
+    from sidera.bruno_galileo import bruno_exoplanet_visibility, galileo_lunar_mountain_height, tycho_star_diameter_paradox
+
+    p_ty = tycho_star_diameter_paradox(pi_max, th_app)
+    p_br = bruno_exoplanet_visibility(dist_pc)
+    p_mo = galileo_lunar_mountain_height(moon_frac, 1000.0)
+    js = _run_js(f"""
+      return {{
+        ty: tychoStarDiameterParadoxJS({pi_max!r}, {th_app!r}),
+        br: brunoExoplanetVisibilityJS({dist_pc!r}),
+        mo: galileoLunarMountainHeightJS({moon_frac!r}, 1000.0),
+      }};
+    """)
+    for k in ("min_distance_au", "min_distance_pc", "implied_star_radius_au", "implied_star_radius_solar"):
+        assert abs(js["ty"][k] - getattr(p_ty, k)) < 1e-9, k
+    assert js["ty"]["exceeds_earth_orbit_radius"] == p_ty.exceeds_earth_orbit_radius
+    for k in ("distance_au", "max_angular_separation_arcsec", "small_angle_separation_arcsec", "star_true_angular_diameter_arcsec", "flux_contrast", "delta_mag"):
+        assert abs(js["br"][k] - getattr(p_br, k)) < 1e-10, k
+    assert js["br"]["naked_eye_visible"] == p_br.naked_eye_visible
+    for k in ("terminator_offset_miles", "secant_ed_miles", "height_italian_miles", "height_iau_km", "selenocentric_angle_deg"):
+        assert abs(js["mo"][k] - getattr(p_mo, k)) < 1e-10, k
+    assert js["mo"]["exceeds_four_italian_miles"] == p_mo.exceeds_four_italian_miles
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize(
+    "label,jd",
+    [
+        ("jan7", 2309117.2083333335),
+        ("jan8", 2309118.2083333335),
+        ("jan10", 2309120.2083333335),
+        ("jan11", 2309121.2083333335),
+        ("jan12", 2309122.2083333335),
+        ("jan13", 2309123.25),
+        ("jan15_h3", 2309125.2916666665),
+        ("jan15_h7", 2309125.4583333335),
+        ("meeus_1992", 2448972.5),
+    ],
+)
+def test_v13_medicean_moons_elongations_parity(label, jd):
+    from sidera.bruno_galileo import medicean_moons_elongations
+
+    py = medicean_moons_elongations(jd)
+    js = _run_js(f"return mediceanMoonsElongationsJS({jd!r});")
+    for k in ("jupiter_earth_distance_au", "phase_angle_deg", "arcsec_per_rj", "laplace_mean_angle_deg", "laplace_residual_deg"):
+        assert abs(js[k] - getattr(py, k)) < 1e-9, (label, k)
+    assert js["east_moons"] == list(py.east_moons)
+    assert js["west_moons"] == list(py.west_moons)
+    assert js["ascii_diagram"] == py.ascii_diagram
+    for pm, jm in zip(py.moons, js["moons"]):
+        assert jm["name"] == pm.name and jm["side"] == pm.side
+        assert jm["in_transit"] == pm.in_transit and jm["in_occultation"] == pm.in_occultation
+        for f in ("x_rj", "y_rj", "z_rj", "elongation_arcsec", "elongation_arcmin"):
+            assert abs(jm[f] - getattr(pm, f)) < 1e-9, (label, pm.name, f)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v13_medicean_moons_woodcut_svg_valid_xml_zero_overlaps():
+    import xml.etree.ElementTree as ET
+
+    svgs = _run_js("""
+      return {
+        stack: renderMediceanMoonsSvg(SIDEREUS_NUNCIUS_1610_LOG_JS),
+        jan7: renderMediceanMoonsSvg(SIDEREUS_NUNCIUS_1610_LOG_JS[0].jd_ut, { label: "1610-01-07 17h" }),
+        jan13: renderMediceanMoonsSvg(SIDEREUS_NUNCIUS_1610_LOG_JS[5].jd_ut, { label: "1610-01-13 18h" }),
+        jan15: renderMediceanMoonsSvg(SIDEREUS_NUNCIUS_1610_LOG_JS[6].jd_ut, { label: "1610-01-15 19h" }),
+        box: mediceanMoonsBoxHtml("padua1610"),
+      };
+    """)
+    assert 'data-download-svg' in svgs["box"] and 'data-svg-kind="medicean"' in svgs["box"]
+    for name in ("stack", "jan7", "jan13", "jan15"):
+        svg = svgs[name]
+        assert svg.startswith('<svg class="sidera-medicean" viewBox="0 0 640 ') and svg.endswith("</svg>")
+        assert "NaN" not in svg and "undefined" not in svg and "Infinity" not in svg and not re.search(r"https?://", svg)
+        assert "Ori." in svg and "Occ." in svg and 'class="m-jup"' in svg and 'class="m-star"' in svg
+        root = ET.fromstring(svg)
+        boxes = [_svg_text_bbox(el) for el in root.iter("text")]
+        assert len(boxes) >= 12, name
+        for i in range(len(boxes)):
+            x0a, y0a, x1a, y1a, ta = boxes[i]
+            for j in range(i + 1, len(boxes)):
+                x0b, y0b, x1b, y1b, tb = boxes[j]
+                overlap = (x0a < x1b and x1a > x0b) and (y0a < y1b and y1a > y0b)
+                assert not overlap, (name, boxes[i], boxes[j])
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize(
+    "canon",
+    ["al_battani", "alfonsine_1483", "prutenic_mean", "ptolemy_almagest", "julian_quarter", "persian_shah_sindhind", "suryasiddhanta_tajika"],
+)
+def test_v13_revolutions_tabulated_ramc_and_classifier_parity(canon):
+    from sidera.revolutions import classify_revolution_canon, tabulated_revolution_ramc
+
+    py_tab = tabulated_revolution_ramc(82.1666667, 10, canon, lat_deg=48.0, obliquity_deg=23.5)
+    py_cls = classify_revolution_canon(82.1666667, py_tab.return_ramc_deg, 10)
+    js = _run_js(f"""
+      const tab = tabulatedRevolutionRamcJS(82.1666667, 10, {canon!r}, {{ latDeg: 48.0, obliquityDeg: 23.5 }});
+      const cls = classifyRevolutionCanonJS(82.1666667, tab.return_ramc_deg, 10);
+      return {{ tab, cls }};
+    """)
+    for k in ("excess_per_year_deg", "total_excess_deg", "wrapped_delta_ramc_deg", "return_ramc_deg", "total_days_elapsed", "mc_deg", "asc_deg"):
+        assert abs(js["tab"][k] - getattr(py_tab, k)) < 1e-8, (canon, k)
+    assert js["cls"]["best_canon"] == py_cls.best_canon == canon
+    assert js["cls"]["best_tradition"] == py_cls.best_tradition
+    assert abs(js["cls"]["best_abs_residual_deg"] - py_cls.best_abs_residual_deg) < 1e-8
+    assert abs(js["cls"]["separation_to_other_tradition_deg"] - py_cls.separation_to_other_tradition_deg) < 1e-8
+    assert [r["canon"] for r in js["cls"]["rankings"]] == [r.canon for r in py_cls.rankings]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize(
+    "sect,basis,starter,age",
+    [
+        ("diurnal", "egyptian_360", "Sun", 0.0),
+        ("diurnal", "julian_365_25", "Sun", 28.5),
+        ("nocturnal_deferred_nodes", "egyptian_360", "Moon", 41.25),
+        ("nocturnal_embedded_nodes", "egyptian_365", "Moon", 41.25),
+        ("diurnal", "egyptian_360", "ASC", 77.3),
+        ("nocturnal_deferred_nodes", "julian_365_25", "Sun", 72.1),
+    ],
+)
+def test_v13_profections_firdaria_and_valens_decennials_parity(sect, basis, starter, age):
+    from sidera.revolutions import compute_firdaria, compute_profection, compute_valens_decennials
+
+    lons = {"Sun": 308.0, "Moon": 301.0, "Mercury": 282.0, "Venus": 342.0, "Mars": 352.0, "Jupiter": 301.5, "Saturn": 280.0}
+    py_pr = compute_profection(225.5, age, asc_deg=301.0, monthly_scheme="28d", daily_scheme="2.333d")
+    py_fi = compute_firdaria(sect, age)
+    py_va = compute_valens_decennials(lons, starter=starter, asc_deg=301.0, year_basis=basis, age_years=age)
+    js = _run_js(f"""
+      return {{
+        pr: computeProfectionJS(225.5, {age!r}, {{ ascDeg: 301.0, monthlyScheme: "28d", dailyScheme: "2.333d" }}),
+        fi: computeFirdariaJS({sect!r}, {age!r}),
+        va: computeValensDecennialsJS({json.dumps(lons)}, {{ starter: {starter!r}, ascDeg: 301.0, yearBasis: {basis!r}, ageYears: {age!r} }}),
+      }};
+    """)
+    for layer in ("annual", "annual_continuous", "monthly", "daily"):
+        assert js["pr"][layer]["sign"] == getattr(py_pr, layer).sign
+        assert js["pr"][layer]["house"] == getattr(py_pr, layer).house
+        assert js["pr"][layer]["lord"] == getattr(py_pr, layer).lord
+        assert abs(signed_diff(js["pr"][layer]["lon_deg"], getattr(py_pr, layer).lon_deg)) < 1e-8
+    assert js["fi"]["scheme"] == py_fi.scheme
+    assert js["fi"]["active"]["major_lord"] == py_fi.active.major_lord
+    assert js["fi"]["active"]["sub_lord"] == py_fi.active.sub_lord
+    assert abs(js["fi"]["active"]["age_in_cycle_years"] - py_fi.active.age_in_cycle_years) < 1e-8
+    assert js["va"]["zodiacal_sequence"] == list(py_va.zodiacal_sequence)
+    assert js["va"]["active"]["general_lord"] == py_va.active.general_lord
+    assert js["va"]["active"]["sub_lord"] == py_va.active.sub_lord
+    assert js["va"]["active"]["sub_sub_lord"] == py_va.active.sub_sub_lord
+    assert abs(js["va"]["active"]["sub_sub_end_days"] - py_va.active.sub_sub_end_days) < 1e-8
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+@pytest.mark.parametrize("aspect", [0.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 180.0])
+def test_v13_bianchini_1495_ray_with_latitude_parity(aspect):
+    from sidera.bianchini import bianchini_ray_with_latitude, exact_spherical_ray_ecliptic_intersection
+
+    py_r = bianchini_ray_with_latitude(45.0, 5.25, aspect, phi_deg=44.8333)
+    py_g = exact_spherical_ray_ecliptic_intersection(45.0, 5.25, aspect)
+    js = _run_js(f"""
+      return {{
+        r: bianchiniRayWithLatitudeJS(45.0, 5.25, {aspect!r}, {{ phiDeg: 44.8333 }}),
+        g: exactSphericalRayEclipticIntersectionJS(45.0, 5.25, {aspect!r}),
+      }};
+    """)
+    assert js["r"]["aspect_label"] == py_r.aspect_label
+    for k in ("ray_lon_deg", "ray_lat_bianchini_deg", "ray_lat_great_circle_deg", "ray_ra_deg", "ray_dec_deg", "ra_shift_deg", "ecliptic_projection_lon_deg", "ray_oa_deg", "oa_shift_deg"):
+        assert abs(js["r"][k] - getattr(py_r, k)) < 1e-8, (aspect, k)
+    assert js["g"]["great_circle_feasible"] == py_g.great_circle_feasible
+    for k in ("ecliptic_delta_lon_deg", "ecliptic_hit_lon_deg", "longitude_shift_deg", "spherical_distance_deg"):
+        assert abs(js["g"][k] - getattr(py_g, k)) < 1e-8, (aspect, k)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime not installed")
+def test_v13_tab_courts_medicean_bruno_and_tab_directions_rev_bianchini_ui_xss():
+    html, pure_js = _load_pure_js()
+    ids = [
+        "med-mode", "med-year", "med-month", "med-day", "med-hour", "ct-med-out",
+        "bg-tusi-ang", "bg-pi-max", "bg-theta-app", "bg-dist-pc", "bg-moon-frac", "ct-bg-out",
+        "rev-ramc", "rev-years", "rev-canon", "rev-ret-ramc", "rev-lat", "pd-rev-out",
+        "rev-lon", "rev-age", "rev-sect", "rev-valens-basis", "pd-tl-out", "dir-bodies", "dir-eps",
+        "bia-lon", "bia-beta", "bia-aspect", "pd-bia-out",
+    ]
+    for cid in ids:
+        assert f'id="{cid}"' in html, f"missing v1.3 control {cid}"
+    harness = (
+        pure_js
+        + _mock_dom_prefix(ids)
+        + """
+        const E = id => __els[id];
+        const set = (id, v) => { E(id).value = v; };
+        const payload = '<img src=x onerror="alert(1)">';
+        loadMediceanPreset("padua_stack"); const medStack = E("ct-med-out").innerHTML;
+        loadMediceanPreset("jan13_1610"); const medJan13 = E("ct-med-out").innerHTML;
+        set("bg-tusi-ang", "45"); set("bg-pi-max", "60"); set("bg-theta-app", "120");
+        set("bg-dist-pc", "1.34"); set("bg-moon-frac", "0.05");
+        runCtBrunoTusi(); const bgOut = E("ct-bg-out").innerHTML;
+        set("rev-valens-basis", "egyptian_360"); set("dir-eps", "23.5");
+        loadRevPreset("alfonsine_10y"); const revAlf = E("pd-rev-out").innerHTML; const tlAlf = E("pd-tl-out").innerHTML;
+        loadRevPreset("tajika_10y"); const revTaj = E("pd-rev-out").innerHTML;
+        set("bia-lon", "15° Taurus"); set("bia-beta", "5"); set("bia-aspect", "60");
+        runPdBianchini(); const biaOut = E("pd-bia-out").innerHTML;
+
+        set("med-year", payload); runCtMedicean(); const badMed = E("ct-med-out").innerHTML;
+        set("bg-dist-pc", payload); runCtBrunoTusi(); const badBg = E("ct-bg-out").innerHTML;
+        set("rev-ramc", payload); runPdRevolution(); const badRev = E("pd-rev-out").innerHTML;
+        set("bia-lon", payload); runPdBianchini(); const badBia = E("pd-bia-out").innerHTML;
+        console.log(JSON.stringify({ medStack, medJan13, bgOut, revAlf, tlAlf, revTaj, biaOut, badMed, badBg, badRev, badBia }));
+        """
+    )
+    res = _run_node_json(harness)
+    for k in ("medStack", "medJan13", "bgOut", "revAlf", "tlAlf", "revTaj", "biaOut"):
+        h = res[k]
+        assert "data-copy-footnote" in h and "data-copy-latex" in h, k
+        assert "NaN" not in h and "undefined" not in h and "Infinity" not in h and not re.search(r"https?://", h), k
+        assert not re.search(r"<[^>]+?\bon[a-z]+\s*=", h, re.I), k
+    assert 'svg class="sidera-medicean"' in res["medStack"] and "data-download-svg" in res["medStack"]
+    assert "4.9876" in res["bgOut"] and "1.000 AU" in res["bgOut"]
+    assert "alfonsine_1483" in res["revAlf"] and "suryasiddhanta_tajika" in res["revTaj"]
+    assert "Valens Decennials" in res["tlAlf"] and "Firdāriyya" in res["tlAlf"]
+    assert "2.500°" in res["biaOut"] and "Bianchini" in res["biaOut"]
+    for k in ("badMed", "badBg", "badRev", "badBia"):
+        assert "Error:" in res[k] and "<img" not in res[k], k

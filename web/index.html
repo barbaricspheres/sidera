@@ -10,7 +10,7 @@
 <header>
   <div class="wrap">
     <div class="header-top">
-      <h1><a href="index.html" id="brand-home">SIDERA</a> <span>v1.0-rc1 · Historical Astronomy &amp; Horoscope Verification</span></h1>
+      <h1><a href="index.html" id="brand-home">SIDERA</a> <span>v1.3.0 · Historical Astronomy &amp; Horoscope Verification</span></h1>
       <div class="header-links">
         <a class="notes-link" id="hdr-persian-note" href="verification_notes.html">Verification Notes (BRD &amp; PE) →</a>
         <a class="notes-link secondary" id="hdr-greek-note" href="greek_latin_notes.html">Greek &amp; Ptolemaic Notes →</a>
@@ -39,99 +39,118 @@
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-directions" data-tab="directions" data-traditions="greek">Primary Directions</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-phasis" data-tab="phasis" data-traditions="greek,persian">Fixed Stars &amp; Heliacal Phases</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="tab-courts" data-tab="courts" data-traditions="greek">Court Astrology &amp; Spheres</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-sphaera" data-tab="sphaera" data-traditions="greek,persian">De Sphaera &amp; Babylon</button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- CALM OVERVIEW / 3-DOOR LANDING PAGE -->
+  <!-- CALM OVERVIEW / C+E ARCHITECTURAL FRONTISPIECE & 11-INSTRUMENT MAP -->
   <section id="tab-home" class="panel active" role="tabpanel">
-    <h2 class="door-section-title">1. Published Verification Dossiers (Worked Case Studies)</h2>
+    <div class="frontispiece">
+      <h2>Architectural Frontispiece &amp; Instrument Guide</h2>
+      <p>Sidera is a deterministic, zero-network workbench for forensic philology and historical mathematical astronomy from 754 BCE Babylon to 1661 CE Paris. It tests manuscript horoscopes, astronomical tables, and early-modern cosmological arguments directly against eight historical planetary canons and modern analytical ephemerides, running locally in any browser over <code>file://</code>.</p>
+      <div class="scope-strip">27 modules · 8 historical ephemeris engines · 125 audited charts · 55 primary-direction benchmarks · 100% offline file://</div>
+    </div>
+
+    <h2 class="door-section-title">Quick-Start Entry Doors</h2>
     <div class="door-grid">
-      <div class="door-card" data-traditions="persian">
-        <div><div class="door-meta">Arabic &amp; Persian · Mundane &amp; Nativities</div>
-          <h3>Abū Maʿshar &amp; Mūsā b. Nawbakht (<em>BRD</em> &amp; <em>PE</em>)</h3>
-          <p>Seven worked computational checks resolving profection year-counts (AD 749/809), Mūsā's 940–942 Ascendant chain emendation (<code>17° → 27° Leo</code>), implied latitudes, and the 122-row mean conjunction table.</p></div>
-        <div class="door-actions"><a class="door-primary" href="verification_notes.html">Read Verification Note →</a> <button type="button" class="door-secondary" data-open-tool="chain" data-open-lens="persian">Open Perso-Arabic Tools</button></div>
+      <div class="door-card" data-traditions="persian,greek">
+        <div><div class="door-meta">Published Verification Dossiers · Worked Case Studies</div>
+          <h3>Perso-Arabic (<em>BRD</em> &amp; <em>PE</em>) &amp; Greek/Latin Notes</h3>
+          <p>Read the worked verification notes covering Mūsā b. Nawbakht's 940–942 Ascendant emendation (<code>17° → 27° Leo</code>), Emperor Hadrian (<code>L 76</code>, Italica <code>37.03° N</code>), and the 1504 Cancer conjunction lag.</p></div>
+        <div class="door-actions"><a class="door-primary" href="verification_notes.html">Perso-Arabic Note →</a> <a class="door-secondary" href="greek_latin_notes.html">Greek &amp; Latin Note →</a></div>
       </div>
-      <div class="door-card" data-traditions="greek">
-        <div><div class="door-meta">Greek, Byzantine &amp; Renaissance Latin</div>
-          <h3>Ptolemy's <em>Almagest</em> &amp; Ancient Horoscope Forensics</h3>
-          <p>Reproducible checks on Emperor Hadrian's nativity (<code>L 76</code>, recovering Italica <code>37.03° N</code> and the minuscule <code>ιβʹ → ιηʹ</code> Venus slip), Antigonus <code>L 40</code>, Ptolemy's AD 139/140 tables, and the 1504 Cancer conjunction lag.</p></div>
-        <div class="door-actions"><a class="door-primary" href="greek_latin_notes.html">Read Greek &amp; Latin Note →</a> <button type="button" class="door-secondary" data-open-tool="almagest" data-open-lens="greek">Open Greek &amp; Latin Tools</button></div>
+      <div class="door-card" data-traditions="greek,persian">
+        <div><div class="door-meta">125 Audited Charts · 8 Ephemeris Engines</div>
+          <h3>Explore the Historical Horoscope Sylloge (754 BCE – AD 1661)</h3>
+          <p>Filter 125 verified horoscopes across six traditions by ephemeris engine (from <em>Almagest</em> and <em>Toledan</em> to <em>Rudolphine</em>) and house canon, inspect monochrome Wheel and Square plates, and export DISHAS JSON or LaTeX.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="almagest" data-open-focus="1">Open Sylloge Explorer →</button></div>
+      </div>
+      <div class="door-card" data-traditions="greek,persian">
+        <div><div class="door-meta">Manuscript Forensics · Tables &amp; Spherical Geography</div>
+          <h3>Audit a Numerical Table or Solve a Chart's Latitude</h3>
+          <p>Flag scribal outliers in manuscript tables with finite differences (<code>Δ¹</code>, <code>Δ²</code>) and van Dalen LNEC obliquity recovery, or recover the exact latitude implied by an Ascendant and Midheaven pair.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="zij" data-open-focus="1">Open Table Forensics →</button> <button type="button" class="door-secondary" data-open-tool="geom" data-open-focus="1">Solve Latitude →</button></div>
       </div>
     </div>
-    <h2 class="door-section-title">2. Verify or Locate a Manuscript Horoscope</h2>
-    <div class="door-grid">
+    <hr class="band-rule">
+    <h2 class="band-heading" data-section-traditions="greek,persian"><span>Band I</span>Manuscripts, Numerals &amp; the 125-Chart Sylloge</h2>
+    <div class="door-grid" data-section-traditions="greek,persian">
       <div class="door-card" data-traditions="greek">
-        <div><div class="door-meta">Greek &amp; Latin Horoscopes · Almagest</div>
-          <h3>Audit a Horoscope Against Ptolemy's <em>Almagest</em> &amp; Modern Sky</h3>
-          <p>Compare manuscript planetary positions against exact <em>Almagest</em> geometry and modern ephemerides, identify sidereal offsets, check classical bounds, and flag Greek or Roman numeral slips.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="almagest" data-open-lens="greek" data-open-focus="1">Open Horoscope Auditor →</button></div>
+        <div><div class="door-meta">Instrument 1 · 125 Charts · 8 Engines · Almagest</div>
+          <h3>Greek/Latin Charts, 125-Chart Sylloge &amp; <em>Almagest</em></h3>
+          <p>Audits manuscript planetary positions against Ptolemy's <em>Almagest</em> (AD 150) and modern sky, converts ancient calendar eras, and browses the 125-chart sylloge across eight historical ephemerides. Models Babylonian, Hellenistic Greek, Byzantine, Perso-Arabic, medieval Latin, and Renaissance witnesses from Antigonus <code>L 76</code> to Morin 1661.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="almagest" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="almagest" data-load-example="hadrian_l76">Load Worked Example</button></div>
+      </div>
+      <div class="door-card" data-traditions="persian">
+        <div><div class="door-meta">Instrument 2 · Arabic Paleography · 0–59</div>
+          <h3>Arabic <em>Abjad</em> Scribal Numerals</h3>
+          <p>Tests whether an anomalous sexagesimal degree or minute in an Arabic or Persian table arose from a single scribal slip rather than an astronomical difference. Classifies undotted <em>rasm</em> skeletons, cursive table-hand strokes, and tens-digit confusions across medieval Islamic <em>zījes</em> and horoscopes.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="abjad" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="abjad" data-load-example="abjad_17">Load Worked Example</button></div>
       </div>
       <div class="door-card" data-traditions="persian,greek">
-        <div><div class="door-meta">Spherical Geography · Any Tradition</div>
+        <div><div class="door-meta">Instrument 3 · Spherical Geography · Climes</div>
           <h3>Where Was This Chart Cast? (Ascendant &amp; Midheaven)</h3>
-          <p>Enter a manuscript's Ascendant and Midheaven to solve the exact geographical latitude φ it was computed for, rank nearest historical cities and climes, and spot impossible angle pairs.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="geom" data-open-focus="1">Find Chart Latitude →</button></div>
+          <p>Recovers the exact geographical latitude implied by a chart's Ascendant and Midheaven (<code>OA(ASC) = RAMC + 90°</code>) and tests medieval equinox hour statements. Ranks nearest Ptolemaic climes and historical centers from Babylon and Alexandria to Italica, Baghdad, and Paris.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="geom" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="geom" data-load-example="hadrian_l76">Load Worked Example</button></div>
       </div>
       <div class="door-card" data-traditions="persian">
-        <div><div class="door-meta">Arabic Paleography · Zij &amp; Horoscopes</div>
-          <h3>Test an Arabic <em>Abjad</em> Scribal Numeral Slip (0–59)</h3>
-          <p>Check whether an outlier degree or minute in an Arabic or Persian manuscript is an undotted <em>rasm</em> slip (e.g. <code>ج 3 ↔ ح 8</code>), a cursive table confusion, or a ±10/±20 shift.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="abjad" data-open-lens="persian" data-open-focus="1">Open Abjad Checker →</button></div>
+        <div><div class="door-meta">Instrument 4 · Revolution Sequences</div>
+          <h3>Annual Revolution Ascendant Chains</h3>
+          <p>Checks whether consecutive annual revolution Ascendants advance by the expected equatorial rotation and isolates single corrupted intermediate entries. Grounded in Abū Maʿshar, Māshāʾallāh, and Mūsā b. Nawbakht's 940–942 revolution sequence (<code>17° → 27° Leo</code>).</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="chain" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="chain" data-load-example="musa940">Load Worked Example</button></div>
       </div>
     </div>
-    <h2 class="door-section-title" data-section-traditions="persian">3. Check Multi-Year Chains &amp; Conjunction Tables</h2>
-    <div class="door-grid" data-section-traditions="persian">
-      <div class="door-card" data-traditions="persian">
-        <div><div class="door-meta">Annual Revolutions · Excess of Revolution</div>
-          <h3>Check a Multi-Year Revolution Ascendant Sequence</h3>
-          <p>Test whether consecutive annual revolution Ascendants advance by the expected ~93° equatorial rotation and pinpoint which single corrupted chart causes opposing jumps.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="chain" data-open-lens="persian" data-open-focus="1">Open Chain Checker →</button></div>
-      </div>
-      <div class="door-card" data-traditions="persian">
-        <div><div class="door-meta">Saturn–Jupiter Series · Profections</div>
-          <h3>Compare Conjunction Tables &amp; Profection Counts</h3>
-          <p>Compare the 122-row linear mean Saturn–Jupiter series against Meeus Table 31.A (185 BC – AD 2219), and check <code>Y − Y₀</code> vs. <code>Y − Y₀ − 1</code> profections and 1°/year <em>qisma</em>.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="conj" data-open-lens="persian" data-open-focus="1">Open Conjunctions Tool →</button></div>
-      </div>
-    </div>
-    <h2 class="door-section-title" data-section-traditions="greek,persian">4. Houses, Zīj Parameters &amp; Primary Directions</h2>
+    <hr class="band-rule">
+    <h2 class="band-heading" data-section-traditions="greek,persian"><span>Band II</span>Astronomical Tables, Houses &amp; Primary/Annual Timing</h2>
     <div class="door-grid" data-section-traditions="greek,persian">
       <div class="door-card" data-traditions="greek,persian">
-        <div><div class="door-meta">Eight House Systems · J. D. North Inverter</div>
-          <h3>Compute or Identify a Historical House Division</h3>
-          <p>Compute all twelve cusps in Whole Sign, Equal, Porphyry, Alcabitius, Campanus, Regiomontanus, Placidus and Meridian systems, draw the chart, or paste a manuscript's cusps to find which system and latitude produced them.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="houses" data-open-focus="1">Open Houses →</button></div>
+        <div><div class="door-meta">Instrument 5 · Table Forensics · DISHAS · LNEC</div>
+          <h3>Zīj Models, Table Forensics Lab &amp; van Dalen LNEC</h3>
+          <p>Computes finite differences (<code>Δ¹</code>, <code>Δ²</code>), flags scribal outliers with residual plots, recovers obliquity via van Dalen's LNEC, and converts DISHAS sexagesimals. Compares solar models from the <em>Almagest</em>, <em>Handy Tables</em>, al-Khwārizmī, al-Battānī, Alfonsine 1483, and <em>Zīj-i Ilkhānī</em>.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="zij" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="zij" data-load-example="almagest_declination">Load Worked Example</button></div>
       </div>
       <div class="door-card" data-traditions="greek,persian">
-        <div><div class="door-meta">Six Zīj Solar Models · van Dalen LNEC</div>
-          <h3>Compare Zīj Parameters or Crack a Declination Table</h3>
-          <p>Compare solar longitude across the Almagest, Handy Tables, al-Khwārizmī, al-Battānī, Alfonsine and Ilkhānī parameter sets, recover the obliquity behind a manuscript declination table, and convert DISHAS sexagesimal notation.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="zij" data-open-focus="1">Open Zīj Tools →</button></div>
+        <div><div class="door-meta">Instrument 6 · 8 House Canons · J. D. North</div>
+          <h3>Historical Houses &amp; J. D. North Inverter</h3>
+          <p>Computes twelve house cusps across eight historical divisions with Wheel and Square diagrams, or fits manuscript cusps to identify which house canon and latitude produced them. Benchmarked against Regiomontanus 1559, Morin 1661, Partridge, and Bianchini's 1495 Ferrara Alcabitius tables.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="houses" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="houses" data-load-example="regiomontanus1559">Load Worked Example</button></div>
       </div>
       <div class="door-card" data-traditions="greek">
-        <div><div class="door-meta">Cardinal · Placidus · Regiomontanus</div>
-          <h3>Compute Primary Directions</h3>
-          <p>Direct a promissor to a significator by ascensional times, Ptolemy–Placidus semi-arcs or Regiomontanus circles of position, and convert the arc to years with the Ptolemy or Naibod key.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="directions" data-open-lens="greek" data-open-focus="1">Open Directions →</button></div>
+        <div><div class="door-meta">Instrument 7 · Directions · Revolutions · Bianchini 1495</div>
+          <h3>Primary Directions, Solar Revolutions &amp; Time-Lords</h3>
+          <p>Directs promissors by cardinal, Placidus semi-arc, and Regiomontanus poles, classifies historical excess-of-revolution canons (<em>faḍl al-dawr</em>), and evaluates profections, <em>firdāriyya</em>, Valens 129-month decennials, and Bianchini's latitude rays. Draws on Balbillus, Valens, Abū Maʿshar, Bianchini 1495, Regiomontanus 1559, Morin 1661, and Partridge.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="directions" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="directions" data-load-example="cromwell_sun_jupiter">Load Worked Example</button></div>
+      </div>
+      <div class="door-card" data-traditions="persian">
+        <div><div class="door-meta">Instrument 8 · 122 Mean Conjunctions · Profections</div>
+          <h3>Saturn–Jupiter Conjunctions &amp; Profection Counts</h3>
+          <p>Compares the 122-row constant-rate Saturn–Jupiter mean conjunction series against Meeus Table 31.A (185 BC – AD 2219) and contrasts inclusive versus exclusive profection and <em>qisma</em> counts. Resolves triplicity-shift disagreements in Abū Maʿshar's <em>Book of Religions and Dynasties</em> and Mūsā b. Nawbakht.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="conj" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="conj" data-load-example="conj_disagree">Load Worked Example</button></div>
       </div>
     </div>
-    <h2 class="door-section-title" data-section-traditions="greek,persian">5. Fixed Stars, Heliacal Phases &amp; Court Astrology</h2>
+    <hr class="band-rule">
+    <h2 class="band-heading" data-section-traditions="greek,persian"><span>Band III</span>Fixed Stars, <em>De Sphaera</em>, Instruments &amp; Court Cosmology</h2>
     <div class="door-grid" data-section-traditions="greek,persian">
       <div class="door-card" data-traditions="greek,persian">
-        <div><div class="door-meta">29 <em>Almagest</em> Stars · Phaseis · Parans · Goal-Year</div>
-          <h3>Date a Star Phase or Precess a Catalogue Star</h3>
-          <p>Carry any of 30 bright stars (29 with Ptolemy's coordinates) to any year, compare Alfonsine and Ptolemaic star longitudes, find heliacal risings and settings against the <em>arcus visionis</em>, list star–planet parans, and test Babylonian Goal-Year periods.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="phasis" data-open-focus="1">Open Fixed Stars →</button></div>
+        <div><div class="door-meta">Instrument 9 · 29 Almagest Stars · Phaseis · Goal-Year</div>
+          <h3>Fixed Stars, Heliacal Phases, Parans &amp; Goal-Year Periods</h3>
+          <p>Precesses 30 bright stars against Ptolemy's <em>Almagest</em> VII–VIII catalogue, finds heliacal risings and settings, lists star–planet parans, and tests Babylonian Goal-Year periods. Covers Hesiod, Censorinus (Memphis AD 139), Gaurico 1530, and Late Babylonian astronomical diaries.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="phasis" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="phasis" data-load-example="regulus1530">Load Worked Example</button></div>
+      </div>
+      <div class="door-card" data-traditions="greek,persian">
+        <div><div class="door-meta">Instrument 10 · Astrolabe · Mercator · Babylonian ZODIAC</div>
+          <h3><em>De Sphaera</em>, Noteworthy Cities, Astrolabe &amp; Babylon</h3>
+          <p>Renders stereographic planispheric astrolabe plates, evaluates Sacrobosco's <em>climata</em>, Mercator loxodromes, and meridian noon shifts across 40 cities, and runs Babylonian System A/B, <em>anaphora</em>, and <em>dodekatemoria</em>. Built from Ptolemy's <em>Planisphaerium</em> and <em>Handy Tables</em>, Sacrobosco, Mercator 1569, Wright 1599, and cuneiform ephemerides.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="sphaera" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="sphaera" data-load-example="louvain_astrolabe">Load Worked Example</button></div>
       </div>
       <div class="door-card" data-traditions="greek">
-        <div><div class="door-meta">Planetary Hours · Decumbiture · 1577 Comet</div>
-          <h3>Check a Planetary Hour, a Crisis Day, or a Sphere Argument</h3>
-          <p>Compute seasonal and Chaldean planetary hours for a recorded local time, time the Galenic critical days from an illness's onset, and compare Ptolemaic, Copernican and Tychonic distances against the parallax of the comet of 1577.</p></div>
-        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="courts" data-open-lens="greek" data-open-focus="1">Open Court Astrology →</button></div>
+        <div><div class="door-meta">Instrument 11 · Galileo 1610 · Bruno · Magini · AlchemEast</div>
+          <h3>Court Astrology, Galileo <em>Medicean Stars</em> &amp; Bruno/Tusi</h3>
+          <p>Computes planetary hours, Magini's 16-station critical days, al-Kindī degrees, Jābirian <em>mīzān al-ḥurūf</em>, the 1577 comet, Tusi-couple libration, Bruno's exoplanet optics, and Galileo's <em>Medicean Stars</em> woodcuts. Grounded in Galen, al-Kindī, Copernicus 1543, Tycho Brahe, Bruno 1591, Magini 1607, and Galileo's 1610 <em>Sidereus Nuncius</em>.</p></div>
+        <div class="door-actions"><button type="button" class="door-primary" data-open-tool="courts" data-open-focus="1">Open Instrument</button> <button type="button" class="door-secondary" data-open-tool="courts" data-load-example="padua_stack">Load Worked Example</button></div>
       </div>
     </div>
   </section>
@@ -255,8 +274,21 @@
     </div>
   </section>
 
-  <!-- TAB 5: GREEK/LATIN HOROSCOPE AUDITOR, PTOLEMY ALMAGEST & PALEOGRAPHY -->
+  <!-- TAB 5: GREEK/LATIN HOROSCOPE AUDITOR, 125-CHART SYLLOGE, PTOLEMY ALMAGEST & PALEOGRAPHY -->
   <section id="tab-almagest" class="panel" role="tabpanel">
+    <div class="card" id="corpus-browser-card">
+      <h2>Explore the 125-Chart Historical Sylloge (754 BCE – AD 1661)</h2>
+      <p class="note">Browse 125 schema-validated historical horoscopes across six traditions with precomputed house-canon and 8-engine ephemeris-tradition forensics. Select any chart for its Wheel/Square diagram, verbatim positions, paleographic numerals, and one-click loading into the Auditor.</p>
+      <div class="row">
+        <label>Tradition<select id="cor-trad"><option value="all" selected>All 125 Charts</option><option value="babylonian">Babylonian</option><option value="hellenistic_greek">Hellenistic Greek</option><option value="byzantine">Byzantine</option><option value="perso_arabic">Perso-Arabic</option><option value="medieval_latin">Medieval Latin</option><option value="renaissance_latin">Renaissance Latin</option></select></label>
+        <label>House Canon<select id="cor-house"><option value="all" selected>All House Canons</option><option value="whole_sign">Whole Sign</option><option value="equal">Equal</option><option value="porphyry">Porphyry</option><option value="alcabitius">Alcabitius</option><option value="campanus">Campanus</option><option value="regiomontanus">Regiomontanus</option><option value="placidus">Placidus</option><option value="equatorial">Equatorial / Meridian</option></select></label>
+        <label>Ephemeris Tradition<select id="cor-ephem"><option value="all" selected>All Ephemerides</option><option value="almagest">Almagest</option><option value="handy_tables">Handy Tables</option><option value="al_battani">al-Battānī</option><option value="toledan">Toledan (1080)</option><option value="alfonsine">Alfonsine 1483</option><option value="prutenic">Prutenic 1551</option><option value="rudolphine">Rudolphine (1627)</option><option value="swiss">Modern (Swiss)</option></select></label>
+        <label>Search<input class="w-180" id="cor-search" placeholder="Title, place, author…"></label>
+      </div>
+      <div id="cor-stats" class="corpus-stats"></div>
+      <div id="cor-list" class="corpus-list" role="listbox" aria-label="Historical horoscope sylloge"></div>
+      <div id="cor-detail"></div>
+    </div>
     <div class="card">
       <h2>Audit a Greek or Latin Horoscope</h2>
       <p class="note">Checks manuscript planetary positions simultaneously against modern ephemerides (on historical benchmarks) and Ptolemy's <em>Almagest</em> (AD 150), measures sidereal zodiac offsets, solves implied latitude from <code>(ASC, MC)</code>, and flags plausible Greek or Roman numeral slips.</p>
@@ -381,8 +413,32 @@ Saturn = 10° Capricorn 00'</textarea></label></div>
     </div>
   </section>
 
-  <!-- TAB 7: ZIJ MODELS, DISHAS SEXAGESIMAL & VAN DALEN LNEC -->
+  <!-- TAB 7: ZIJ MODELS, TABLE FORENSICS LAB, DISHAS SEXAGESIMAL & VAN DALEN LNEC -->
   <section id="tab-zij" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Manuscript Table Forensics Lab &amp; Residual Plot</h2>
+      <p class="note">Paste <code>arg, value</code> (or <code>arg = value</code>) rows in DISHAS sexagesimal (<code>23;51,20</code>), decimal, Greek Milesian (<code>κγ;να,κ</code>), or Arabic <em>abjad</em> (<code>كج;نا,ك</code>). Computes first and second finite differences (<code>Δ¹</code>, <code>Δ²</code>), flags scribal outliers (<code>|r| &gt; 2′</code> or <code>|Δ²|</code> spike), recovers obliquity via van Dalen's LNEC, displaced solar equations, or Babylonian System B zigzags <code>(m, M, d, P)</code>, plots residuals, and exports critical-apparatus LaTeX (<code>†</code>) or DISHAS JSON.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-forensics-preset="almagest_declination">Almagest I.14 Declination Table (2 Scribal Corruptions)</button>
+        <button type="button" data-forensics-preset="babylonian_zigzag">Babylonian System B Daylight/Lunar Zigzag Fragment</button>
+        <button type="button" data-forensics-preset="paradosis_equation">Displaced Paradosis Equation Fragment</button>
+      </div>
+      <div class="row"><label class="grow">Manuscript Table (arg, value — sexagesimal, decimal, Greek Milesian, or Arabic abjad)<textarea id="zij-for-input"></textarea></label></div>
+      <div class="row">
+        <label>Model<select id="zij-for-mode">
+          <option value="auto" selected>Auto-detect (Declination / Equation / System B)</option>
+          <option value="declination">Declination table (van Dalen LNEC ε)</option>
+          <option value="zigzag">Babylonian System B zigzag (m, M, d, P)</option>
+          <option value="equation">Solar equation (eccentric / sine / displaced)</option>
+        </select></label>
+        <label>Quantum (′)<select id="zij-for-quantum">
+          <option value="1" selected>1′</option><option value="0.5">0.5′</option><option value="0.25">0.25′</option><option value="10">10′</option>
+        </select></label>
+        <label>Outlier cutoff (′)<input class="w-85" id="zij-for-thresh" type="number" step="0.5" value="2"></label>
+        <button type="button" class="btn" id="btn-zij-for-run">Analyze Table</button>
+      </div>
+      <div id="zij-for-out"></div>
+    </div>
     <div class="card">
       <h2>Compare Six Historical Zīj Solar Models</h2>
       <p class="note">Computes the Sun's true longitude, equation and declination under the parameter sets of Ptolemy's <em>Almagest</em> and <em>Handy Tables</em>, al-Khwārizmī, al-Battānī, the Alfonsine Tables and the <em>Zīj-i Ilkhānī</em> (Byzantine <em>Paradosis</em>). Frames differ: the al-Khwārizmī set is sidereal.</p>
@@ -484,41 +540,11 @@ Moon = RA 164;52 Dec 3;47</textarea></label></div>
       <div class="row">
         <label>Significator<input class="w-130" id="dir-sig" value="Sun"></label>
         <label>Promissor<input class="w-130" id="dir-prom" value="Jupiter"></label>
-        <label>Aspect ray<select id="dir-aspect">
-          <option value="0">Conjunction / body</option>
-          <option value="60">Sinister sextile (+60°)</option>
-          <option value="-60">Dexter sextile (−60°)</option>
-          <option value="90">Sinister square (+90°)</option>
-          <option value="-90" selected>Dexter square (−90°)</option>
-          <option value="120">Sinister trine (+120°)</option>
-          <option value="-120">Dexter trine (−120°)</option>
-          <option value="180">Opposition</option>
-        </select></label>
-        <label>Pole system<select id="dir-system">
-          <option value="semi_arc" selected>Ptolemy–Placidus semi-arc</option>
-          <option value="cardinal">Cardinal ascensional times</option>
-          <option value="regiomontanus">Regiomontanus circles of position</option>
-        </select></label>
-        <label>Motion<select id="dir-motion">
-          <option value="direct" selected>Direct</option>
-          <option value="converse_true">True converse</option>
-          <option value="converse_prenatal">Naive converse (negated arc)</option>
-        </select></label>
-        <label>Aspect measured<select id="dir-ray">
-          <option value="in_mundo" selected>In mundo (mundane phase)</option>
-          <option value="body_lat_zero_rays">In zodiaco, body latitude, rays at 0°</option>
-          <option value="ecliptic_zero">In zodiaco, all latitudes 0°</option>
-          <option value="bianchini">In zodiaco, Bianchini latitude β·cos</option>
-        </select></label>
-        <label>Time key<select id="dir-key">
-          <option value="naibod" selected>Naibod (0°59′08.33″ per year)</option>
-          <option value="ptolemy_equatorial">Ptolemy, one degree per tropical year</option>
-          <option value="ptolemy_julian">Ptolemy, one degree per Julian year</option>
-          <option value="ptolemy_360">Ptolemy, one degree per 360 days</option>
-          <option value="cardano">Cardano (0°59′12″ per year)</option>
-          <option value="placidus_solar_rate">Placidus solar rate (needs a Sun)</option>
-          <option value="custom">Custom degrees per year</option>
-        </select></label>
+        <label>Aspect ray<select id="dir-aspect"><option value="0">Conjunction / body</option><option value="60">Sinister sextile (+60°)</option><option value="-60">Dexter sextile (−60°)</option><option value="90">Sinister square (+90°)</option><option value="-90" selected>Dexter square (−90°)</option><option value="120">Sinister trine (+120°)</option><option value="-120">Dexter trine (−120°)</option><option value="180">Opposition</option></select></label>
+        <label>Pole system<select id="dir-system"><option value="semi_arc" selected>Ptolemy–Placidus semi-arc</option><option value="cardinal">Cardinal ascensional times</option><option value="regiomontanus">Regiomontanus circles of position</option></select></label>
+        <label>Motion<select id="dir-motion"><option value="direct" selected>Direct</option><option value="converse_true">True converse</option><option value="converse_prenatal">Naive converse (negated arc)</option></select></label>
+        <label>Aspect measured<select id="dir-ray"><option value="in_mundo" selected>In mundo (mundane phase)</option><option value="body_lat_zero_rays">In zodiaco, body latitude, rays at 0°</option><option value="ecliptic_zero">In zodiaco, all latitudes 0°</option><option value="bianchini">In zodiaco, Bianchini latitude β·cos</option></select></label>
+        <label>Time key<select id="dir-key"><option value="naibod" selected>Naibod (0°59′08.33″ per year)</option><option value="ptolemy_equatorial">Ptolemy, one degree per tropical year</option><option value="ptolemy_julian">Ptolemy, one degree per Julian year</option><option value="ptolemy_360">Ptolemy, one degree per 360 days</option><option value="cardano">Cardano (0°59′12″ per year)</option><option value="placidus_solar_rate">Placidus solar rate (needs a Sun)</option><option value="custom">Custom degrees per year</option></select></label>
         <button type="button" class="btn" id="btn-dir-run">Direct</button>
       </div>
       <details class="adv"><summary>Method &amp; parameters (opposition latitude, custom key, birth date) ▾</summary>
@@ -573,6 +599,39 @@ Moon = RA 164;52 Dec 3;47</textarea></label></div>
         <button type="button" class="btn" id="btn-dir-inv">Invert</button>
       </div>
       <div id="dir-inv-out"></div>
+    </div>
+    <div class="card">
+      <h2>Solar Revolutions (<em>Faḍl al-dawr</em>), <em>Firdāriyya</em>, Decennials &amp; Bianchini (1495) Rays</h2>
+      <p class="note">Computes and classifies historical excess-of-revolution canons (<code>360° × (Y − 365)</code> from al-Battānī <code>86°36′</code> and Alfonsine <code>87°19′</code> to Persian/<em>Tājika</em> <code>93°09′</code>), classical profections, 75-year <em>firdāriyya</em>, Vettius Valens 129-month <em>decennials</em>, and Giovanni Bianchini's (1495) <code>β cos θ</code> planetary latitude rays.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-rev-preset="alfonsine_10y">Alfonsine 1483 · 10 yr (87°19′/yr)</button>
+        <button type="button" data-rev-preset="tajika_10y">Tājika / Sūryasiddhānta · 10 yr (93°09′/yr)</button>
+        <button type="button" data-rev-preset="battani_25y">al-Battānī · 25 yr (86°36′/yr)</button>
+      </div>
+      <div class="row">
+        <label>Natal RAMC<input id="rev-ramc" value="82;10" class="w-100"></label>
+        <label>Years<input id="rev-years" type="number" min="1" max="500" value="10" class="w-72"></label>
+        <label>Historical Canon<select id="rev-canon"><option value="alfonsine_1483" selected>Alfonsine 1483 (87°19′)</option><option value="al_battani">al-Battānī (86°36′)</option><option value="prutenic_mean">Prutenic Mean (87°19′)</option><option value="ptolemy_almagest">Ptolemy Almagest (88°48′)</option><option value="julian_quarter">Julian Quarter (90°00′)</option><option value="persian_shah_sindhind">Persian Zīj al-Shāh (93°02′)</option><option value="suryasiddhanta_tajika">Sūryasiddhānta / Tājika (93°09′)</option></select></label>
+        <label>Observed Return RAMC<input id="rev-ret-ramc" value="235;20" class="w-110"></label>
+        <label>Lat φ (°)<input id="rev-lat" type="number" step="0.01" value="48" class="w-85"></label>
+        <button type="button" class="btn" id="btn-rev-run">Compute &amp; Classify Revolution</button>
+      </div>
+      <div id="pd-rev-out"></div>
+      <div class="row mt-12">
+        <label>Natal Point<input id="rev-lon" value="15° Scorpio" class="w-130"></label>
+        <label>Age (yr)<input id="rev-age" type="number" step="0.25" value="28.5" class="w-85"></label>
+        <label>Firdāriyya Sect<select id="rev-sect"><option value="diurnal" selected>Diurnal (Sun first)</option><option value="nocturnal_deferred_nodes">Nocturnal (Alcabitius deferred nodes)</option><option value="nocturnal_embedded_nodes">Nocturnal (Bonatti embedded nodes)</option></select></label>
+        <label>Valens Basis<select id="rev-valens-basis"><option value="egyptian_360" selected>Egyptian 360 d (3,870 d)</option><option value="julian_365_25">Julian 365.25 d (3,926.4 d)</option><option value="egyptian_365">Vague 365 d (3,923.8 d)</option></select></label>
+        <button type="button" class="btn" id="btn-tl-run">Compute Time-Lords</button>
+      </div>
+      <div id="pd-tl-out"></div>
+      <div class="row mt-12">
+        <label>Planet Longitude (Bianchini 1495)<input id="bia-lon" value="15° Taurus" class="w-150"></label>
+        <label>Latitude β (°)<input id="bia-beta" type="number" step="0.1" value="5" class="w-85"></label>
+        <label>Aspect Ray<select id="bia-aspect"><option value="60" selected>Sinister Sextile (+60°)</option><option value="-60">Dexter Sextile (−60°)</option><option value="90">Sinister Square (+90°)</option><option value="-90">Dexter Square (−90°)</option><option value="120">Sinister Trine (+120°)</option><option value="-120">Dexter Trine (−120°)</option><option value="180">Opposition (180°)</option></select></label>
+        <button type="button" class="btn" id="btn-bia-run">Compute Bianchini Ray</button>
+      </div>
+      <div id="pd-bia-out"></div>
     </div>
   </section>
 
@@ -702,6 +761,32 @@ Saturn = 10° Taurus 24'</textarea></label></div>
       <div id="ct-dec-out"></div>
     </div>
     <div class="card">
+      <h2>Magini (1607) 16-Point Anomalistic <em>Dies Critici</em> &amp; <em>AlchemEast</em> <em>Mīzān al-Ḥurūf</em></h2>
+      <p class="note">Computes Magini's 16 lunar <code>22°30′</code> stations via true anomalistic motion (Meeus 47) vs. mean motion and Galen's medicinal month, al-Kindī's <code>2<sup>k</sup></code> compound-degree pharmacology (<em>De gradibus</em>), Jābirian <code>1:3:5:8 = 17</code> <em>mīzān al-ḥurūf</em> elemental weights, and classical <em>phlebotomia</em> melothesia.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-mag-preset="perigee_1607">Magini 1607 · Perigee Fast Moon</button><button type="button" data-mag-preset="apogee_1607">Magini 1607 · Apogee Slow Moon</button>
+        <button type="button" data-iatro-preset="dhahab">Gold (ذهب)</button><button type="button" data-iatro-preset="fidda">Silver (فضة)</button><button type="button" data-iatro-preset="hadid">Iron (حديد)</button><button type="button" data-iatro-preset="rasas">Lead (رصاص)</button>
+      </div>
+      <div class="row">
+        <label>Year<input id="mag-year" type="number" step="1" value="1606" class="w-85"></label>
+        <label>Month<input id="mag-month" type="number" min="1" max="12" value="1" class="w-70"></label>
+        <label>Day<input id="mag-day" type="number" min="1" max="31" value="1" class="w-70"></label>
+        <label>Hour UT<input id="mag-hour" type="number" step="0.01" value="11.24" class="w-80"></label>
+        <label>Calendar<select id="mag-cal"><option value="historical" selected>Historical</option><option value="julian">Julian</option><option value="gregorian">Gregorian</option></select></label>
+        <button type="button" class="btn" id="btn-mag-run">Compute 16 Stations</button>
+      </div>
+      <div id="mag-out"></div>
+      <div class="row mt-12">
+        <label>al-Kindī Hot parts<input id="alk-hot" type="number" step="0.5" value="4" class="w-95"></label>
+        <label>Cold parts<input id="alk-cold" type="number" step="0.5" value="1" class="w-95"></label>
+        <button type="button" class="btn" id="btn-alk-run">Solve 2<sup>k</sup> Degree</button>
+        <label>Arabic Substance (<em>Mīzān</em>)<input id="miz-word" value="ذهب" class="w-120"></label>
+        <label>Moon Sign / Lon (<em>Melothesia</em>)<input id="miz-lon" value="15° Aries" class="w-130"></label>
+        <button type="button" class="btn" id="btn-miz-run">Analyze Mīzān &amp; Melothesia</button>
+      </div>
+      <div id="iatro-out"></div>
+    </div>
+    <div class="card">
       <h2>Compare World Systems: Ptolemy, Copernicus, Tycho &amp; the Comet of 1577</h2>
       <p class="note">Sets Ptolemy's nested-shell distances (<em>Planetary Hypotheses</em>, Earth radii) beside Copernicus's radii (<em>De revolutionibus</em>, 1543), Tycho's crossing Mars and Sun paths, and a comet's horizontal parallax: below 53.6′ a comet lies beyond the Moon's shell and must cross planetary spheres.</p>
       <div class="row">
@@ -712,15 +797,131 @@ Saturn = 10° Taurus 24'</textarea></label></div>
       </div>
       <div id="ct-cos-out"></div>
     </div>
+    <div class="card">
+      <h2>Galileo (1610) <em>Medicean Stars</em> Woodcut, Bruno <em>De Immenso</em> &amp; Tusi-Couple</h2>
+      <p class="note">Renders Galileo's <em>Sidereus Nuncius</em> (Venice 1610) monochrome woodcut configurations for Jupiter's four satellites (<code>Ori.</code> East left, <code>Occ.</code> West right, <code>O</code> Jupiter, six-rayed <code>*</code> in <code>R_J</code>/arcminutes), and evaluates Copernicus III.4 Tusi-couple libration, Tycho's giant-star paradox, Bruno's <em>De immenso</em> exoplanet glare optics, and Galileo's lunar mountain height.</p>
+      <div class="presets"><span class="presets-label">Padua 1610:</span>
+        <button type="button" data-med-preset="padua_stack">Galileo's Padua Log: 7–15 Jan 1610</button>
+        <button type="button" data-med-preset="jan7_1610">7 Jan 1610 (2E, 1W)</button>
+        <button type="button" data-med-preset="jan13_1610">13 Jan 1610 (All 4: 1E, 3W)</button>
+        <button type="button" data-med-preset="jan15_1610">15 Jan 1610 (0E, 4W)</button>
+      </div>
+      <div class="row">
+        <label>View<select id="med-mode"><option value="stack" selected>Padua 7–15 Jan 1610 Stack (8 nights)</option><option value="single">Single Date (Gregorian UT)</option></select></label>
+        <label>Year<input id="med-year" type="number" step="1" value="1610" class="w-85"></label>
+        <label>Month<input id="med-month" type="number" min="1" max="12" value="1" class="w-70"></label>
+        <label>Day<input id="med-day" type="number" min="1" max="31" value="7" class="w-70"></label>
+        <label>Hour UT<input id="med-hour" type="number" step="0.25" value="17" class="w-72"></label>
+        <button type="button" class="btn" id="btn-med-run">Render Medicean Woodcut</button>
+      </div>
+      <div id="ct-med-out"></div>
+      <div class="row mt-12">
+        <label>Tusi θ (°)<input id="bg-tusi-ang" type="number" step="1" value="45" class="w-80"></label>
+        <label>Tycho π_max (″)<input id="bg-pi-max" type="number" step="1" value="60" class="w-85"></label>
+        <label>Star θ_app (″)<input id="bg-theta-app" type="number" step="1" value="120" class="w-85"></label>
+        <label>Bruno D (pc)<input id="bg-dist-pc" type="number" step="0.1" value="1.34" class="w-85"></label>
+        <label>Lunar d/D<input id="bg-moon-frac" type="number" step="0.005" value="0.05" class="w-85"></label>
+        <button type="button" class="btn" id="btn-bg-run">Compute Bruno, Tycho, Lunar &amp; Tusi</button>
+      </div>
+      <div id="ct-bg-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 11: DE SPHAERA, NOTEWORTHY CITIES & BABYLONIAN ZODIAC (mirrors sidera.sphaera & sidera.babylonian) -->
+  <section id="tab-sphaera" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Sacrobosco's 7 <em>Climata</em>, <em>Almagest</em> 39 Parallels &amp; Gnomon Shadows</h2>
+      <p class="note">Solves exact spherical longest/shortest daylight (<code>cos H₀ = −tan φ tan ε</code>), classifies latitudes into Sacrobosco's seven <em>climata</em> (<em>Dia Meroes</em> 13h to <em>Dia Ripheorum</em> 16h), computes astrolabe <em>umbra recta / versa</em> (12-digit, 7-foot, or 60p) and solstitial noon shadows, and tabulates Ptolemy's 39 <em>Almagest</em> II.6 parallels.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-sph-clime-preset="rhodes">Rhodes (Clime IV, 36° N)</button><button type="button" data-sph-clime-preset="alexandria">Alexandria (Clime III, 31° N)</button><button type="button" data-sph-clime-preset="rome">Rome (Clime V, 41°40′ N)</button><button type="button" data-sph-clime-preset="wittenberg">Wittenberg (51°54′ N)</button>
+      </div>
+      <div class="row">
+        <label>Latitude φ (°N)<input id="sph-lat" type="number" step="0.01" value="36" class="w-95"></label>
+        <label>Or Longest Day (h, 12–24)<input id="sph-hours" type="number" step="0.25" placeholder="solve φ" class="w-120"></label>
+        <label>Obliquity ε<input id="sph-eps" value="23;51,20" class="w-100"></label>
+        <label>Altitude h (°)<input id="sph-alt" type="number" step="0.1" value="54" class="w-85"></label>
+        <label>Gnomon<select id="sph-gnomon"><option value="12">12 digits</option><option value="7">7 feet</option><option value="60" selected>60p (Almagest)</option></select></label>
+        <button type="button" class="btn" id="btn-sph-clime-run">Solve Clime &amp; Shadows</button>
+        <button type="button" class="btn ghost" id="btn-sph-par-run">Show 39 Parallels</button>
+      </div>
+      <div id="sph-clime-out"></div>
+      <div id="sph-parallels-out"></div>
+    </div>
+    <div class="card">
+      <h2>Ptolemy's <em>Noteworthy Cities</em>, Meridian Noon Shift &amp; Longitude Stretch</h2>
+      <p class="note">Computes meridian noon-time offsets (<code>±HH:MM:SS</code>) across 40 curated cities from Ptolemy's <em>Handy Tables</em> (Halma 1822), Islamic/Byzantine <em>zījes</em>, and the 1483 Alfonsine Tables, and runs OLS regression to recover Ptolemy's ~1.4× Mediterranean East–West longitude elongation.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-sph-city-preset="alex_babylon">Alexandria → Babylon (Handy Tables)</button><button type="button" data-sph-city-preset="toledo_venice">Toledo → Venice (Alfonsine 1483)</button><button type="button" data-sph-city-preset="toledo_wittenberg">Toledo → Wittenberg (1551)</button><button type="button" data-sph-city-preset="alex_rome">Alexandria → Rome</button>
+      </div>
+      <div class="row">
+        <label>Origin City<select id="sph-city-a"></select></label>
+        <label>Target City<select id="sph-city-b"></select></label>
+        <label>Coordinates<select id="sph-city-mode"><option value="historical" selected>Historical table</option><option value="modern">Modern IERS</option></select></label>
+        <button type="button" class="btn" id="btn-sph-city-run">Compute Noon Shift</button>
+        <button type="button" class="btn ghost" id="btn-sph-stretch-run">Fit ~1.4× Longitude Stretch</button>
+      </div>
+      <div id="sph-city-out"></div>
+      <div id="sph-stretch-out"></div>
+    </div>
+    <div class="card">
+      <h2>Stereographic Planispheric Astrolabe Plate &amp; Mercator (1569) Loxodrome</h2>
+      <p class="note">Renders Ptolemy's south-pole stereographic tympan (<code>r<sub>Can</sub>·r<sub>Cap</sub> = r<sub>Eq</sub>²</code>: Capricorn limb, Equator, Cancer, eccentric Ecliptic rete, horizon, 10° almucantars, 30° azimuths, and 12 nocturnal unequal hours) for any latitude or Noteworthy City, and compares Mercator's constant-bearing loxodrome &amp; Edward Wright's (1599) 1′-secant meridional parts against great-circle orthodromes.</p>
+      <div class="presets"><span class="presets-label">Plates:</span>
+        <button type="button" data-ast-preset="alexandria">Alexandria (31° N)</button><button type="button" data-ast-preset="rhodes">Rhodes (36° N)</button><button type="button" data-ast-preset="bologna">Bologna (44.5° N)</button><button type="button" data-ast-preset="louvain">Louvain (50.9° N)</button>
+      </div>
+      <div class="row">
+        <label>Tympan Latitude φ (°N)<input id="ast-lat" type="number" step="0.01" value="36" class="w-110"></label>
+        <label>Obliquity ε<input id="ast-eps" value="23.5" class="w-95"></label>
+        <button type="button" class="btn" id="btn-ast-run">Render Astrolabe Plate</button>
+      </div>
+      <div id="sph-astrolabe-out"></div>
+      <div class="row mt-12">
+        <label>Origin φ₁ (°)<input id="mer-lat1" type="number" step="0.01" value="50.88" class="w-85"></label>
+        <label>λ₁ (°E)<input id="mer-lon1" type="number" step="0.01" value="4.70" class="w-85"></label>
+        <label>Dest. φ₂ (°)<input id="mer-lat2" type="number" step="0.01" value="31.20" class="w-85"></label>
+        <label>λ₂ (°E)<input id="mer-lon2" type="number" step="0.01" value="29.92" class="w-85"></label>
+        <button type="button" class="btn" id="btn-mer-run">Compute Loxodrome &amp; Wright Parts</button>
+      </div>
+      <div id="sph-mercator-out"></div>
+    </div>
+    <div class="card">
+      <h2>Babylonian ZODIAC: System A/B, Rising Times (<em>Anaphora</em>) &amp; <em>Dodekatemoria</em></h2>
+      <p class="note">Generates exact Babylonian System A step-function and System B zigzag ephemerides, compares Babylon <code>3:2</code> vs. Alexandria <code>7:5</code> linear <em>anaphora</em> rising times (<code>360 UŠ</code>) against spherical trigonometry, and discriminates Hellenistic <code>×12</code> from Babylonian <em>Kalendartext</em> <code>×13</code> <em>dodekatemoria</em>.</p>
+      <div class="presets"><span class="presets-label">Examples:</span>
+        <button type="button" data-bab-preset="solar_a">Solar System A (12;22,8)</button><button type="button" data-bab-preset="lunar_b">Lunar System B Col. F (251/18)</button><button type="button" data-bab-preset="anaph_bab">Babylon 3:2 Anaphora</button><button type="button" data-bab-preset="anaph_alex">Alexandria 7:5 Anaphora</button><button type="button" data-bab-preset="dod_x13">×13 Kalendartext</button>
+      </div>
+      <div class="row">
+        <label>System A / B Model<select id="bab-model"><option value="solar_column_b" selected>System A · Solar Col. B (12;22,8)</option><option value="jupiter_2zone">System A · Jupiter 2-Zone (10;51,40)</option><option value="saturn_2zone">System A · Saturn 2-Zone (28;26,40)</option><option value="mars_6zone">System A · Mars 6-Zone (7;23,20)</option><option value="solar_b_velocity">System B · Solar Col. A Velocity</option><option value="lunar_b_velocity">System B · Lunar Col. F (251/18)</option><option value="babylon_daylight_schematic">System B · Babylon 3:2 Daylight</option></select></label>
+        <label>Start (lon / val)<input id="bab-start" value="10" class="w-110"></label>
+        <label>Steps<input id="bab-steps" type="number" min="1" max="60" value="12" class="w-72"></label>
+        <button type="button" class="btn" id="btn-bab-sys-run">Generate Sequence</button>
+      </div>
+      <div id="bab-sys-out"></div>
+      <div class="row mt-12">
+        <label>Anaphora Scheme<select id="bab-anaph-scheme"><option value="babylon_system_a" selected>Babylon Sys. A (3:2 · 4 UŠ)</option><option value="babylon_system_b">Babylon Sys. B (3:2 · 6 UŠ)</option><option value="alexandria_system_a">Alexandria Sys. A (7:5 · 3;20 UŠ)</option><option value="alexandria_system_b">Alexandria Sys. B (7:5 · 2;30 UŠ)</option><option value="rome_system_a">Rome Sys. A (5:3 · 5 UŠ)</option></select></label>
+        <label>Sun Longitude<input id="bab-anaph-sun" value="15° Aries" class="w-130"></label>
+        <label>Hours since sunrise<input id="bab-anaph-hrs" type="number" step="0.25" value="4" class="w-95"></label>
+        <button type="button" class="btn" id="btn-bab-anaph-run">Compute Anaphora</button>
+      </div>
+      <div id="bab-anaph-out"></div>
+      <div class="row mt-12">
+        <label>Base Longitude<input id="bab-dod-base" value="15° Taurus" class="w-150"></label>
+        <label>Manuscript Target (optional)<input id="bab-dod-target" value="15° Scorpio" placeholder="e.g. 15° Scorpio" class="w-150"></label>
+        <label>Orb (°)<input id="bab-dod-orb" type="number" step="0.5" value="2" class="w-72"></label>
+        <button type="button" class="btn" id="btn-bab-dod-run">Solve ×12 / ×13</button>
+      </div>
+      <div id="bab-dod-out"></div>
+    </div>
   </section>
 
 </main>
 
-<footer>Sidera v1.0-rc1 · Open-source historical astronomy &amp; horoscopic verification (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero network calls.</footer>
+<footer>Sidera v1.3.0 · By Jonathan Kraft (Barbaric Spheres) · Open-source historical astronomy &amp; horoscopic verification (AGPL-3.0-or-later) · Runs 100% locally in your browser with zero network calls.</footer>
 
 <script src="js/sidera-math.js"></script>
 <script src="js/sidera-svg.js"></script>
 <script src="js/sidera-presets.js"></script>
+<script src="js/sidera-corpus.js"></script>
 <script src="js/sidera-app.js"></script>
 </body>
 </html>

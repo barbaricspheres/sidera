@@ -25,4 +25,4 @@ Full CLI subcommands, JSON output flags, Python module overview, and reproducibl
 
 ## License & Citation
 
-Distributed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** for full open-source compatibility with the Swiss Ephemeris (`pyswisseph`). Citation metadata is provided in [`CITATION.cff`](CITATION.cff).
+Authored by **Jonathan Kraft** (*Barbaric Spheres*). Distributed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** for full open-source compatibility with the Swiss Ephemeris (`pyswisseph`). Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).

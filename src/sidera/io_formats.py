@@ -270,6 +270,159 @@ def export_latex_directions_table(
     return _table("llrllrrl", header, rows, caption, label, notes)
 
 
+def _row_field(row: Any, names: Sequence[str], default: Any = None) -> Any:
+    if isinstance(row, Mapping):
+        for n in names:
+            if n in row:
+                return row[n]
+        return default
+    for n in names:
+        if hasattr(row, n):
+            return getattr(row, n)
+    return default
+
+
+def _latex_sexagesimal(val: float, places: int = 2, signed: bool = False) -> str:
+    txt = format_sexagesimal(val, places=places)
+    if signed and not txt.startswith("-"):
+        if abs(val) < 0.5 * 60.0 ** -places:
+            txt = "\\pm " + txt
+        else:
+            txt = "+" + txt
+    return f"${txt}$"
+
+
+def export_latex_critical_table(
+    rows: Sequence[Any],
+    *,
+    caption: Optional[str] = None,
+    label: Optional[str] = None,
+    model_label: str = "Model",
+    arg_label: str = "Arg.",
+    arg_places: int = 0,
+    entry_places: int = 2,
+    outlier_threshold_deg: float = 2.0 / 60.0,
+    notes: Optional[Sequence[str]] = None,
+) -> str:
+    """Export a numerical manuscript table audit as a balanced ``booktabs`` LaTeX table.
+
+    Each element of ``rows`` may be a mapping or an attribute-bearing object (such as a
+    dataclass audit row) exposing:
+
+    - ``argument`` (aliases: ``arg``, ``x``, ``step``, ``index``)
+    - ``manuscript`` (aliases: ``observed``, ``ms``, ``text``, ``value``, ``entry``)
+    - ``model`` (optional; aliases: ``recomputed``, ``predicted``, ``computed``, ``expected``)
+    - ``residual`` (optional; aliases: ``delta``, ``diff``, ``error``; auto-computed as
+      ``manuscript - model`` when omitted)
+    - ``delta1`` / ``delta2`` (optional; aliases ``d1``/``d2``, ``first_diff``/``second_diff``;
+      auto-computed from consecutive manuscript values when omitted)
+    - ``is_outlier`` (optional; aliases ``outlier``, ``flagged``, ``is_scribal``; auto-flagged
+      when ``|residual| > outlier_threshold_deg``)
+    - ``note`` (optional; aliases ``apparatus_note``, ``reason``)
+
+    Outlier rows receive a ``\\dagger`` marker on the manuscript cell and a critical apparatus
+    footnote underneath the ``tabular`` environment.
+    """
+    caption = caption or f"Critical audit of manuscript table against {model_label}"
+    label = _safe_label(label or "tab:critical-table")
+
+    # Normalize values first so omitted Δ / Δ¹ / Δ² can be computed cleanly across rows.
+    parsed: list[dict[str, Any]] = []
+    for i, row in enumerate(rows):
+        raw_arg = _row_field(row, ("argument", "arg", "x", "step", "index"), i)
+        raw_ms = _row_field(row, ("manuscript", "observed", "ms", "text", "value", "entry"))
+        if raw_ms is None:
+            raise ValueError(f"rows[{i}] is missing a manuscript/observed value")
+        raw_mod = _row_field(row, ("model", "recomputed", "predicted", "computed", "expected"))
+        raw_res = _row_field(row, ("residual", "delta", "diff", "error"))
+        raw_d1 = _row_field(row, ("delta1", "d1", "first_diff"))
+        raw_d2 = _row_field(row, ("delta2", "d2", "second_diff"))
+        raw_out = _row_field(row, ("is_outlier", "outlier", "flagged", "is_scribal"))
+        raw_note = _row_field(row, ("note", "apparatus_note", "reason"))
+
+        arg_val = _as_decimal(raw_arg)
+        ms_val = _as_decimal(raw_ms)
+        mod_val = None if raw_mod is None else _as_decimal(raw_mod)
+        res_val = (
+            _as_decimal(raw_res)
+            if raw_res is not None
+            else (None if mod_val is None else ms_val - mod_val)
+        )
+        parsed.append({
+            "arg": arg_val,
+            "ms": ms_val,
+            "mod": mod_val,
+            "res": res_val,
+            "d1": None if raw_d1 is None else _as_decimal(raw_d1),
+            "d2": None if raw_d2 is None else _as_decimal(raw_d2),
+            "out": raw_out,
+            "note": "" if raw_note is None else str(raw_note),
+        })
+
+    for i, p in enumerate(parsed):
+        if p["d1"] is None and i >= 1:
+            p["d1"] = p["ms"] - parsed[i - 1]["ms"]
+    for i, p in enumerate(parsed):
+        if p["d2"] is None and i >= 2 and p["d1"] is not None and parsed[i - 1]["d1"] is not None:
+            p["d2"] = p["d1"] - parsed[i - 1]["d1"]
+        if p["out"] is None:
+            p["out"] = bool(p["res"] is not None and abs(p["res"]) > outlier_threshold_deg + 1e-12)
+        else:
+            p["out"] = bool(p["out"])
+
+    body_lines: list[str] = []
+    apparatus: list[str] = []
+    for p in parsed:
+        arg_str = _latex_sexagesimal(p["arg"], places=arg_places, signed=False)
+        ms_str = _latex_sexagesimal(p["ms"], places=entry_places, signed=False)
+        if p["out"]:
+            ms_str += "$^{\\dagger}$"
+            arg_plain = format_sexagesimal(p["arg"], places=arg_places)
+            ms_plain = format_sexagesimal(p["ms"], places=entry_places)
+            bits = [f"arg. {latex_escape(arg_plain)}: MS {latex_escape(ms_plain)}"]
+            if p["mod"] is not None:
+                mod_plain = format_sexagesimal(p["mod"], places=entry_places)
+                bits.append(f"{latex_escape(model_label)} {latex_escape(mod_plain)}")
+            if p["res"] is not None:
+                bits.append(f"$\\Delta = {_latex_sexagesimal(p['res'], places=entry_places, signed=True)[1:-1]}$")
+            if p["note"]:
+                bits.append(latex_escape(p["note"]))
+            apparatus.append("$^{\\dagger}$ " + "; ".join(bits) + ".")
+        mod_str = "--" if p["mod"] is None else _latex_sexagesimal(p["mod"], places=entry_places, signed=False)
+        res_str = "--" if p["res"] is None else _latex_sexagesimal(p["res"], places=entry_places, signed=True)
+        d1_str = "--" if p["d1"] is None else _latex_sexagesimal(p["d1"], places=entry_places, signed=True)
+        d2_str = "--" if p["d2"] is None else _latex_sexagesimal(p["d2"], places=entry_places, signed=True)
+        body_lines.append(" & ".join([arg_str, ms_str, mod_str, res_str, d1_str, d2_str]))
+
+    if notes:
+        for n in notes:
+            apparatus.append(latex_escape(n))
+
+    header = (
+        f"{latex_escape(arg_label)} & Manuscript & {latex_escape(model_label)} "
+        "& $\\Delta$ & $\\Delta^{1}$ & $\\Delta^{2}$"
+    )
+    out = [
+        "\\begin{table}[htbp]",
+        "\\centering",
+        f"\\caption{{{latex_escape(caption)}}}",
+        f"\\label{{{label}}}",
+        "\\begin{tabular}{rrrrrr}",
+        "\\toprule",
+        header + " \\\\",
+        "\\midrule",
+    ]
+    out += [r + " \\\\" for r in body_lines]
+    out += ["\\bottomrule", "\\end{tabular}"]
+    if apparatus:
+        out.append("\\par\\smallskip")
+        out.append("\\begin{minipage}{0.92\\linewidth}\\footnotesize")
+        out += [n + "\\par" for n in apparatus]
+        out.append("\\end{minipage}")
+    out.append("\\end{table}")
+    return "\n".join(out) + "\n"
+
+
 def latex_is_balanced(tex: str) -> bool:
     """True when unescaped braces balance, inline ``$`` pair up, and environments nest correctly."""
     import re
@@ -310,9 +463,15 @@ def latex_is_balanced(tex: str) -> bool:
 def _as_decimal(v: Any) -> float:
     if isinstance(v, str):
         return parse_sexagesimal(v)
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+    if isinstance(v, bool):
         raise ValueError(f"Table value must be a finite number or sexagesimal string, got {v!r}")
-    return float(v)
+    try:
+        fv = float(v)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Table value must be a finite number or sexagesimal string, got {v!r}") from exc
+    if not math.isfinite(fv):
+        raise ValueError(f"Table value must be a finite number or sexagesimal string, got {v!r}")
+    return fv
 
 
 def export_dishas_table_json(
@@ -449,6 +608,7 @@ __all__ = [
     "DISHAS_FORMAT",
     "export_corpus_csv",
     "export_dishas_table_json",
+    "export_latex_critical_table",
     "export_latex_directions_table",
     "export_latex_horoscope_table",
     "export_latex_houses_table",

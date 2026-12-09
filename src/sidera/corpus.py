@@ -35,12 +35,13 @@ DATA_DIR: Path = Path(__file__).resolve().parent / "data"
 CORPUS_PATH: Path = DATA_DIR / "horoscope_corpus_v1.json"
 SCHEMA_PATH: Path = DATA_DIR / "horoscope_record.schema.json"
 
-TRADITIONS: tuple[str, ...] = ("hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin")
-CATEGORIES: tuple[str, ...] = ("nativity", "mundane_ingress", "conjunction", "foundation", "ephemeris_reference")
+TRADITIONS: tuple[str, ...] = ("babylonian", "hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin")
+CATEGORIES: tuple[str, ...] = ("nativity", "mundane_ingress", "conjunction", "foundation", "ephemeris_reference", "decumbiture")
 PLANET_KEYS: tuple[str, ...] = ("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "AscendingNode")
 ATTESTED_BASES: frozenset[str] = frozenset({"printed_transcription", "published_transcription"})
 DATED_PRECISIONS: frozenset[str] = frozenset({"minute", "hour", "day"})
 MIN_CORPUS_SIZE: int = 25
+MIN_EPHEMERIS_BODIES: int = 3
 
 # ---------------------------------------------------------------------------
 # Pure-Python JSON Schema (Draft 2020-12 subset) validator
@@ -437,6 +438,12 @@ class RecordVerification:
     angle_residuals_deg: dict[str, float]
     paleography: tuple[PaleographicCheck, ...]
     notes: tuple[str, ...]
+    ephemeris_status: str = "skipped: fewer than 3 dated planets"
+    ephemeris_report: Any = None       # EphemerisClassificationReport | None
+    ephemeris_best_match: Optional[str] = None
+    ephemeris_rms_deg: Optional[float] = None
+    ephemeris_confidence: Optional[str] = None
+    ephemeris_rankings: tuple[dict[str, Any], ...] = ()
 
     @property
     def paleography_ok(self) -> bool:
@@ -462,6 +469,11 @@ class RecordVerification:
                     for row in a.planets if row.paleographic_fixes
                 },
             },
+            "ephemeris_status": self.ephemeris_status,
+            "ephemeris_best_match": self.ephemeris_best_match,
+            "ephemeris_rms_deg": None if self.ephemeris_rms_deg is None else round(self.ephemeris_rms_deg, 4),
+            "ephemeris_confidence": self.ephemeris_confidence,
+            "ephemeris_rankings": [dict(r) for r in self.ephemeris_rankings],
             "latitude_status": self.latitude_status,
             "asc_mc_latitude_deg": None if self.asc_mc_latitude_deg is None else round(self.asc_mc_latitude_deg, 4),
             "latitude_residual_deg": None if self.latitude_residual_deg is None else round(self.latitude_residual_deg, 4),
@@ -503,18 +515,44 @@ class CorpusVerificationReport:
     def summary(self) -> dict[str, Any]:
         def count(attr: str, val: str) -> int:
             return sum(1 for r in self.results if getattr(r, attr) == val)
+        ephem_counts: dict[str, int] = {}
+        house_counts: dict[str, int] = {}
+        for r in self.results:
+            if r.ephemeris_best_match is not None:
+                ephem_counts[r.ephemeris_best_match] = ephem_counts.get(r.ephemeris_best_match, 0) + 1
+            if r.house_report is not None:
+                sys_name = r.house_report.best_match.system.value
+                house_counts[sys_name] = house_counts.get(sys_name, 0) + 1
         return {
             "n_records": self.n_records,
             "schema_ok": sum(r.schema_ok for r in self.results),
             "astronomically_audited": count("astronomical_status", "audited"),
+            "ephemeris_classified": count("ephemeris_status", "classified"),
+            "ephemeris_best_counts": ephem_counts,
             "latitude_solved": count("latitude_status", "solved"),
             "house_systems_ranked": count("house_status", "ranked"),
+            "house_best_counts": house_counts,
             "paleography_ok": sum(r.paleography_ok for r in self.results),
             "numerals_checked": sum(len(r.paleography) for r in self.results),
         }
 
     def to_dict(self) -> dict[str, Any]:
         return {"summary": self.summary(), "results": [r.to_dict() for r in self.results]}
+
+
+def _cuneiform_encode(deg: int) -> str:
+    """Encode sexagesimal integer 0..59 in Babylonian wedge notation (10=𒌋, 1=𒁹)."""
+    if deg == 0:
+        return "0"
+    return "𒌋" * (deg // 10) + "𒁹" * (deg % 10)
+
+
+def _cuneiform_decode(glyph: str) -> int:
+    if glyph == "0":
+        return 0
+    if any(ch not in ("𒌋", "𒁹") for ch in glyph):
+        raise ValueError(f"Unrecognized cuneiform sexagesimal glyph: {glyph!r}")
+    return 10 * glyph.count("𒌋") + glyph.count("𒁹")
 
 
 def _paleographic_checks(rec: HoroscopeRecord) -> tuple[PaleographicCheck, ...]:
@@ -536,6 +574,12 @@ def _paleographic_checks(rec: HoroscopeRecord) -> tuple[PaleographicCheck, ...]:
         deg = int(math.floor(in_sign + 1e-9)) % 30
         minutes = int(round((in_sign - math.floor(in_sign + 1e-9)) * 60.0)) % 60
         script = rec.numeral_script
+        if script == "cuneiform":
+            glyph = _cuneiform_encode(deg)
+            ok = _cuneiform_decode(glyph) == deg
+            cands = tuple(sorted({c for c in (deg - 10, deg - 1, deg + 1, deg + 10) if 1 <= c <= 29 and c != deg})) if deg else ()
+            out.append(PaleographicCheck(where, deg, minutes, glyph, ok, cands))
+            continue
         glyph = encode_numeral(deg, script) if deg else "0"
         if deg == 0:
             ok = True  # zero degrees: written as a blank/omicron/'0' sign, not a numeral to round-trip
@@ -547,7 +591,7 @@ def _paleographic_checks(rec: HoroscopeRecord) -> tuple[PaleographicCheck, ...]:
             ok = bool(glyph) and to_abjad(deg)[0] == glyph
         cands = tuple(sorted({s.candidate for s in paleographic_neighbors(deg, script=script, max_val=29)})) if deg else ()
         out.append(PaleographicCheck(where, deg, minutes, glyph, ok, cands))
-    return out
+    return tuple(out)
 
 
 def verify_record(rec: HoroscopeRecord, outlier_threshold_deg: float = 3.0) -> RecordVerification:
@@ -576,13 +620,53 @@ def verify_record(rec: HoroscopeRecord, outlier_threshold_deg: float = 3.0) -> R
     else:
         asc = rec.asc.lon_deg if rec.asc and rec.asc.attested else None
         mc = rec.mc.lon_deg if rec.mc and rec.mc.attested else None
+        if rec.numeral_script == "cuneiform":
+            audit_script = "greek"
+            audit_thresh = 180.0
+            notes.append("cuneiform numeral script: Greek/Latin/Arabic slip scanner bypassed; wedge round-trip verified in paleography")
+        else:
+            audit_script = rec.numeral_script
+            audit_thresh = outlier_threshold_deg
         audit = audit_horoscope(
             label=rec.title, jd_ut=rec.julian_day_ut, text_planets=planets, asc=asc, mc=mc,
-            script=rec.numeral_script, obliquity_deg=eps, outlier_threshold_deg=outlier_threshold_deg,
+            script=audit_script, obliquity_deg=eps, outlier_threshold_deg=audit_thresh,
         )
         astro = "audited"
         if rec.positions_status == "modern_reference":
             notes.append("modern_reference positions: residuals measure the ephemeris, not a historical text")
+
+    # 1b. automated 8-engine ephemeris-tradition forensics (>= 3 dated planetary longitudes)
+    ephem_status: str = f"skipped: fewer than {MIN_EPHEMERIS_BODIES} dated planets"
+    ephem_report: Any = None
+    ephem_best: Optional[str] = None
+    ephem_rms: Optional[float] = None
+    ephem_conf: Optional[str] = None
+    ephem_rankings: tuple[dict[str, Any], ...] = ()
+    if audit is None:
+        ephem_status = f"skipped: {astro}"
+    elif len(planets) < MIN_EPHEMERIS_BODIES:
+        ephem_status = f"skipped: fewer than {MIN_EPHEMERIS_BODIES} dated planets ({len(planets)})"
+    else:
+        from .historical_ephem import classify_ephemeris_tradition
+
+        ephem_report = classify_ephemeris_tradition(rec.julian_day_ut, planets)
+        ephem_status = "classified"
+        ephem_best = ephem_report.best_engine
+        ephem_rms = ephem_report.best_rms_deg
+        ephem_conf = ephem_report.confidence
+        ephem_rankings = tuple(
+            {
+                "engine": s.engine,
+                "label": s.label,
+                "rank": s.rank,
+                "n_bodies": s.n_bodies,
+                "rms_deg": round(s.rms_deg, 4),
+                "median_abs_deg": round(s.median_abs_deg, 4),
+                "max_abs_deg": round(s.max_abs_deg, 4),
+                "mean_bias_deg": round(s.mean_bias_deg, 4),
+            }
+            for s in ephem_report.rankings
+        )
 
     # 2. (ASC, MC) latitude inversion
     lat_status, lat_sol, lat_res = "skipped: needs ASC and MC", None, None
@@ -632,20 +716,102 @@ def verify_record(rec: HoroscopeRecord, outlier_threshold_deg: float = 3.0) -> R
         angle_residuals_deg=angle_residuals,
         paleography=_paleographic_checks(rec),
         notes=tuple(notes),
+        ephemeris_status=ephem_status,
+        ephemeris_report=ephem_report,
+        ephemeris_best_match=ephem_best,
+        ephemeris_rms_deg=ephem_rms,
+        ephemeris_confidence=ephem_conf,
+        ephemeris_rankings=ephem_rankings,
     )
 
 
 def verify_corpus_all(
     records: Optional[Sequence[HoroscopeRecord]] = None, outlier_threshold_deg: float = 3.0
 ) -> CorpusVerificationReport:
-    """Verify every corpus chart (astronomy, angles/houses, paleography); ranks nothing away."""
+    """Verify every corpus chart (astronomy, 8-engine ephemeris forensics, angles/houses, paleography)."""
     pool = tuple(records) if records is not None else load_corpus()
     return CorpusVerificationReport(tuple(verify_record(r, outlier_threshold_deg) for r in pool))
+
+
+def export_browser_corpus_js(
+    records: Optional[Sequence[HoroscopeRecord]] = None,
+    verification: Optional[CorpusVerificationReport] = None,
+    var_name: str = "SIDERA_CORPUS_V1",
+) -> str:
+    """Export the corpus and precomputed forensic verification as a classic ``file://``-safe JS bundle.
+
+    Emits a single top-level ``const <var_name> = [...];`` declaration with zero module syntax,
+    zero external URLs, and strict finite JSON (``allow_nan=False``), ready for inclusion via
+    ``<script src="js/sidera-corpus.js"></script>``.
+    """
+    if not re.match(r"^[A-Za-z_$][A-Za-z0-9_$]*$", var_name):
+        raise ValueError(f"Invalid JS identifier for var_name: {var_name!r}")
+    pool = tuple(records) if records is not None else load_corpus()
+    ver = verification if verification is not None else verify_corpus_all(pool)
+    ver_map = {r.chart_id: r for r in ver.results}
+
+    bundle: list[dict[str, Any]] = []
+    for rec in pool:
+        v = ver_map.get(rec.id)
+        raw = rec.to_dict()
+        entry: dict[str, Any] = {
+            "id": rec.id,
+            "title": rec.title,
+            "tradition": rec.tradition,
+            "category": rec.category,
+            "julian_day_ut": rec.julian_day_ut,
+            "date_precision": rec.date_precision,
+            "date_display": rec.date_display,
+            "calendar": rec.calendar,
+            "place": raw["place"],
+            "numeral_script": rec.numeral_script,
+            "zodiac_frame": rec.zodiac_frame,
+            "obliquity_deg": rec.obliquity_deg,
+            "ramc_deg": rec.ramc_deg,
+            "positions_status": rec.positions_status,
+            "angles": raw["angles"],
+            "house_cusps": raw.get("house_cusps", {}),
+            "planets": raw["planets"],
+            "primary_source": raw["primary_source"],
+            "philological_note": rec.philological_note,
+        }
+        if v is not None:
+            vd = v.to_dict()
+            entry["verification"] = {
+                "schema_ok": vd["schema_ok"],
+                "paleography_ok": vd["paleography_ok"],
+                "astronomical_status": vd["astronomical_status"],
+                "audit": None if vd["audit"] is None else {
+                    "median_shift_deg": vd["audit"]["median_shift_deg"],
+                    "rms_vs_sky_deg": vd["audit"]["rms_vs_sky_deg"],
+                    "rms_vs_almagest_deg": vd["audit"]["rms_vs_almagest_deg"],
+                    "best_historical_frame": vd["audit"]["best_historical_frame"],
+                },
+                "latitude_status": vd["latitude_status"],
+                "asc_mc_latitude_deg": vd["asc_mc_latitude_deg"],
+                "house_status": vd["house_status"],
+                "house_best": vd["house_best"],
+                "ephemeris_status": vd["ephemeris_status"],
+                "ephemeris_best_match": vd["ephemeris_best_match"],
+                "ephemeris_rms_deg": vd["ephemeris_rms_deg"],
+                "ephemeris_confidence": vd["ephemeris_confidence"],
+                "ephemeris_rankings": vd["ephemeris_rankings"],
+            }
+        bundle.append(entry)
+
+    payload_js = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    header = (
+        "/* Auto-generated by sidera.corpus.export_browser_corpus_js().\n"
+        f" * {len(bundle)} schema-validated historical charts with precomputed forensic audits.\n"
+        " */\n"
+    )
+    return f"{header}const {var_name} = {payload_js};\n"
 
 
 __all__ = [
     "CATEGORIES",
     "CORPUS_PATH",
+    "MIN_EPHEMERIS_BODIES",
     "SCHEMA_PATH",
     "TRADITIONS",
     "CorpusValidationReport",
@@ -654,6 +820,7 @@ __all__ = [
     "PaleographicCheck",
     "Position",
     "RecordVerification",
+    "export_browser_corpus_js",
     "filter_corpus",
     "get_corpus_record",
     "load_corpus",

@@ -116,7 +116,8 @@ def test_alfonsine_precession_at_epoch():
     assert p.total_deg == pytest.approx(17.25, abs=0.1)
     sun_apogee = alfonsine_positions(JD_UT_ALFONSO_EPOCH)["Sun"].apogee_deg
     assert sun_apogee == pytest.approx(sexagesimal(88, 40), abs=0.1)
-    assert "RECONSTRUCTION" in ALFONSINE_PROVENANCE["planet_and_moon_radices"]
+    assert "Ratdolt 1483" in ALFONSINE_PROVENANCE["planet_and_moon_radices"]
+    assert "68" in ALFONSINE_PROVENANCE["planet_and_moon_radices"]
 
 
 def _residuals(jd, model):
@@ -128,9 +129,14 @@ def _residuals(jd, model):
 
 def test_alfonsine_1252_epoch():
     res = _residuals(julday(1252, 6, 1, 12.0), alfonsine_positions)
-    for b in ("Sun", "Moon", "AscendingNode"):
+    for b in ("Sun", "AscendingNode"):
         assert abs(res[b]) < 0.3, (b, res[b])
+    assert abs(res["Moon"]) < 0.6, res["Moon"]
     assert max(abs(v) for v in res.values()) < 2.0
+    # Legacy reconstructed_1252 fallback remains available for comparison
+    res_rec = _residuals(julday(1252, 6, 1, 12.0), lambda j: alfonsine_positions(j, radix_mode="reconstructed_1252"))
+    for b in ("Sun", "Moon", "AscendingNode"):
+        assert abs(res_rec[b]) < 0.3, (b, res_rec[b])
 
 
 def test_alfonsine_1436():

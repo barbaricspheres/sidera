@@ -195,7 +195,7 @@ function runAbjad(overrideVal) {
     document.querySelectorAll(".abjad-cell").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.v,10) === val));
     const rows = nbs.map(n => `<tr><td class="mono">${n.cand}</td><td class="ar">${escHtml(n.candAr)}</td><td><span class="badge ${badgeClass(n.cls)}">${escHtml(n.cls)}</span></td><td>${escHtml(n.reason)}</td></tr>`).join("");
     out.innerHTML = `
-      <div class="callout ok"><strong>${val}</strong> = <span class="ar" style="font-size:24px;">${escHtml(ar)}</span> <code>(${escHtml(tr)})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
+      <div class="callout ok"><strong>${val}</strong> = <span class="ar ar-lg">${escHtml(ar)}</span> <code>(${escHtml(tr)})</code> · ${nbs.length} attested single-step neighbor(s) in 0–${maxVal}.</div>
       <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Abjad</th><th>Class</th><th>Paleographic Basis</th></tr></thead><tbody>${rows || '<tr><td colspan="4">None in selected range.</td></tr>'}</tbody></table></div>` +
       footnoteHtml(`${FOOTNOTE_TAG}, Arabic abjad scribal-slip table: the numeral ${val} (${tr}) in a 0–${maxVal} field has ${nbs.length} attested single-step neighbour${nbs.length === 1 ? "" : "s"}${nbs.length ? ` (${nbs.slice(0, 6).map(n => `${n.cand} [${n.cls}]`).join(", ")}${nbs.length > 6 ? ", …" : ""})` : ""}; classes follow rasm (shared undotted skeleton), cursive table-hand and tens or verbal shifts.`);
   } catch (e) {
@@ -222,7 +222,7 @@ function renderConjTable() {
   if (mode === "disagree") rows = dis;
   else if (mode === "shifts") rows = CONJ_DATA.filter(r => r.isShiftM || !r.same);
   else if (mode === "modern") rows = CONJ_DATA.filter(r => r.calM.year >= 1780 && r.calM.year <= 2060);
-  const tr = rows.map(r => `<tr style="${!r.same?'background:var(--accent-soft);':''}">
+  const tr = rows.map(r => `<tr${!r.same ? ' class="row-highlight"' : ''}>
     <td class="mono">#${r.k}</td>
     <td class="mono">${r.calLin.str}</td>
     <td class="mono">${fmtLon(r.lonLin)}</td>
@@ -435,7 +435,7 @@ function runPalExplorer() {
     const v = parseStrictInt(document.getElementById("pal-val").value, "Numeral value", 0, mx);
     const nbs = sc === "greek" ? greekNeighborsJS(v, mx) : latinNeighborsJS(v, mx);
     const g = sc === "greek" ? greekEncode(v) : romanEncode(v);
-    let html = `<div class="callout ok"><strong>${v}</strong> (${escHtml(sc)}) = <strong style="font-size:16px;">${escHtml(g)}</strong> · ${nbs.length} attested scribal neighbors in 0–${mx}</div>`;
+    let html = `<div class="callout ok"><strong>${v}</strong> (${escHtml(sc)}) = <strong class="pal-lg">${escHtml(g)}</strong> · ${nbs.length} attested scribal neighbors in 0–${mx}</div>`;
     html += `<div class="table-wrap"><table><thead><tr><th>Class</th><th>Candidate</th><th>Glyph</th><th>Mechanism</th></tr></thead><tbody>`;
     if (nbs.length) {
       for (const n of nbs) {
@@ -457,14 +457,14 @@ function latLabel(lat) {
   return Number.isFinite(lat) ? `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}` : "n/a";
 }
 
-const FOOTNOTE_TAG = "Sidera v1.0-rc1 (offline browser workbench)";
+const FOOTNOTE_TAG = "Sidera v1.3.0 (offline browser workbench)";
 
-function footnoteHtml(text) {
+function footnoteHtml(text, extraActions = "", latexAttr = "") {
   return `<div class="footnote-box"><div class="footnote-label">Scholarly footnote</div>` +
     `<div class="footnote-text">${escHtml(text)}</div>` +
     `<div class="footnote-actions"><button type="button" class="btn ghost" data-copy-footnote>Copy Footnote</button>` +
-    `<button type="button" class="btn ghost" data-copy-latex title="Copy the result tables as LaTeX (booktabs) together with the scholarly footnote">Copy LaTeX</button>` +
-    `<span class="copy-feedback" role="status" aria-live="polite"></span></div></div>`;
+    `<button type="button" class="btn ghost" data-copy-latex${latexAttr} title="Copy the result tables as LaTeX (booktabs) together with the scholarly footnote">Copy LaTeX</button>` +
+    `${extraActions}<span class="copy-feedback" role="status" aria-live="polite"></span></div></div>`;
 }
 
 function matchHousePreset(ramc, lat, eps, system) {
@@ -523,7 +523,7 @@ function runHousesCompute() {
     for (const sys of HOUSE_SYSTEMS_JS) {
       try {
         const h2 = computeHousesJS(ramc, lat, eps, sys);
-        compareRows += `<tr${sys === system ? ' style="background:var(--accent-soft);"' : ""}><td>${escHtml(HOUSE_SYSTEM_LABELS_JS[sys])}</td>${[10, 11, 12, 1, 2, 3].map(h => `<td class="mono">${escHtml(fmtLon(h2.cusps[h - 1]))}</td>`).join("")}</tr>`;
+        compareRows += `<tr${sys === system ? ' class="row-highlight"' : ""}><td>${escHtml(HOUSE_SYSTEM_LABELS_JS[sys])}</td>${[10, 11, 12, 1, 2, 3].map(h => `<td class="mono">${escHtml(fmtLon(h2.cusps[h - 1]))}</td>`).join("")}</tr>`;
       } catch (e) {
         compareRows += `<tr><td>${escHtml(HOUSE_SYSTEM_LABELS_JS[sys])}</td><td colspan="6">Not defined at this latitude.</td></tr>`;
       }
@@ -711,6 +711,80 @@ function renderZijGlossary() {
   el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Byzantine Greek</th><th>Arabic / Persian</th><th>Meaning</th></tr></thead><tbody>` +
     BYZANTINE_PERSIAN_GLOSSARY_JS.map(g => `<tr><td>${escHtml(g.greek)}</td><td class="mono">${escHtml(g.arabic_persian)}</td><td>${escHtml(g.meaning)}</td></tr>`).join("") +
     `</tbody></table></div>`;
+}
+
+/* --- v1.1 MANUSCRIPT TABLE FORENSICS LAB HANDLERS --- */
+let LAST_FORENSICS_REPORT = null;
+let LAST_FORENSICS_LATEX = "";
+let LAST_FORENSICS_DISHAS = "";
+let ACTIVE_FORENSICS_PRESET = "almagest_declination";
+
+function loadForensicsPreset(key) {
+  const p = FORENSICS_PRESETS_JS[key];
+  if (!p) return;
+  ACTIVE_FORENSICS_PRESET = key;
+  document.getElementById("zij-for-input").value = p.text;
+  document.getElementById("zij-for-mode").value = p.mode;
+  document.getElementById("zij-for-quantum").value = p.quantum;
+  document.getElementById("zij-for-thresh").value = "2";
+  runZijForensics();
+}
+
+function runZijForensics() {
+  const out = document.getElementById("zij-for-out");
+  try {
+    const rawText = document.getElementById("zij-for-input").value;
+    const entries = parseForensicsTableJS(rawText);
+    const mode = document.getElementById("zij-for-mode").value || "auto";
+    const quantum = parseStrictFloat(document.getElementById("zij-for-quantum").value, "Quantum", 0, 60, false, true);
+    const thresh = parseStrictFloat(document.getElementById("zij-for-thresh").value, "Outlier cutoff", 0, 180, false, true);
+    const preset = ACTIVE_FORENSICS_PRESET && FORENSICS_PRESETS_JS[ACTIVE_FORENSICS_PRESET] && FORENSICS_PRESETS_JS[ACTIVE_FORENSICS_PRESET].text.trim() === String(rawText ?? "").trim()
+      ? FORENSICS_PRESETS_JS[ACTIVE_FORENSICS_PRESET] : null;
+    const title = preset ? preset.label : "Manuscript Table Forensics";
+    const rep = analyzeTableForensicsJS(entries, { mode, quantumArcmin: quantum, outlierThresholdArcmin: thresh, title });
+    LAST_FORENSICS_REPORT = rep;
+    LAST_FORENSICS_LATEX = forensicsLatexJS(rep, { title });
+    LAST_FORENSICS_DISHAS = exportDishasTableJsonJS(rep, {
+      title,
+      argName: preset ? preset.argName : undefined,
+      entryName: preset ? preset.entryName : undefined,
+    });
+
+    const plotHtml = tableResidualsBoxHtml(rep, {
+      title: `${rep.modelLabel} — Residuals (′)`,
+      caption: `Top: model residuals (dashed lines at ±${fnum(thresh, 1)}′; circled rubric points mark † scribal outliers). Bottom: centered second finite differences Δ² showing the (+e, −2e, +e) signature.`,
+    });
+    const rowsHtml = rep.rows.map(r => {
+      const argStr = Math.abs(r.argument - Math.round(r.argument)) < 1e-9 ? String(Math.round(r.argument)) : fnum(r.argument, 2);
+      const d1Str = r.d1 === null ? "—" : `${formatSexagJS(r.d1, 2)} (${fsgn(r.d1Arcmin, 1)}′)`;
+      const d2Str = r.d2 === null ? "—" : `${formatSexagJS(r.d2, 2)} (${fsgn(r.d2Arcmin, 1)}′)`;
+      const flagHtml = r.isOutlier ? `<span class="badge rasm">† outlier</span> ${classBadgeHtml(r.cls)}` : classBadgeHtml(r.cls);
+      return `<tr${r.isOutlier ? ' class="row-outlier"' : ""}>` +
+        `<td class="mono">${escHtml(argStr)}</td>` +
+        `<td class="mono">${escHtml(formatSexagJS(r.text, 2))}${r.isOutlier ? " †" : ""}</td>` +
+        `<td class="mono">${escHtml(formatSexagJS(r.model, 2))}</td>` +
+        `<td class="mono">${fsgn(r.residualArcmin, 2)}′</td>` +
+        `<td class="mono">${escHtml(d1Str)}</td>` +
+        `<td class="mono">${escHtml(d2Str)}</td>` +
+        `<td>${flagHtml}</td></tr>`;
+    }).join("");
+    const outSummary = rep.outlierCount
+      ? `Flagged ${rep.outlierCount} scribal outlier${rep.outlierCount === 1 ? "" : "s"} (†): ${rep.outliers.map(o => `arg ${Math.abs(o.argument - Math.round(o.argument)) < 1e-9 ? Math.round(o.argument) : fnum(o.argument, 2)} (${fsgn(o.residualArcmin, 2)}′)`).join("; ")}.`
+      : `No scribal outliers exceed ±${fnum(thresh, 1)}′.`;
+    const fn = `${FOOTNOTE_TAG}, manuscript table forensics (${rep.modelLabel}): ${rep.nEntries} entries at ${fnum(quantum, 2)}′ quantum; ${rep.summaryLine}; ${rep.lnecExact} of ${rep.nEntries} reproduced, RMS ${fnum(rep.rmsArcmin, 2)}′; ${outSummary}`;
+    const noteBanner = preset ? `<p class="note">${escHtml(preset.note)}</p>` : "";
+    const dishasBtn = `<button type="button" class="btn ghost" data-copy-dishas title="Copy table and forensic metadata in DISHAS-style JSON (sidera-dishas-table v1.0)">Copy DISHAS JSON</button>`;
+    out.innerHTML = `<div class="callout ok"><strong>${escHtml(rep.modelLabel)}:</strong> <code>${escHtml(rep.summaryLine)}</code><br>` +
+      `<strong>Reproduced:</strong> ${rep.lnecExact}/${rep.nEntries} · <strong>RMS:</strong> <code>${fnum(rep.rmsArcmin, 2)}′</code> · <strong>Outliers (&gt; ${fnum(thresh, 1)}′):</strong> <code>${rep.outlierCount}</code> (${escHtml(countsLine(rep.counts))})</div>` +
+      noteBanner + plotHtml +
+      `<div class="table-wrap"><table><thead><tr><th>Arg.</th><th>Manuscript</th><th>Model</th><th>Residual</th><th>Δ¹ (first diff.)</th><th>Δ² (second diff.)</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>` +
+      footnoteHtml(fn, dishasBtn, ' data-forensics-latex="1"');
+  } catch (e) {
+    LAST_FORENSICS_REPORT = null;
+    LAST_FORENSICS_LATEX = "";
+    LAST_FORENSICS_DISHAS = "";
+    out.innerHTML = errorHtml(e);
+  }
 }
 
 function parseSignedAngleOrDms(raw, label) {
@@ -1261,8 +1335,906 @@ function loadCtPreset(key) {
   runCtHours();
 }
 
+/* --- v1.1 TAB 11: DE SPHAERA, NOTEWORTHY CITIES & BABYLONIAN ZODIAC --- */
+function populateCitySelects() {
+  const opts = NOTEWORTHY_CITIES_JS.map(c =>
+    `<option value="${escHtml(c.name)}">${escHtml(c.name)} (${escHtml(c.historical_name)} · ${escHtml(c.tradition.replace(/_/g, " "))})</option>`
+  ).join("");
+  [["sph-city-a", "Alexandria"], ["sph-city-b", "Babylon"]].forEach(([id, def]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const keep = el.value;
+    el.innerHTML = opts;
+    el.value = keep || def;
+  });
+}
+
+function runSphClime() {
+  const out = document.getElementById("sph-clime-out");
+  try {
+    const eps = parseAngleLoose(document.getElementById("sph-eps").value, "Obliquity ε");
+    if (!(eps > 0 && eps < 45)) throw new Error(`Obliquity ε must lie in (0, 45), got ${eps}.`);
+    const hrsRaw = String(document.getElementById("sph-hours").value ?? "").trim();
+    let lat;
+    if (hrsRaw !== "") {
+      const hrs = parseStrictFloat(hrsRaw, "Longest day (h)", 12, 24);
+      lat = latFromMaxDaylightJS(hrs, eps);
+    } else {
+      lat = parseStrictFloat(document.getElementById("sph-lat").value, "Latitude φ", -90, 90);
+    }
+    const alt = parseStrictFloat(document.getElementById("sph-alt").value, "Altitude h", 0, 90);
+    const gnom = parseStrictFloat(document.getElementById("sph-gnomon").value, "Gnomon parts", 0.1, 1000);
+    const maxH = maxDaylightHoursJS(lat, eps), minH = minDaylightHoursJS(lat, eps);
+    const cls = classifyClimeJS(lat, eps);
+    const gn = gnomonShadowsJS(alt, gnom);
+    const sol = solstitialEquinoctialShadowsJS(lat, eps, gnom);
+    const bands = computeSacroboscoClimesJS(eps);
+    const fmtSh = v => v === null ? "∞" : `${fnum(v, 2)} (${formatSexagJS(v, 1)})`;
+    const rows = bands.map(b => `<tr${cls.clime_number === b.number ? ' class="row-current"' : ""}>` +
+      `<td class="mono">${escHtml(b.roman)}</td><td><strong>${escHtml(b.name)}</strong> (${escHtml(b.landmark)})</td>` +
+      `<td class="mono">${fnum(b.mid_hours, 1)} h (${fnum(b.south_hours, 2)}–${fnum(b.north_hours, 2)})</td>` +
+      `<td class="mono">${fnum(b.south_lat_deg, 2)}° – ${fnum(b.north_lat_deg, 2)}°</td>` +
+      `<td class="mono">${fnum(b.mid_lat_deg, 2)}° N</td><td class="mono">${fnum(b.width_deg, 2)}° (${fnum(b.width_alfraganus_miles, 0)} mi)</td></tr>`).join("");
+    const climeLabel = cls.clime ? `Clime ${cls.clime.roman} — ${cls.clime_name}` : cls.zone.replace(/_/g, " ");
+    const fn = `${FOOTNOTE_TAG}, De sphaera climata & gnomon shadows: φ = ${latLabel(lat)}, ε = ${fnum(eps, 4)}° (${formatSexagJS(eps, 2)}); longest day ${fnum(maxH, 3)} h (${_sphFormatHmJS(maxH)}), shortest ${fnum(minH, 3)} h; Sacrobosco zone ${climeLabel}; gnomon (${gnom} parts) at h = ${fnum(alt, 1)}° gives umbra recta ${gn.umbra_recta === null ? "infinite" : fnum(gn.umbra_recta, 3)}, umbra versa ${gn.umbra_versa === null ? "infinite" : fnum(gn.umbra_versa, 3)}; noon shadows (summer / equinox / winter): ${fmtSh(sol.summer_solstice_shadow)} / ${fmtSh(sol.equinox_shadow)} / ${fmtSh(sol.winter_solstice_shadow)}.`;
+    out.innerHTML = `<div class="callout ok"><strong>φ = ${latLabel(lat)}</strong>${hrsRaw !== "" ? ` (inverted from ${escHtml(hrsRaw)} h)` : ""} · <strong>Longest / Shortest Day:</strong> <code>${_sphFormatHmJS(maxH)}</code> / <code>${_sphFormatHmJS(minH)}</code> · <strong>Sacrobosco:</strong> <code>${escHtml(climeLabel)}</code><br>` +
+      `<strong>Gnomon (${gnom}p at h = ${fnum(alt, 1)}°):</strong> <em>umbra recta</em> <code>${fmtSh(gn.umbra_recta)}</code> · <em>umbra versa</em> <code>${fmtSh(gn.umbra_versa)}</code> · <strong>Noon shadows (${escHtml(sol.shadow_zone)}):</strong> SS <code>${fmtSh(sol.summer_solstice_shadow)}</code> (${escHtml(sol.summer_solstice_shadow_dir)}), Eq <code>${fmtSh(sol.equinox_shadow)}</code>, WS <code>${fmtSh(sol.winter_solstice_shadow)}</code></div>` +
+      `<h3>Sacrobosco's Seven <em>Climata</em> (<em>De sphaera</em> Ch. 3, ε = ${escHtml(formatSexagJS(eps, 2))})</h3>` +
+      `<div class="table-wrap"><table><thead><tr><th>Clime</th><th>Name &amp; Landmark</th><th>Daylight Band</th><th>Latitude Span</th><th>Midpoint</th><th>Width (al-Farghānī mi)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runSphParallels() {
+  const out = document.getElementById("sph-parallels-out");
+  try {
+    const eps = parseAngleLoose(document.getElementById("sph-eps").value, "Obliquity ε");
+    if (!(eps > 0 && eps < 45)) throw new Error(`Obliquity ε must lie in (0, 45), got ${eps}.`);
+    const pars = ptolemyAlmagestParallelsJS(eps);
+    const fmtS = v => v === null ? "—" : fnum(v, 2);
+    const rows = pars.map(p => `<tr><td class="mono">${p.index}</td><td>${escHtml(p.name)}</td><td class="mono">${escHtml(p.daylight_hm)}</td>` +
+      `<td class="mono">${fnum(p.latitude_deg, 3)}°</td><td class="mono">${fnum(p.almagest_latitude_deg, 2)}°</td><td>${escHtml(p.shadow_zone)}</td>` +
+      `<td class="mono">${fmtS(p.summer_solstice_shadow_60)} / ${fmtS(p.equinox_shadow_60)} / ${fmtS(p.winter_solstice_shadow_60)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Ptolemy's Almagest II.6 sequence of ${pars.length} parallels at ε = ${formatSexagJS(eps, 2)} (${fnum(eps, 4)}°): Equator (12h00m) through Arctic Circle (24h00m, ${fnum(pars[32].latitude_deg, 3)}°) and six polar-day parallels to the North Pole, with 60-part gnomon noon shadow lengths.`;
+    out.innerHTML = `<h3>Ptolemy's 39 <em>Almagest</em> II.6 Parallels (60p Gnomon Shadows)</h3>` +
+      `<div class="table-wrap"><table><thead><tr><th>#</th><th>Parallel</th><th>Max Day</th><th>Exact φ</th><th><em>Almagest</em> φ</th><th>Zone</th><th>60p Shadows (SS / Eq / WS)</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runSphCity() {
+  const out = document.getElementById("sph-city-out");
+  try {
+    const aName = document.getElementById("sph-city-a").value;
+    const bName = document.getElementById("sph-city-b").value;
+    const mode = document.getElementById("sph-city-mode").value || "historical";
+    const res = cityMeridianOffsetJS(aName, bName, mode);
+    const altMode = mode === "historical" ? "modern" : "historical";
+    const alt = cityMeridianOffsetJS(aName, bName, altMode);
+    const ca = getCityJS(aName), cb = getCityJS(bName);
+    const fn = `${FOOTNOTE_TAG}, Noteworthy Cities meridian offset (${mode}): ${res.city_a} to ${res.city_b}, Δλ = ${fsgn(res.delta_lon_deg, 3)}° (${res.time_offset_hms} noon shift; ${altMode} Δλ = ${fsgn(alt.delta_lon_deg, 3)}°, ${alt.time_offset_hms}). Sources: ${ca.source_citation}; ${cb.source_citation}.`;
+    out.innerHTML = `<div class="callout ${res.same_prime_meridian ? "ok" : ""}"><strong>${escHtml(res.city_a)} → ${escHtml(res.city_b)} (${escHtml(mode)}):</strong> ` +
+      `Δλ = <code>${fsgn(res.delta_lon_deg, 2)}°</code> · <strong>Noon shift:</strong> <code>${escHtml(res.time_offset_hms)}</code> (${fsgn(res.delta_hours, 3)} h)<br>` +
+      `${escHtml(res.note)} (Contrast ${escHtml(altMode)}: <code>${fsgn(alt.delta_lon_deg, 2)}°</code>, <code>${escHtml(alt.time_offset_hms)}</code>.)</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>City</th><th>Historical Name</th><th>Hist. λ / φ</th><th>Prime Meridian</th><th>Modern λ / φ</th><th>Max Day</th><th>Primary Source</th></tr></thead><tbody>` +
+      [ca, cb].map(c => `<tr><td><strong>${escHtml(c.name)}</strong></td><td>${escHtml(c.historical_name)}</td>` +
+        `<td class="mono">${escHtml(formatSexagJS(c.historical_lon_deg, 1))} / ${escHtml(formatSexagJS(c.historical_lat_deg, 1))}</td>` +
+        `<td class="mono">${escHtml(c.prime_meridian)}</td><td class="mono">${fnum(c.modern_lon_deg, 2)}° / ${fnum(c.modern_lat_deg, 2)}°</td>` +
+        `<td class="mono">${escHtml(c.max_daylight_hm)}</td><td>${escHtml(c.source_citation)}</td></tr>`).join("") +
+      `</tbody></table></div>` + footnoteHtml(fn);
+    const astLatEl = document.getElementById("ast-lat");
+    const astOutEl = document.getElementById("sph-astrolabe-out");
+    if (astLatEl && astOutEl) {
+      const cityLat = mode === "historical" ? ca.historical_lat_deg : ca.modern_lat_deg;
+      if (Number.isFinite(cityLat) && cityLat > 0 && cityLat < 66) {
+        astLatEl.value = String(+cityLat.toFixed(2));
+        runSphAstrolabe(ca.name);
+      }
+    }
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runSphStretch() {
+  const out = document.getElementById("sph-stretch-out");
+  try {
+    const rep = analyzePtolemaicLongitudeStretchJS("Alexandria", false);
+    const rows = rep.residuals.map(r => `<tr${Math.abs(r.residual_deg) >= 3.0 ? ' class="row-outlier"' : ""}><td>${escHtml(r.city)}</td>` +
+      `<td class="mono">${fsgn(r.modern_delta_lon_deg, 2)}°</td><td class="mono">${fsgn(r.ptolemaic_delta_lon_deg, 2)}°</td>` +
+      `<td class="mono">${fsgn(r.predicted_ptolemaic_delta_deg, 2)}°</td><td class="mono">${fsgn(r.residual_deg, 2)}°</td>` +
+      `<td class="mono">${r.local_stretch_ratio === null ? "—" : fnum(r.local_stretch_ratio, 3) + "×"}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Ptolemaic Mediterranean longitude-stretch regression (Halma 1822 Handy Tables, n = ${rep.n_cities} cities anchored at ${rep.anchor}): OLS slope ${fnum(rep.slope, 4)}× (origin-anchored ${fnum(rep.anchored_slope, 4)}×), intercept ${fsgn(rep.intercept_deg, 2)}°, R² = ${fnum(rep.r_squared, 5)}, RMS residual ${fnum(rep.rms_residual_deg, 2)}° (cf. Eratosthenes/Posidonius 700/500 = 1.40×).`;
+    out.innerHTML = `<div class="callout ok"><strong>Ptolemaic Longitude Elongation (n = ${rep.n_cities}, anchor ${escHtml(rep.anchor)}):</strong> ` +
+      `OLS slope <code>${fnum(rep.slope, 4)}×</code> · origin-anchored <code>${fnum(rep.anchored_slope, 4)}×</code> · <strong>R²:</strong> <code>${fnum(rep.r_squared, 5)}</code> · <strong>RMS:</strong> <code>${fnum(rep.rms_residual_deg, 2)}°</code></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>City</th><th>Modern Δλ</th><th>Ptolemy Δλ</th><th>OLS Pred.</th><th>Residual</th><th>Ratio</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runBabSystem() {
+  const out = document.getElementById("bab-sys-out");
+  try {
+    const key = document.getElementById("bab-model").value;
+    const steps = parseStrictInt(document.getElementById("bab-steps").value, "Steps", 1, 60);
+    const rawStart = String(document.getElementById("bab-start").value ?? "").trim();
+    if (key in SYSTEM_A_MODELS_JS) {
+      const m = SYSTEM_A_MODELS_JS[key];
+      const lon0 = /[A-Za-z♈-♓]/.test(rawStart) ? parseLon(rawStart) : parseManuscriptValueJS(rawStart, "Start longitude");
+      const seq = systemASeriesJS(lon0, m.zones, steps);
+      const P = systemAPeriodJS(m.zones);
+      const rows = seq.map((v, i) => {
+        const diff = i === 0 ? "—" : `${fnum(norm360(v - seq[i - 1]), 3)}° (${formatSexagJS(norm360(v - seq[i - 1]), 2)})`;
+        return `<tr><td class="mono">${i}</td><td class="mono"><strong>${escHtml(fmtLon(v))}</strong></td><td class="mono">${escHtml(formatSexagJS(v, 2))}</td><td class="mono">${escHtml(diff)}</td></tr>`;
+      }).join("");
+      const fn = `${FOOTNOTE_TAG}, ${m.name}: start ${fmtLon(lon0)}, ${steps} synodic steps; exact period P = ${m.period_fraction} = ${m.period_sexag} (${fnum(P, 6)}); final position ${fmtLon(seq[seq.length - 1])}.`;
+      out.innerHTML = `<div class="callout ok"><strong>${escHtml(m.name)}</strong> · Period <code>P = ${escHtml(m.period_fraction)} = ${escHtml(m.period_sexag)}</code> (${fnum(P, 5)}) · Mean synodic arc <code>${fnum(360 / P, 3)}°</code></div>` +
+        `<div class="table-wrap"><table><thead><tr><th>Step</th><th>Zodiac Longitude</th><th>Sexagesimal (°)</th><th>Δλ</th></tr></thead><tbody>${rows}</tbody></table></div>` + footnoteHtml(fn);
+    } else if (key in ZIGZAG_SPECS_JS) {
+      const sp = ZIGZAG_SPECS_JS[key];
+      let v0 = parseManuscriptValueJS(rawStart, "Start value");
+      if (v0 < sp.m || v0 > sp.M) v0 = 0.5 * (sp.m + sp.M);
+      const seq = systemBZigzagSeriesJS(v0, 1, sp.m, sp.M, sp.d, steps + 1);
+      const P = 2.0 * (sp.M - sp.m) / sp.d;
+      const rows = seq.map(r => `<tr><td class="mono">${r.index}</td><td class="mono"><strong>${escHtml(formatSexagJS(r.value, 2))}</strong></td><td class="mono">${fnum(r.value, 4)}</td><td>${r.direction > 0 ? "ascending (+)" : "descending (−)"}</td></tr>`).join("");
+      const fn = `${FOOTNOTE_TAG}, ${sp.name}: m = ${formatSexagJS(sp.m, 3)}, M = ${formatSexagJS(sp.M, 3)}, d = ${formatSexagJS(sp.d, 2)}, exact period P = ${sp.period_fraction} (${fnum(P, 5)}); ${steps + 1} rows from ${formatSexagJS(v0, 2)}.`;
+      out.innerHTML = `<div class="callout ok"><strong>${escHtml(sp.name)}</strong> · m = <code>${escHtml(formatSexagJS(sp.m, 2))}</code>, M = <code>${escHtml(formatSexagJS(sp.M, 2))}</code>, d = <code>${escHtml(formatSexagJS(sp.d, 2))}</code> · Period <code>P = ${escHtml(sp.period_fraction)}</code> (${fnum(P, 4)} ${escHtml(sp.unit)})</div>` +
+        `<div class="table-wrap"><table><thead><tr><th>Step</th><th>Sexagesimal</th><th>Decimal</th><th>Branch</th></tr></thead><tbody>${rows}</tbody></table></div>` + footnoteHtml(fn);
+    } else { throw new Error(`Unknown Babylonian model "${key}".`); }
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runBabAnaphora() {
+  const out = document.getElementById("bab-anaph-out");
+  try {
+    const scheme = document.getElementById("bab-anaph-scheme").value;
+    const sunRaw = String(document.getElementById("bab-anaph-sun").value ?? "").trim();
+    const sunLon = /[A-Za-z♈-♓]/.test(sunRaw) ? parseLon(sunRaw) : parseManuscriptValueJS(sunRaw, "Sun longitude");
+    const hrs = parseStrictFloat(document.getElementById("bab-anaph-hrs").value, "Hours since sunrise", 0, 24);
+    const sch = babylonianRisingTimesJS(scheme);
+    const asc = ascendantFromAnaphoraJS(sunLon, hrs, sch);
+    const cmp = compareAnaphoraToSphericalJS(sch);
+    const rows = cmp.signs.map(s => `<tr><td>${escHtml(s.sign)}</td><td class="mono">${escHtml(formatSexagJS(s.anaphora_us, 2))} UŠ (${fnum(s.anaphora_us, 2)}°)</td>` +
+      `<td class="mono">${fnum(s.spherical_us, 2)}°</td><td class="mono">${fsgn(s.residual_us, 2)}°</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Babylonian/Greco-Egyptian anaphora (${sch.name}, total ${fnum(sch.total_us, 1)} UŠ): Sun ${fmtLon(sunLon)}, +${fnum(hrs, 2)} h gives linear Ascendant ${asc.asc_formatted} vs. spherical ${asc.spherical_asc_formatted} at φ = ${fnum(asc.spherical_lat_deg, 2)}° N (Δ = ${fsgn(asc.residual_deg, 2)}°); 12-sign RMS vs. spherical ${fnum(cmp.rms_residual_us, 2)} UŠ.`;
+    out.innerHTML = `<div class="callout ok"><strong>${escHtml(sch.name)}</strong> (<code>M:m = ${escHtml(sch.ratio_label)}</code>, total <code>${fnum(sch.total_us, 1)} UŠ</code>)<br>` +
+      `<strong>Linear Ascendant:</strong> <code>${escHtml(asc.asc_formatted)}</code> · <strong>Spherical (φ = ${fnum(asc.spherical_lat_deg, 2)}° N):</strong> <code>${escHtml(asc.spherical_asc_formatted)}</code> · <strong>Δ:</strong> <code>${fsgn(asc.residual_deg, 2)}°</code> · <strong>12-sign RMS:</strong> <code>${fnum(cmp.rms_residual_us, 2)} UŠ</code></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Sign</th><th>Anaphora (UŠ)</th><th>Spherical OA</th><th>Linear − Spherical</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runBabDodekatemoria() {
+  const out = document.getElementById("bab-dod-out");
+  try {
+    const baseRaw = String(document.getElementById("bab-dod-base").value ?? "").trim();
+    const baseLon = /[A-Za-z♈-♓]/.test(baseRaw) ? parseLon(baseRaw) : parseManuscriptValueJS(baseRaw, "Base longitude");
+    const targRaw = String(document.getElementById("bab-dod-target").value ?? "").trim();
+    const orb = parseStrictFloat(document.getElementById("bab-dod-orb").value, "Orb", 0, 30);
+    const p12 = dodekatemoria12JS(baseLon), p13 = dodekatemoria13JS(baseLon);
+    const degIn = norm360(baseLon) % 30.0;
+    let idHtml = "", idNote = "";
+    if (targRaw !== "") {
+      const targLon = /[A-Za-z♈-♓]/.test(targRaw) ? parseLon(targRaw) : parseManuscriptValueJS(targRaw, "Target longitude");
+      const id = identifyDodekatemoriaSchemeJS(baseLon, targLon, orb);
+      const bcls = id.verdict === "x13" || id.verdict === "x12" ? "ok" : (id.verdict === "ambiguous" ? "cursive" : "rasm");
+      idHtml = ` · <strong>Target ${escHtml(fmtLon(targLon))}:</strong> <span class="badge ${bcls}">${escHtml(id.verdict)}</span> (${escHtml(id.note)})`;
+      idNote = ` Target ${fmtLon(targLon)} → verdict ${id.verdict} (${id.note}).`;
+    }
+    const fn = `${FOOTNOTE_TAG}, dodekatemoria solver for ${fmtLon(baseLon)} (${fnum(degIn, 2)}° in sign): Hellenistic ×12 = ${fmtLon(p12)}, Babylonian/Kalendartext ×13 = ${fmtLon(p13)} (separation ${fnum(Math.abs(signedDiff(p13, p12)), 2)}°).${idNote}`;
+    out.innerHTML = `<div class="callout ok"><strong>Base:</strong> <code>${escHtml(fmtLon(baseLon))}</code> · <strong>×12 (Hellenistic):</strong> <code>${escHtml(fmtLon(p12))}</code> · <strong>×13 (Babylonian <em>Kalendartext</em>):</strong> <code>${escHtml(fmtLon(p13))}</code> (sep. <code>${fnum(degIn, 2)}°</code>)${idHtml}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Scheme</th><th>Rule</th><th>Longitude</th><th>Decimal</th></tr></thead><tbody>` +
+      `<tr><td>Hellenistic ×12</td><td class="mono">sign_start + 12 · d</td><td class="mono"><strong>${escHtml(fmtLon(p12))}</strong></td><td class="mono">${fnum(p12, 4)}°</td></tr>` +
+      `<tr><td>Babylonian ×13 (<em>Kalendartext</em>)</td><td class="mono">lon + 12 · d</td><td class="mono"><strong>${escHtml(fmtLon(p13))}</strong></td><td class="mono">${fnum(p13, 4)}°</td></tr>` +
+      `</tbody></table></div>` + footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadSphClimePreset(key) {
+  const p = SPHAERA_PRESETS_JS.clime[key]; if (!p) return;
+  document.getElementById("sph-lat").value = p.lat;
+  document.getElementById("sph-hours").value = p.hours;
+  document.getElementById("sph-eps").value = p.eps;
+  document.getElementById("sph-alt").value = p.alt;
+  document.getElementById("sph-gnomon").value = p.gnomon;
+  runSphClime();
+}
+function loadSphCityPreset(key) {
+  const p = SPHAERA_PRESETS_JS.cities[key]; if (!p) return;
+  document.getElementById("sph-city-a").value = p.a;
+  document.getElementById("sph-city-b").value = p.b;
+  document.getElementById("sph-city-mode").value = p.mode;
+  runSphCity();
+}
+function loadBabPreset(key) {
+  const p = SPHAERA_PRESETS_JS.babylonian[key]; if (!p) return;
+  if (p.model) {
+    document.getElementById("bab-model").value = p.model;
+    document.getElementById("bab-start").value = p.start;
+    document.getElementById("bab-steps").value = p.steps;
+    runBabSystem();
+  } else if (p.scheme) {
+    document.getElementById("bab-anaph-scheme").value = p.scheme;
+    document.getElementById("bab-anaph-sun").value = p.sun;
+    document.getElementById("bab-anaph-hrs").value = p.hrs;
+    runBabAnaphora();
+  } else if (p.base) {
+    document.getElementById("bab-dod-base").value = p.base;
+    document.getElementById("bab-dod-target").value = p.target;
+    document.getElementById("bab-dod-orb").value = p.orb;
+    runBabDodekatemoria();
+  }
+}
+
+/* --- v1.2 STEREOGRAPHIC ASTROLABE PLATE & MERCATOR CARTOGRAPHY (sidera.mercator) --- */
+function runSphAstrolabe(cityLabel = "") {
+  const out = document.getElementById("sph-astrolabe-out");
+  if (!out) return;
+  try {
+    const lat = parseStrictFloat(document.getElementById("ast-lat").value, "Tympan latitude φ", 0.5, 66.0);
+    const eps = parseAngleLoose(document.getElementById("ast-eps").value, "Obliquity ε");
+    if (!(eps > 0 && eps < 45)) throw new Error(`Obliquity ε must lie in (0, 45), got ${eps}.`);
+    if (lat >= 90.0 - eps) throw new Error(`Latitude φ (${lat}°) must lie south of the Arctic Circle (${fnum(90 - eps, 2)}°).`);
+    const par = astrolabeParallelRadiiJS(100.0, eps);
+    const ecl = astrolabeEclipticCircleJS(100.0, eps);
+    const hor = astrolabeAlmucantarCircleJS(0.0, lat, 100.0);
+    const alm30 = astrolabeAlmucantarCircleJS(30.0, lat, 100.0);
+    const alm60 = astrolabeAlmucantarCircleJS(60.0, lat, 100.0);
+    const pv = astrolabeAzimuthCircleJS(90.0, lat, 100.0);
+    const titleStr = cityLabel ? `${cityLabel} · φ = ${fnum(lat, 2)}° N · ε = ${fnum(eps, 2)}°` : `Tympan · φ = ${fnum(lat, 2)}° N · ε = ${fnum(eps, 2)}°`;
+    const box = astrolabeBoxHtml(lat, eps, {
+      title: titleStr,
+      caption: `Ptolemaic south-pole stereographic projection (R_Eq = 100): r_Can = ${fnum(par.r_cancer, 3)}, r_Cap = ${fnum(par.r_capricorn, 3)}, r_Can·r_Cap − R_Eq² = ${par.product_identity_err.toExponential(1)}.`,
+    });
+    const rows = [
+      ["Tropic of Cancer (+ε)", "0.000", fnum(par.r_cancer, 4), "r_Eq · tan((90° − ε)/2)"],
+      ["Celestial Equator (0°)", "0.000", fnum(par.r_equator, 4), "Reference radius R_Eq = 100"],
+      ["Tropic of Capricorn (−ε)", "0.000", fnum(par.r_capricorn, 4), "r_Can · r_Cap = r_Eq²"],
+      ["Ecliptic Rete Circle", fnum(ecl.center_y, 4), fnum(ecl.radius, 4), "(r_Cap ± r_Can)/2"],
+      ["Horizon (alt = 0°)", fnum(hor.center_y, 4), fnum(hor.radius, 4), "y_c = R_Eq cot φ, r = R_Eq csc φ"],
+      ["Almucantar 30°", fnum(alm30.center_y, 4), fnum(alm30.radius, 4), "R_Eq cos φ / (sin φ + sin 30°)"],
+      ["Almucantar 60°", fnum(alm60.center_y, 4), fnum(alm60.radius, 4), "R_Eq cos φ / (sin φ + sin 60°)"],
+      ["Prime Vertical (az = 90°)", fnum(pv.center_y, 4), fnum(pv.radius, 4), "Center on y = −R_Eq tan φ"],
+    ].map(([n, yc, r, note]) => `<tr><td>${escHtml(n)}</td><td class="mono">${escHtml(yc)}</td><td class="mono">${escHtml(r)}</td><td>${escHtml(note)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, stereographic planispheric astrolabe tympan at φ = ${latLabel(lat)}, ε = ${fnum(eps, 4)}° (R_Eq = 100): r_Can = ${fnum(par.r_cancer, 4)}, r_Cap = ${fnum(par.r_capricorn, 4)} (Planisphaerium identity error ${par.product_identity_err.toExponential(1)}); ecliptic rete center y = ${fnum(ecl.center_y, 4)}, r = ${fnum(ecl.radius, 4)}; horizon center y = ${fnum(hor.center_y, 4)}, r = ${fnum(hor.radius, 4)}; prime vertical center y = ${fnum(pv.center_y, 4)}, r = ${fnum(pv.radius, 4)}.`;
+    out.innerHTML = `<div class="callout ok"><strong>${escHtml(titleStr)}</strong> · <code>r<sub>Can</sub> = ${fnum(par.r_cancer, 3)}</code> · <code>r<sub>Cap</sub> = ${fnum(par.r_capricorn, 3)}</code> · <code>r<sub>Can</sub>·r<sub>Cap</sub> = ${fnum(par.r_cancer * par.r_capricorn, 6)}</code> · Horizon <code>r = ${fnum(hor.radius, 2)}</code></div>` +
+      box +
+      `<div class="table-wrap"><table><thead><tr><th>Astrolabe Circle (R_Eq = 100)</th><th>Center y_c</th><th>Radius r</th><th>Planisphaerium Formula</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadAstPreset(key) {
+  const p = SPHAERA_PRESETS_JS.astrolabe && SPHAERA_PRESETS_JS.astrolabe[key];
+  if (!p) return;
+  document.getElementById("ast-lat").value = p.lat;
+  document.getElementById("ast-eps").value = p.eps;
+  runSphAstrolabe(p.label.split(" (")[0]);
+}
+
+function runSphMercator() {
+  const out = document.getElementById("sph-mercator-out");
+  if (!out) return;
+  try {
+    const lat1 = parseStrictFloat(document.getElementById("mer-lat1").value, "Origin latitude φ₁", -85, 85);
+    const lon1 = parseStrictFloat(document.getElementById("mer-lon1").value, "Origin longitude λ₁", -180, 180);
+    const lat2 = parseStrictFloat(document.getElementById("mer-lat2").value, "Destination latitude φ₂", -85, 85);
+    const lon2 = parseStrictFloat(document.getElementById("mer-lon2").value, "Destination longitude λ₂", -180, 180);
+    const lox = loxodromeCourseJS(lat1, lon1, lat2, lon2);
+    const ort = orthodromeCourseJS(lat1, lon1, lat2, lon2);
+    const w1 = wrightMeridionalPartsJS(lat1, 1.0);
+    const w2 = wrightMeridionalPartsJS(lat2, 1.0);
+    const rows = [
+      ["Mercator Loxodrome (Rhumb Line)", `${fnum(lox.bearing_deg, 2)}° (constant)`, `${fnum(lox.distance_km, 2)} km`, `${fnum(lox.distance_nm, 2)} nmi`],
+      ["Great-Circle Orthodrome", `${fnum(ort.initial_bearing_deg, 2)}° → ${fnum(ort.final_bearing_deg, 2)}°`, `${fnum(ort.distance_km, 2)} km`, `${fnum(ort.distance_nm, 2)} nmi`],
+      ["Loxodrome Excess (Rhumb − Great Circle)", "—", `${fsgn(ort.loxodrome_excess_km, 2)} km`, `${fnum(ort.distance_km > 0 ? 100 * ort.loxodrome_excess_km / ort.distance_km : 0, 3)}%`],
+    ].map(([m, b, km, nm]) => `<tr><td><strong>${escHtml(m)}</strong></td><td class="mono">${escHtml(b)}</td><td class="mono">${escHtml(km)}</td><td class="mono">${escHtml(nm)}</td></tr>`).join("");
+    const wRows = [
+      [`Origin φ₁ = ${latLabel(lat1)}`, fnum(w1.exact_parts, 3), fnum(w1.wright_parts, 3), fsgn(w1.diff_parts, 4)],
+      [`Destination φ₂ = ${latLabel(lat2)}`, fnum(w2.exact_parts, 3), fnum(w2.wright_parts, 3), fsgn(w2.diff_parts, 4)],
+    ].map(([l, ex, wr, df]) => `<tr><td>${escHtml(l)}</td><td class="mono">${escHtml(ex)}′</td><td class="mono">${escHtml(wr)}′</td><td class="mono">${escHtml(df)}′</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Mercator (1569) conformal loxodrome vs. orthodrome (${latLabel(lat1)}, ${fnum(lon1, 2)}° E → ${latLabel(lat2)}, ${fnum(lon2, 2)}° E): constant rhumb bearing ${fnum(lox.bearing_deg, 2)}°, distance ${fnum(lox.distance_km, 2)} km (${fnum(lox.distance_nm, 2)} nmi) vs. great-circle ${fnum(ort.distance_km, 2)} km (excess ${fsgn(ort.loxodrome_excess_km, 2)} km); meridional parts at φ₁ exact ${fnum(w1.exact_parts, 2)}′ vs. Edward Wright (1599) 1′-secant sum ${fnum(w1.wright_parts, 2)}′ (Δ = ${fsgn(w1.diff_parts, 3)}′).`;
+    out.innerHTML = `<div class="callout ok"><strong>Loxodrome Bearing:</strong> <code>${fnum(lox.bearing_deg, 2)}°</code> · <strong>Rhumb:</strong> <code>${fnum(lox.distance_km, 1)} km</code> vs. <strong>Orthodrome:</strong> <code>${fnum(ort.distance_km, 1)} km</code> (excess <code>${fsgn(ort.loxodrome_excess_km, 2)} km</code>) · <strong>Δ Meridional Parts:</strong> <code>${fsgn(lox.delta_meridional_parts, 2)}′</code></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Course</th><th>Bearing</th><th>Distance (km)</th><th>Nautical Miles / %</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Meridional Parts (1′ step)</th><th>Exact ln tan(π/4 + φ/2)</th><th>Wright (1599) ∑ sec(k′)</th><th>Wright − Exact</th></tr></thead><tbody>${wRows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+/* --- v1.3 125-CHART HISTORICAL SYLLOGE EXPLORER (SIDERA_CORPUS_V1, 8-ENGINE EPHEMERIS) --- */
+const CORPUS_TRAD_LABELS_JS = {
+  babylonian: "Babylonian",
+  hellenistic_greek: "Hellenistic Greek",
+  byzantine: "Byzantine",
+  perso_arabic: "Perso-Arabic",
+  medieval_latin: "Medieval Latin",
+  renaissance_latin: "Renaissance Latin",
+};
+const CORPUS_EPHEM_LABELS_JS = {
+  almagest: "Almagest",
+  handy_tables: "Handy Tables",
+  al_battani: "al-Battānī",
+  toledan: "Toledan (1080)",
+  alfonsine: "Alfonsine 1483",
+  prutenic: "Prutenic 1551",
+  rudolphine: "Rudolphine (1627)",
+  swiss: "Modern (Swiss)",
+};
+let SELECTED_CORPUS_ID = null;
+let LAST_CORPUS_DISHAS = "";
+
+function encodeCorpusNumeralJS(degInt, script) {
+  const v = Math.max(0, Math.min(59, Math.floor(Number(degInt) || 0)));
+  if (script === "greek") return greekEncode(v);
+  if (script === "latin") return romanEncode(v);
+  if (script === "arabic") return toAbjad(v)[0];
+  if (script === "cuneiform") {
+    const tens = Math.floor(v / 10), ones = v % 10;
+    return (tens ? "𒌋".repeat(tens) : "") + (ones ? "𒁹".repeat(ones) : (tens ? "" : "—"));
+  }
+  return String(v);
+}
+
+function getCorpusListJS() {
+  return (typeof SIDERA_CORPUS_V1 !== "undefined" && Array.isArray(SIDERA_CORPUS_V1)) ? SIDERA_CORPUS_V1 : [];
+}
+
+function filterCorpusRecordsJS() {
+  const all = getCorpusListJS();
+  const tradEl = document.getElementById("cor-trad");
+  const houseEl = document.getElementById("cor-house");
+  const ephemEl = document.getElementById("cor-ephem");
+  const searchEl = document.getElementById("cor-search");
+  const trad = tradEl ? tradEl.value : "all";
+  const house = houseEl ? houseEl.value : "all";
+  const ephem = ephemEl ? ephemEl.value : "all";
+  const q = String(searchEl ? searchEl.value : "").trim().toLowerCase();
+  return all.filter(r => {
+    const v = r.verification || {};
+    const hb = v.house_best && v.house_best.system ? v.house_best.system : null;
+    const eb = v.ephemeris_best_match || null;
+    if (trad && trad !== "all" && r.tradition !== trad) return false;
+    if (house && house !== "all" && hb !== house) return false;
+    if (ephem && ephem !== "all" && eb !== ephem) return false;
+    if (q) {
+      const src = r.primary_source || {};
+      const pl = r.place && r.place.name ? r.place.name : "";
+      const hay = [r.id, r.title, pl, r.date_display, r.tradition, r.category, src.author, src.work, r.philological_note].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function corpusChartDishasJsonJS(rec) {
+  const ang = rec.angles || {};
+  const payload = {
+    schema: "sidera-dishas-horoscope",
+    version: "1.3.0",
+    metadata: {
+      generator: "Sidera v1.3.0",
+      id: rec.id,
+      title: rec.title,
+      tradition: rec.tradition,
+      category: rec.category,
+      date_display: rec.date_display,
+      julian_day_ut: rec.julian_day_ut,
+      calendar: rec.calendar,
+      place: rec.place,
+      numeral_script: rec.numeral_script,
+      zodiac_frame: rec.zodiac_frame,
+      source: rec.primary_source,
+    },
+    angles: {
+      asc: ang.asc ? { text: ang.asc.text, lon_deg: ang.asc.lon_deg, sexagesimal: formatSexagJS(ang.asc.lon_deg, 2), basis: ang.asc.basis } : null,
+      mc: ang.mc ? { text: ang.mc.text, lon_deg: ang.mc.lon_deg, sexagesimal: formatSexagJS(ang.mc.lon_deg, 2), basis: ang.mc.basis } : null,
+    },
+    planets: Object.fromEntries(Object.entries(rec.planets || {}).map(([k, p]) => [
+      k, { text: p.text, lon_deg: p.lon_deg, sexagesimal: formatSexagJS(p.lon_deg, 2), basis: p.basis },
+    ])),
+    house_cusps: rec.house_cusps ? Object.fromEntries(Object.entries(rec.house_cusps).map(([h, p]) => [
+      h, { text: p.text, lon_deg: p.lon_deg, sexagesimal: formatSexagJS(p.lon_deg, 2), basis: p.basis },
+    ])) : {},
+    forensics: rec.verification || {},
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+function renderCorpusList() {
+  const listEl = document.getElementById("cor-list");
+  const statsEl = document.getElementById("cor-stats");
+  if (!listEl) return;
+  const all = getCorpusListJS();
+  const filtered = filterCorpusRecordsJS();
+  if (statsEl) {
+    statsEl.textContent = `Showing ${filtered.length} of ${all.length} verified historical charts.`;
+  }
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="corpus-item"><span>No charts match the current filters.</span></div>`;
+    const det = document.getElementById("cor-detail");
+    if (det) det.innerHTML = `<div class="callout">No matching chart in the ${all.length}-chart sylloge. Widen a filter or clear the search box.</div>`;
+    LAST_CORPUS_DISHAS = "";
+    return;
+  }
+  if (!SELECTED_CORPUS_ID || !filtered.some(r => r.id === SELECTED_CORPUS_ID)) {
+    SELECTED_CORPUS_ID = filtered[0].id;
+  }
+  listEl.innerHTML = filtered.map(r => {
+    const sel = r.id === SELECTED_CORPUS_ID;
+    const v = r.verification || {};
+    const ep = v.ephemeris_best_match ? (CORPUS_EPHEM_LABELS_JS[v.ephemeris_best_match] || v.ephemeris_best_match) : "—";
+    const ho = v.house_best && v.house_best.system ? (HOUSE_SYSTEM_LABELS_JS[v.house_best.system] || v.house_best.system) : "—";
+    const tr = CORPUS_TRAD_LABELS_JS[r.tradition] || r.tradition;
+    return `<button type="button" class="corpus-item${sel ? " selected" : ""}" role="option" aria-selected="${sel ? "true" : "false"}" data-cor-id="${escHtml(r.id)}">` +
+      `<span class="corpus-item-title">${escHtml(r.title)}</span>` +
+      `<span class="corpus-item-meta">${escHtml(tr)} · ${escHtml(r.date_display)} · Ephem: ${escHtml(ep)} · House: ${escHtml(ho)}</span></button>`;
+  }).join("");
+  selectCorpusChart(SELECTED_CORPUS_ID);
+}
+
+function selectCorpusChart(id) {
+  const det = document.getElementById("cor-detail");
+  if (!det) return;
+  const all = getCorpusListJS();
+  const rec = all.find(r => r.id === id);
+  if (!rec) { det.innerHTML = errorHtml(new Error(`Unknown corpus chart "${id}".`)); return; }
+  SELECTED_CORPUS_ID = rec.id;
+  const listEl = document.getElementById("cor-list");
+  if (listEl && listEl.querySelectorAll) {
+    listEl.querySelectorAll("[data-cor-id]").forEach(b => {
+      const on = b.dataset.corId === rec.id;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  LAST_CORPUS_DISHAS = corpusChartDishasJsonJS(rec);
+  const v = rec.verification || {};
+  const ang = rec.angles || {};
+  const ascObj = ang.asc || null, mcObj = ang.mc || null;
+  const placeName = rec.place && rec.place.name ? rec.place.name : "—";
+  const tradLbl = CORPUS_TRAD_LABELS_JS[rec.tradition] || rec.tradition;
+  const epLbl = v.ephemeris_best_match
+    ? `${CORPUS_EPHEM_LABELS_JS[v.ephemeris_best_match] || v.ephemeris_best_match} (RMS ${fnum(v.ephemeris_rms_deg, 2)}°${v.ephemeris_confidence ? `, ${v.ephemeris_confidence}` : ""})`
+    : "not dated / < 3 bodies";
+  const hb = v.house_best || null;
+  const hoLbl = hb && hb.system
+    ? `${HOUSE_SYSTEM_LABELS_JS[hb.system] || hb.system} (RMS ${fnum(hb.rms_deg, 2)}°${Number.isFinite(hb.implied_latitude_deg) ? `, φ ${latLabel(hb.implied_latitude_deg)}` : ""})`
+    : "no intermediate cusps";
+  const src = rec.primary_source || {};
+  const srcLine = [src.author, src.work, src.edition, src.year, src.page].filter(Boolean).join(", ");
+
+  // Build cusps array (if all 12 present, else derive from asc)
+  let cuspsArr = null;
+  const hcMap = rec.house_cusps || {};
+  if (Object.keys(hcMap).length >= 12) {
+    const arr = Array.from({ length: 12 }, (_, i) => hcMap[String(i + 1)] && hcMap[String(i + 1)].lon_deg);
+    if (arr.every(Number.isFinite)) cuspsArr = arr;
+  }
+  const planetsList = Object.entries(rec.planets || {}).map(([name, p]) => ({ name, lon: p.lon_deg }));
+  const chartHtml = chartBoxHtml({
+    asc: ascObj ? ascObj.lon_deg : null,
+    mc: mcObj ? mcObj.lon_deg : null,
+    cusps: cuspsArr,
+    planets: planetsList,
+    title: `${rec.title} (${rec.date_display})`,
+    caption: cuspsArr ? "Verbatim printed house cusps and planetary longitudes." : (ascObj ? "Verbatim printed planetary longitudes on a whole-sign frame from the stated Ascendant." : "Verbatim printed planetary longitudes (no stated Ascendant)."),
+  });
+
+  const bodyRows = [];
+  if (ascObj) bodyRows.push(["Ascendant", ascObj]);
+  if (mcObj) bodyRows.push(["Midheaven", mcObj]);
+  Object.entries(rec.planets || {}).forEach(([k, p]) => bodyRows.push([k, p]));
+  const posRowsHtml = bodyRows.map(([name, p]) => {
+    const dIn = Math.floor(norm360(p.lon_deg) % 30);
+    const glyph = encodeCorpusNumeralJS(dIn, rec.numeral_script);
+    return `<tr><td><strong>${escHtml(name)}</strong></td><td class="mono">${escHtml(p.text)}</td><td class="mono">${escHtml(fmtLon(p.lon_deg))}</td>` +
+      `<td class="${rec.numeral_script === "arabic" ? "ar" : "mono"}">${escHtml(glyph)} (${dIn}°)</td><td>${escHtml(String(p.basis || "").replace(/_/g, " "))}</td></tr>`;
+  }).join("");
+
+  let forenHtml = "";
+  if (Array.isArray(v.ephemeris_rankings) && v.ephemeris_rankings.length) {
+    const eRows = v.ephemeris_rankings.map((e, i) => `<tr${i === 0 ? ' class="row-current"' : ""}><td>#${e.rank || (i + 1)} ${escHtml(CORPUS_EPHEM_LABELS_JS[e.engine] || e.engine)}</td>` +
+      `<td class="mono">${fnum(e.rms_deg, 3)}°</td><td class="mono">${fnum(e.median_abs_deg, 3)}°</td><td class="mono">${fsgn(e.mean_bias_deg, 3)}°</td></tr>`).join("");
+    forenHtml += `<h3>${v.ephemeris_rankings.length}-Engine Ephemeris-Tradition Forensic Ranking</h3><div class="table-wrap"><table><thead><tr><th>Ephemeris Engine</th><th>RMS (°)</th><th>Median |Δ|</th><th>Mean Bias</th></tr></thead><tbody>${eRows}</tbody></table></div>`;
+  }
+  if (hb && hb.system) {
+    let hRowsHtml = `<tr class="row-current"><td>#1 ${escHtml(HOUSE_SYSTEM_LABELS_JS[hb.system] || hb.system)}</td><td class="mono">${fnum(hb.rms_deg, 3)}°</td><td class="mono">${Number.isFinite(hb.implied_latitude_deg) ? latLabel(hb.implied_latitude_deg) : "—"}</td></tr>`;
+    try {
+      const cuspInput = {};
+      Object.entries(hcMap).forEach(([h, p]) => { if (p && Number.isFinite(p.lon_deg)) cuspInput[h] = p.lon_deg; });
+      if (Object.keys(cuspInput).length >= 3 && (cuspInput["10"] !== undefined || cuspInput["4"] !== undefined)) {
+        const inv = identifyHouseSystemJS(cuspInput, Number.isFinite(rec.obliquity_deg) ? rec.obliquity_deg : 23.5, null);
+        const feas = inv.rankings.filter(x => x.feasible);
+        if (feas.length) {
+          hRowsHtml = feas.slice(0, 6).map((h, i) => `<tr${i === 0 ? ' class="row-current"' : ""}><td>#${i + 1} ${escHtml(HOUSE_SYSTEM_LABELS_JS[h.system] || h.system)}</td>` +
+            `<td class="mono">${fnum(h.rms, 3)}°</td><td class="mono">${Number.isFinite(h.impliedLat) ? latLabel(h.impliedLat) : "—"}</td></tr>`).join("");
+        }
+      }
+    } catch (_err) { /* fall back to precomputed house_best row */ }
+    forenHtml += `<h3>House-System Forensic Ranking</h3><div class="table-wrap"><table><thead><tr><th>House Canon</th><th>RMS (°)</th><th>Implied φ</th></tr></thead><tbody>${hRowsHtml}</tbody></table></div>`;
+  }
+
+  const fn = `${FOOTNOTE_TAG}, Open Historical Horoscope Sylloge record "${rec.id}" (${rec.title}; ${tradLbl}; ${rec.date_display}; ${placeName}): source ${srcLine}; numeral script ${rec.numeral_script}; ephemeris best match ${epLbl}; house canon ${hoLbl}${Number.isFinite(v.asc_mc_latitude_deg) ? `; (ASC, MC) implied latitude ${latLabel(v.asc_mc_latitude_deg)}` : ""}.`;
+  const extraBtns = `<button type="button" class="btn ghost" data-cor-dishas="${escHtml(rec.id)}">Copy DISHAS JSON</button>`;
+  det.innerHTML = `<div class="callout ok"><strong>${escHtml(rec.title)}</strong> <code>[${escHtml(rec.id)}]</code> · <span class="badge ok">${escHtml(tradLbl)}</span><br>` +
+    `<strong>Date:</strong> ${escHtml(rec.date_display)} · <strong>Place:</strong> ${escHtml(placeName)} · <strong>Script:</strong> <code>${escHtml(rec.numeral_script)}</code><br>` +
+    `<strong>Ephemeris #1:</strong> ${escHtml(epLbl)} · <strong>House Canon #1:</strong> ${escHtml(hoLbl)}${Number.isFinite(v.asc_mc_latitude_deg) ? ` · <strong>(ASC, MC) φ:</strong> <code>${latLabel(v.asc_mc_latitude_deg)}</code>` : ""}<br>` +
+    `<strong>Source:</strong> ${escHtml(srcLine)}</div>` +
+    `<div class="corpus-actions"><button type="button" class="btn" data-cor-load="${escHtml(rec.id)}">Load into Auditor</button></div>` +
+    chartHtml +
+    `<h3>Verbatim Printed Positions &amp; Paleographic Numerals (${escHtml(rec.numeral_script)})</h3>` +
+    `<div class="table-wrap"><table><thead><tr><th>Body / Angle</th><th>Verbatim Text</th><th>Longitude</th><th>Degree Numeral</th><th>Provenance</th></tr></thead><tbody>${posRowsHtml}</tbody></table></div>` +
+    forenHtml +
+    (rec.philological_note ? `<p class="note">${escHtml(rec.philological_note)}</p>` : "") +
+    footnoteHtml(fn, extraBtns);
+}
+
+function loadCorpusChartIntoAuditor(id) {
+  const rec = getCorpusListJS().find(r => r.id === id);
+  if (!rec) return;
+  const presetEl = document.getElementById("ha-preset");
+  if (presetEl) presetEl.value = "custom";
+  const scriptMap = { greek: "greek", latin: "latin", arabic: "arabic" };
+  const scEl = document.getElementById("ha-custom-script");
+  if (scEl) scEl.value = scriptMap[rec.numeral_script] || "greek";
+  const lines = Object.entries(rec.planets || {})
+    .filter(([k]) => ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"].includes(k))
+    .map(([k, p]) => `${k} = ${fmtLon(p.lon_deg)}`);
+  const inEl = document.getElementById("ha-custom-input");
+  if (inEl && lines.length) inEl.value = lines.join("\n");
+  const ang = rec.angles || {};
+  const ascEl = document.getElementById("ha-custom-asc");
+  const mcEl = document.getElementById("ha-custom-mc");
+  if (ascEl) ascEl.value = ang.asc ? fmtLon(ang.asc.lon_deg) : "";
+  if (mcEl) mcEl.value = ang.mc ? fmtLon(ang.mc.lon_deg) : "";
+  if (Number.isFinite(rec.julian_day_ut)) {
+    const calMode = rec.calendar && rec.calendar.includes("gregorian") ? "gregorian" : "julian";
+    const cal = jdToCal(rec.julian_day_ut, calMode);
+    const setV = (eid, val) => { const e = document.getElementById(eid); if (e) e.value = String(val); };
+    setV("alm-year", cal.year); setV("alm-month", cal.month); setV("alm-day", cal.day);
+    setV("alm-hour", Number(cal.hour.toFixed(2))); setV("alm-cal", calMode);
+    runAlmagestCalc();
+  }
+  runHoroscopeAuditJS();
+}
+
+/* --- v1.2 MAGINI (1607) DIES CRITICI, AL-KINDI 2^k & ALCHEMEAST MIZAN (sidera.iatro) --- */
+function runCtMagini() {
+  const out = document.getElementById("mag-out");
+  if (!out) return;
+  try {
+    const y = parseStrictInt(document.getElementById("mag-year").value, "Year", -3000, 3000);
+    const m = parseStrictInt(document.getElementById("mag-month").value, "Month", 1, 12);
+    const d = parseStrictInt(document.getElementById("mag-day").value, "Day", 1, 31);
+    const h = parseStrictFloat(document.getElementById("mag-hour").value, "Hour UT", 0, 24, true, false);
+    const cal = document.getElementById("mag-cal").value || "historical";
+    validateCalendarDate(y, m, d, cal);
+    const jd = eraToJd(cal, y, m, d, h);
+    const sched = computeMaginiDiesCriticiJS(jd, { calendar: cal });
+    const mel = zodiacalMelothesiaJS(sched.moon_lon_onset);
+    const rows = sched.stations.map(s => `<tr${s.kind === "radical" ? ' class="row-highlight"' : ""}>` +
+      `<td class="mono">${s.index}</td><td class="mono">${fnum(s.arc_deg, 1)}°</td>` +
+      `<td><span class="badge ${s.kind === "radical" ? "rasm" : (s.kind === "indicative" ? "cursive" : "tens")}">${escHtml(s.kind)}</span></td>` +
+      `<td class="mono">${escHtml(s.date_local)}</td><td class="mono"><strong>${fnum(s.days_true, 2)} d</strong></td>` +
+      `<td class="mono">${fsgn(s.shift_vs_mean_hours, 1)} h</td><td class="mono">${fsgn(s.shift_vs_galen_hours, 1)} h</td>` +
+      `<td class="mono">${fnum(s.days_synodic, 2)} d</td><td class="mono">${escHtml(s.moon_lon_formatted)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Magini (1607) 16-point anomalistic Dies Critici for ${sched.date_onset_local}: onset Moon ${sched.moon_lon_onset_formatted} (${fnum(sched.moon_speed_onset, 2)}°/d, ${sched.onset_anomaly_regime}; melothesia ${mel.sign}: ${mel.body_parts.join(", ")}); 90° crisis at ${fnum(sched.first_quarter_days, 3)} d (${fsgn(sched.first_quarter_shift_vs_mean_hours, 1)} h vs mean, ${fsgn(sched.first_quarter_shift_vs_galen_hours, 1)} h vs Galen 26d 22h 00m), 180° at ${fnum(sched.opposition_days, 3)} d, 270° at ${fnum(sched.third_quarter_days, 3)} d, 360° return at ${fnum(sched.return_days, 3)} d (synodic ${fnum(sched.synodic_return_days, 3)} d); Meeus ch. 47 lunar motion.`;
+    out.innerHTML = `<div class="callout ok"><strong>Onset:</strong> ${escHtml(sched.date_onset_local)} · <strong>Moon:</strong> <code>${escHtml(sched.moon_lon_onset_formatted)}</code> (${fnum(sched.moon_speed_onset, 2)}°/d · <code>${escHtml(sched.onset_anomaly_regime)}</code>) · <strong>1st Quarter (90°):</strong> <code>${fnum(sched.first_quarter_days, 2)} d</code> (<code>${fsgn(sched.first_quarter_shift_vs_mean_hours, 1)} h</code> vs mean, <code>${fsgn(sched.first_quarter_shift_vs_galen_hours, 1)} h</code> vs Galen) · <strong>Phlebotomy Warning (${escHtml(mel.sign)}):</strong> avoid ${escHtml(mel.body_parts.slice(0, 4).join(", "))}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>#</th><th>Arc</th><th>Class</th><th>Date (UT)</th><th>True Days</th><th>vs Mean</th><th>vs Galen</th><th>Synodic</th><th>Moon</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadMagPreset(key) {
+  const p = IATRO_PRESETS_JS.magini && IATRO_PRESETS_JS.magini[key];
+  if (!p) return;
+  document.getElementById("mag-year").value = String(p.year);
+  document.getElementById("mag-month").value = String(p.month);
+  document.getElementById("mag-day").value = String(p.day);
+  document.getElementById("mag-hour").value = String(p.hour);
+  document.getElementById("mag-cal").value = p.cal;
+  runCtMagini();
+}
+
+function runCtAlkindi() {
+  const out = document.getElementById("iatro-out");
+  if (!out) return;
+  try {
+    const h = parseStrictFloat(document.getElementById("alk-hot").value, "Hot parts", 1e-6, 1e6);
+    const c = parseStrictFloat(document.getElementById("alk-cold").value, "Cold parts", 1e-6, 1e6);
+    const r = alkindiDegreeFromPartsJS(h, c);
+    const ladder = [0, 1, 2, 3, 4].map(k => `<tr${r.degree === k ? ' class="row-current"' : ""}><td class="mono">${k}</td><td class="mono">2<sup>${k}</sup> : 1 = ${alkindiRatioFromDegreeJS(k)}:1</td><td>${k === 0 ? "Temperate (aequalis)" : `${ordinal(k)} degree (inizio / medio / fine)`}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, al-Kindī De medicinarum compositarum gradibus (2^k geometric pharmacology): Hot:Cold = ${fnum(h, 4)}:${fnum(c, 4)} (ratio ${fnum(r.ratio_float, 6)}, log2 = ${fsgn(r.signed_log2_degree, 4)}) → ${r.summary}.`;
+    out.innerHTML = `<div class="callout ok"><strong>al-Kindī Compound Degree:</strong> ${escHtml(r.summary)} · <code>log₂(H/C) = ${fsgn(r.signed_log2_degree, 4)}</code>${r.exceeds_fourth_degree ? ' · <span class="badge rasm">exceeds 4th degree</span>' : ""}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Degree k</th><th>al-Kindī Ratio</th><th>Galenic Scale</th></tr></thead><tbody>${ladder}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runCtMizan() {
+  const out = document.getElementById("iatro-out");
+  if (!out) return;
+  try {
+    const word = String(document.getElementById("miz-word").value ?? "").trim();
+    const lonRaw = String(document.getElementById("miz-lon").value ?? "").trim();
+    const hVal = parseStrictFloat(document.getElementById("alk-hot").value, "Hot parts", 1e-6, 1e6);
+    const cVal = parseStrictFloat(document.getElementById("alk-cold").value, "Cold parts", 1e-6, 1e6);
+    const miz = analyzeMizanWordJS(word, { scheme: "kraus" });
+    const mel = zodiacalMelothesiaJS(lonRaw);
+    const alk = alkindiDegreeFromPartsJS(hVal, cVal);
+    const letRows = miz.letters.map(l => `<tr><td class="mono">${l.position}</td><td class="ar">${escHtml(l.letter)}</td><td>${escHtml(l.name)}</td><td>${escHtml(l.quality)}</td><td class="mono">Rank ${l.martaba_rank} (×${l.martaba_weight})</td><td class="mono">Row ${l.degree_row}</td></tr>`).join("");
+    const balRows = ["Hot", "Cold", "Dry", "Moist"].map(q => `<tr><td><strong>${q}</strong></td><td class="mono">${fnum(miz.manifest[q], 2)}</td><td class="mono">${fnum(miz.latent[q], 2)}</td><td class="mono">${fnum(miz.manifest[q] + miz.latent[q], 2)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, Jābirian Mīzān al-Ḥurūf (1:3:5:8 = 17, Kraus scheme) for "${word}" (${miz.normalized_letters.join(" ")}): manifest Hot ${fnum(miz.manifest.Hot, 1)}, Cold ${fnum(miz.manifest.Cold, 1)}, Dry ${fnum(miz.manifest.Dry, 1)}, Moist ${fnum(miz.manifest.Moist, 1)} (sum ${fnum(miz.manifest_total, 1)}/${fnum(miz.base_total, 0)}); latent complement Hot ${fnum(miz.latent.Hot, 1)}, Cold ${fnum(miz.latent.Cold, 1)}, Dry ${fnum(miz.latent.Dry, 1)}, Moist ${fnum(miz.latent.Moist, 1)} (axes = ${fnum(miz.hot_cold_axis_total, 0)} each); al-Kindī ${alk.summary}; melothesia ${mel.sign} (${mel.element}/${mel.humor}; parts: ${mel.body_parts.join(", ")}; avoid phlebotomy on ${mel.contraindicated_veins.join(", ")}).`;
+    out.innerHTML = `<div class="callout ok"><strong><em>Mīzān al-Ḥurūf</em> (<span class="ar">${escHtml(word)}</span>):</strong> Base <code>${fnum(miz.base_total, 0)}</code> · Manifest <code>${fnum(miz.manifest_total, 1)}</code> (dominant: <strong>${escHtml(miz.dominant_manifest_qualities.join(" / "))}</strong>) · Hot+Cold = <code>${fnum(miz.hot_cold_axis_total, 0)}</code>, Dry+Moist = <code>${fnum(miz.dry_moist_axis_total, 0)}</code><br>` +
+      `<strong>al-Kindī (${fnum(hVal, 1)}:${fnum(cVal, 1)}):</strong> ${escHtml(alk.summary)} · <strong>Melothesia (${escHtml(mel.sign)}, ${escHtml(mel.humor)}):</strong> ${escHtml(mel.body_parts.join(", "))} · <em>Phlebotomia</em> avoid: ${escHtml(mel.contraindicated_veins.join(", "))}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Quality</th><th>Manifest (<em>Ẓāhir</em>)</th><th>Latent (<em>Bāṭin</em>)</th><th>Total</th></tr></thead><tbody>${balRows}</tbody></table></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Letter</th><th>Name</th><th>Quality (Kraus)</th><th><em>Martaba</em> Weight</th><th>Intensity Row</th></tr></thead><tbody>${letRows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadIatroPreset(key) {
+  const p = IATRO_PRESETS_JS.mizan && IATRO_PRESETS_JS.mizan[key];
+  if (!p) return;
+  document.getElementById("miz-word").value = p.word;
+  document.getElementById("alk-hot").value = p.hot;
+  document.getElementById("alk-cold").value = p.cold;
+  document.getElementById("miz-lon").value = p.lon;
+  runCtMizan();
+}
+
+/* --- v1.3 GALILEO 1610 MEDICEAN STARS WOODCUT, BRUNO DE IMMENSO & TUSI COUPLE (sidera.bruno_galileo) --- */
+function runCtMedicean() {
+  const out = document.getElementById("ct-med-out");
+  if (!out) return;
+  try {
+    const mode = document.getElementById("med-mode").value || "stack";
+    const y = parseStrictInt(document.getElementById("med-year").value, "Year", -3000, 3000);
+    const m = parseStrictInt(document.getElementById("med-month").value, "Month", 1, 12);
+    const d = parseStrictInt(document.getElementById("med-day").value, "Day", 1, 31);
+    const h = parseStrictFloat(document.getElementById("med-hour").value, "Hour UT", 0, 24, true, false);
+    validateCalendarDate(y, m, d, "gregorian");
+    if (mode === "stack") {
+      const box = mediceanMoonsBoxHtml(SIDEREUS_NUNCIUS_1610_LOG_JS, {
+        title: "Galileo's Padua Log: 7–15 Jan 1610 (Sidereus Nuncius, Venice 1610)",
+        caption: "Analytical Meeus Ch. 43 / Laplace-resonance elongations in R_J (Ori. East left, Occ. West right), matching Galileo's 8 Padua woodcuts (fols. 17r–19r).",
+      });
+      const rows = SIDEREUS_NUNCIUS_1610_LOG_JS.map(e => {
+        const cfg = mediceanMoonsElongationsJS(e.jd_ut);
+        const cells = cfg.moons.map(mn => `<td class="mono">${fsgn(mn.x_rj, 2)} R_J (${fsgn(mn.elongation_arcmin, 2)}′)</td>`).join("");
+        return `<tr><td class="mono">${escHtml(e.label)}</td><td class="mono">${escHtml(e.folio)}</td><td class="mono">${e.galileo_east_count}E ${e.galileo_west_count}W</td>${cells}</tr>`;
+      }).join("");
+      const c0 = mediceanMoonsElongationsJS(SIDEREUS_NUNCIUS_1610_LOG_JS[0].jd_ut);
+      const fn = `${FOOTNOTE_TAG}, Galileo (1610) Sidereus Nuncius Padua log (7–15 Jan 1610, 8 observations, fols. 17r–19r): analytical Meeus Ch. 43 / Lieske E2 Galilean satellite elongations with light-time correction and Laplace resonance λ₁ − 3λ₂ + 2λ₃ = ${fnum(c0.laplace_mean_angle_deg, 3)}° (residual ${fsgn(c0.laplace_residual_deg, 4)}°); Jan 7 17h UT Io/Europa merged East (−5.86/−5.93 R_J), Callisto −23.92 R_J, Ganymede +14.22 R_J West (2E, 1W); Jan 13 18h UT first all-four sighting (1E, 3W); Jan 15 19h UT all four strictly West (0E, 4W).`;
+      out.innerHTML = `<div class="callout ok"><strong>Galileo's Padua Log (7–15 Jan 1610):</strong> 8 observations verified (fols. 17r–19r) · <strong>Scale:</strong> <code>1 R_J ≈ ${fnum(c0.arcsec_per_rj, 2)}″</code> (Jupiter diam. <code>${fnum(c0.jupiter_apparent_diameter_arcsec, 1)}″</code>) · <strong>Laplace Resonance:</strong> <code>${fnum(c0.laplace_mean_angle_deg, 3)}°</code></div>` +
+        box +
+        `<div class="table-wrap"><table><thead><tr><th>Padua UT</th><th>Folio</th><th>Galileo</th><th>I Io</th><th>II Europa</th><th>III Ganymede</th><th>IV Callisto</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+        footnoteHtml(fn);
+    } else {
+      const jd = gregorianToJd(y, m, d, h);
+      const cfg = mediceanMoonsElongationsJS(jd);
+      const lbl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} ${fnum(h, 2)}h`;
+      const box = mediceanMoonsBoxHtml(cfg, {
+        label: lbl,
+        title: `Medicean Stars of Jupiter — ${lbl} UT (Gregorian)`,
+        caption: `Jupiter Δ = ${fnum(cfg.jupiter_earth_distance_au, 4)} AU · 1 R_J = ${fnum(cfg.arcsec_per_rj, 2)}″ (${fnum(cfg.arcmin_per_rj, 3)}′) · ${cfg.ascii_diagram}`,
+      });
+      const rows = cfg.moons.map(mn => {
+        const st = mn.in_transit ? "Transit" : (mn.in_occultation ? "Occulted" : mn.side);
+        return `<tr><td><strong>${mn.roman_numeral} ${escHtml(mn.name)}</strong></td><td class="mono">${fsgn(mn.x_rj, 3)} R_J</td><td class="mono">${fsgn(mn.elongation_arcmin, 3)}′ (${fsgn(mn.elongation_arcsec, 1)}″)</td><td class="mono">${fsgn(mn.z_rj, 2)} R_J</td><td>${escHtml(st)}</td></tr>`;
+      }).join("");
+      const fn = `${FOOTNOTE_TAG}, Medicean stars of Jupiter at ${lbl} UT (JD ${fnum(jd, 4)}): Δ = ${fnum(cfg.jupiter_earth_distance_au, 4)} AU, 1 R_J = ${fnum(cfg.arcsec_per_rj, 2)}″, Laplace angle ${fnum(cfg.laplace_mean_angle_deg, 3)}°; ${cfg.moons.map(mn => `${mn.roman_numeral} ${mn.name} ${fsgn(mn.x_rj, 2)} R_J (${fsgn(mn.elongation_arcmin, 2)}′ ${mn.side})`).join("; ")}.`;
+      out.innerHTML = `<div class="callout ok"><strong>${escHtml(lbl)} UT:</strong> <code>${escHtml(cfg.ascii_diagram)}</code> · <strong>Δ:</strong> <code>${fnum(cfg.jupiter_earth_distance_au, 4)} AU</code> · <strong>1 R_J:</strong> <code>${fnum(cfg.arcsec_per_rj, 2)}″</code></div>` +
+        box +
+        `<div class="table-wrap"><table><thead><tr><th>Satellite</th><th>x (R_J)</th><th>Elongation</th><th>z (R_J)</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+        footnoteHtml(fn);
+    }
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadMediceanPreset(key) {
+  const p = MEDICEAN_PRESETS_JS[key];
+  if (!p) return;
+  document.getElementById("med-mode").value = p.mode;
+  document.getElementById("med-year").value = String(p.year);
+  document.getElementById("med-month").value = String(p.month);
+  document.getElementById("med-day").value = String(p.day);
+  document.getElementById("med-hour").value = String(p.hour);
+  runCtMedicean();
+}
+
+function runCtBrunoTusi() {
+  const out = document.getElementById("ct-bg-out");
+  if (!out) return;
+  try {
+    const tusiAng = parseStrictFloat(document.getElementById("bg-tusi-ang").value, "Tusi angle θ", -3600, 3600);
+    const piMax = parseStrictFloat(document.getElementById("bg-pi-max").value, "Parallax limit π_max (″)", 0.0001, 300000);
+    const thApp = parseStrictFloat(document.getElementById("bg-theta-app").value, "Apparent diameter θ_app (″)", 0.0001, 600000);
+    const distPc = parseStrictFloat(document.getElementById("bg-dist-pc").value, "Star distance (pc)", 0.001, 1e6);
+    const moonFrac = parseStrictFloat(document.getElementById("bg-moon-frac").value, "Lunar peak offset (d/D)", 0.0, 0.5);
+
+    const tusi = tusiCoupleStateJS(tusiAng, 1.0, 1.0);
+    const tycho = tychoStarDiameterParadoxJS(piMax, thApp);
+    const galStrip = tychoStarDiameterParadoxJS(piMax, 5.0);
+    const bruno = brunoExoplanetVisibilityJS(distPc);
+    const moon = galileoLunarMountainHeightJS(moonFrac, 1000.0);
+
+    const rows = [
+      ["Tusi-Couple / Copernicus III.4", `θ = ${fnum(tusiAng, 1)}°, r₁ = r₂ = 1`, `x = ${fnum(tusi.x, 6)}, y = ${tusi.y.toExponential(2)}`, `Rectilinear (|y| < 1e−15)`],
+      ["Tycho Giant-Star Paradox", `π ≤ ${fnum(piMax, 1)}″, θ = ${fnum(thApp, 1)}″`, `D ≥ ${fnum(tycho.min_distance_au, 1)} AU · R★ ≥ ${fnum(tycho.implied_star_radius_au, 3)} AU (${fnum(tycho.implied_star_radius_solar, 1)} R☉)`, tycho.exceeds_earth_orbit_radius ? "Exceeds 1 AU orbit" : "Sub-AU (resolved)"],
+      ["Galileo Irradiation-Stripped", `π ≤ ${fnum(piMax, 1)}″, θ = 5.0″`, `R★ ≥ ${fnum(galStrip.implied_star_radius_au, 4)} AU (${fnum(galStrip.implied_star_radius_solar, 2)} R☉)`, "Paradox collapsed"],
+      ["Bruno De Immenso Exoplanet", `D = ${fnum(distPc, 2)} pc, 1 AU Earth`, `Sep. ${fnum(bruno.max_angular_separation_arcsec, 4)}″ · Contrast ${bruno.flux_contrast.toExponential(2)} (+${fnum(bruno.delta_mag, 2)} mag)`, bruno.naked_eye_visible ? "Visible" : "Merged in glare (invisible)"],
+      ["Galileo 1610 Lunar Mountain", `d = ${fnum(moonFrac, 4)} D_moon (R = 1000 mi)`, `H = ${fnum(moon.height_italian_miles, 4)} Italian mi (${fnum(moon.height_iau_km, 3)} km IAU)`, moon.exceeds_four_italian_miles ? "> 4 Italian mi" : "≤ 4 Italian mi"],
+    ].map(([m, inp, res, ver]) => `<tr><td><strong>${escHtml(m)}</strong></td><td class="mono">${escHtml(inp)}</td><td class="mono">${escHtml(res)}</td><td>${escHtml(ver)}</td></tr>`).join("");
+
+    const fn = `${FOOTNOTE_TAG}, early-modern cosmological mechanics: Tusi-couple at θ = ${fnum(tusiAng, 1)}° yields x = ${fnum(tusi.x, 6)}, |y| = ${tusi.lateral_error.toExponential(1)}; Tycho giant-star bound at π_max = ${fnum(piMax, 1)}″, θ_app = ${fnum(thApp, 1)}″ gives D ≥ ${fnum(tycho.min_distance_au, 1)} AU and R_star ≥ ${fnum(tycho.implied_star_radius_au, 3)} AU (${fnum(tycho.implied_star_radius_solar, 1)} R_sun; shrinking to ${fnum(galStrip.implied_star_radius_au, 4)} AU at Galileo's 5″ disk); Bruno De immenso Earth-twin at ${fnum(distPc, 2)} pc gives separation ${fnum(bruno.max_angular_separation_arcsec, 4)}″ and flux contrast ${bruno.flux_contrast.toExponential(2)} (+${fnum(bruno.delta_mag, 2)} mag, true sol disk ${fnum(bruno.star_true_angular_diameter_arcsec, 5)}″); Galileo Sidereus Nuncius lunar mountain at d/D = ${fnum(moonFrac, 4)} yields H = ${fnum(moon.height_italian_miles, 4)} Italian miles (${fnum(moon.height_iau_km, 3)} km IAU).`;
+    out.innerHTML = `<div class="callout ok"><strong>Tusi |y|:</strong> <code>${tusi.lateral_error.toExponential(1)}</code> · <strong>Tycho R★:</strong> <code>${fnum(tycho.implied_star_radius_au, 3)} AU</code> · <strong>Bruno Sep.:</strong> <code>${fnum(bruno.max_angular_separation_arcsec, 3)}″</code> (<code>+${fnum(bruno.delta_mag, 2)} mag</code>) · <strong>Galileo Lunar Peak:</strong> <code>${fnum(moon.height_italian_miles, 3)} mi</code> (<code>${fnum(moon.height_iau_km, 2)} km</code>)</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Model / Argument</th><th>Parameters</th><th>Result</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+/* --- v1.3 REVOLUTIONS, FIRDARIA, VALENS DECENNIALS & BIANCHINI 1495 RAYS (tab-directions) --- */
+function loadRevPreset(key) {
+  const p = REV_PRESETS_JS[key];
+  if (!p) return;
+  document.getElementById("rev-ramc").value = p.ramc;
+  document.getElementById("rev-years").value = String(p.years);
+  document.getElementById("rev-canon").value = p.canon;
+  document.getElementById("rev-ret-ramc").value = p.retRamc;
+  document.getElementById("rev-lat").value = p.lat;
+  document.getElementById("rev-lon").value = p.lon;
+  document.getElementById("rev-age").value = p.age;
+  document.getElementById("rev-sect").value = p.sect;
+  runPdRevolution();
+  runPdTimeLords();
+}
+
+function runPdRevolution() {
+  const out = document.getElementById("pd-rev-out");
+  if (!out) return;
+  try {
+    const ramc0 = parseAngleLoose(document.getElementById("rev-ramc").value, "Natal RAMC");
+    const yrs = parseStrictInt(document.getElementById("rev-years").value, "Elapsed years", 1, 500);
+    const canon = document.getElementById("rev-canon").value || "alfonsine_1483";
+    const retRaw = String(document.getElementById("rev-ret-ramc").value ?? "").trim();
+    const latRaw = String(document.getElementById("rev-lat").value ?? "").trim();
+    const lat = latRaw === "" ? null : parseStrictFloat(latRaw, "Latitude φ", -89.9, 89.9);
+    const tab = tabulatedRevolutionRamcJS(ramc0, yrs, canon, { latDeg: lat, obliquityDeg: 23.5 });
+    const retRamc = retRaw === "" ? tab.return_ramc_deg : parseAngleLoose(retRaw, "Observed Return RAMC");
+    const cls = classifyRevolutionCanonJS(ramc0, retRamc, yrs);
+    const rows = cls.rankings.map((r, i) => `<tr${i === 0 ? ' class="row-current"' : ""}>` +
+      `<td class="mono">#${i + 1}</td><td><strong>${escHtml(r.canon_name)}</strong> <span class="badge ${r.tradition === "sidereal" ? "rasm" : (r.tradition === "julian" ? "cursive" : "ok")}">${escHtml(r.tradition)}</span></td>` +
+      `<td class="mono">${escHtml(EXCESS_OF_REVOLUTION_CANONS_JS[r.canon].excess_dms)}</td>` +
+      `<td class="mono">${fnum(r.predicted_ramc_deg, 2)}°</td><td class="mono">${fsgn(r.residual_deg, 3)}°</td><td class="mono">${fnum(r.implied_excess_per_year_deg, 4)}°/yr</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, solar revolution excess (faḍl al-dawr): natal RAMC ${fnum(tab.natal_ramc_deg, 2)}°, N = ${yrs} yr; ${tab.canon_name} (${tab.excess_per_year_dms}/yr) predicts RAMC ${fnum(tab.return_ramc_deg, 2)}° (MC ${tab.mc_str}${tab.asc_str ? `, ASC ${tab.asc_str} at φ = ${latLabel(lat)}` : ""}); forensic classification of return RAMC ${fnum(cls.return_ramc_deg, 2)}° ranks ${cls.best_canon} (${cls.best_tradition}) #1 at |Δ| = ${fnum(cls.best_abs_residual_deg, 3)}° (nearest other tradition Δ = ${fnum(cls.separation_to_other_tradition_deg, 2)}°${cls.ambiguous_aliasing ? "; modulo-360° aliasing warning" : ""}).`;
+    out.innerHTML = `<div class="callout ok"><strong>Tabulated (${escHtml(tab.canon)}):</strong> Return RAMC <code>${fnum(tab.return_ramc_deg, 2)}°</code> (<code>${escHtml(tab.return_ramc_dms)}</code>) · MC <code>${escHtml(tab.mc_str)}</code>${tab.asc_str ? ` · ASC <code>${escHtml(tab.asc_str)}</code>` : ""}<br>` +
+      `<strong>Forensic Classifier (vs Return RAMC ${fnum(cls.return_ramc_deg, 2)}°):</strong> <code>#1 ${escHtml(cls.best_canon)}</code> (${escHtml(cls.best_tradition)}, |res| <code>${fnum(cls.best_abs_residual_deg, 3)}°</code>)${cls.ambiguous_aliasing ? ' · <span class="badge rasm">aliasing warning</span>' : ""}</div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Historical Canon</th><th>Excess / yr</th><th>Pred. RAMC</th><th>Obs − Pred</th><th>Implied / yr</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runPdTimeLords() {
+  const out = document.getElementById("pd-tl-out");
+  if (!out) return;
+  try {
+    const lonStr = String(document.getElementById("rev-lon").value ?? "").trim();
+    const age = parseStrictFloat(document.getElementById("rev-age").value, "Age (years)", 0, 150);
+    const sect = document.getElementById("rev-sect").value || "diurnal";
+    const basis = document.getElementById("rev-valens-basis").value || "egyptian_360";
+    const prof = computeProfectionJS(lonStr, age);
+    const fird = computeFirdariaJS(sect, age);
+    // Read natal planet longitudes from Primary Directions chart frame if available, else canonical Hadrian-like sample
+    const sampleLons = { Sun: "8° Aquarius", Moon: "1° Aquarius", Mercury: "12° Capricorn", Venus: "12° Pisces", Mars: "22° Pisces", Jupiter: "1° Aquarius", Saturn: "10° Capricorn" };
+    const bodiesEl = document.getElementById("dir-bodies");
+    if (bodiesEl && bodiesEl.value) {
+      const epsVal = Number(document.getElementById("dir-eps") ? document.getElementById("dir-eps").value : 23.5) || 23.5;
+      bodiesEl.value.split(/\n+/).forEach(line => {
+        const eqIdx = line.indexOf("=");
+        if (eqIdx < 0) return;
+        const rawN = line.slice(0, eqIdx).trim().toLowerCase();
+        const ck = VALENS_PLANET_ALIASES_JS[rawN];
+        if (!ck || !(ck in VALENS_MINOR_MONTHS_JS)) return;
+        const rhs = line.slice(eqIdx + 1).trim();
+        try {
+          if (/^ra\b/i.test(rhs)) {
+            const m = rhs.match(/ra\s+([^\s]+)\s+dec\s+([^\s]+)/i);
+            if (m) sampleLons[ck] = equatorialToEclipticJS(parseAngleLoose(m[1], "RA"), parseAngleLoose(m[2], "Dec"), epsVal)[0];
+          } else {
+            sampleLons[ck] = parseLon(rhs.replace(/\blat\b.*$/i, "").trim());
+          }
+        } catch (_err) { /* keep default */ }
+      });
+    }
+    const starter = fird.sect === "diurnal" ? "Sun" : "Moon";
+    const val = computeValensDecennialsJS(sampleLons, { starter, yearBasis: basis, ageYears: age });
+    const fa = fird.active, va = val.active;
+    const rows = [
+      ["Annual Profection (Discrete)", `${prof.annual.sign} (House ${prof.annual.house})`, prof.annual.lord, `${prof.annual.lon_str} (age ${prof.completed_years}y)`],
+      ["Annual Profection (Continuous)", `${prof.annual_continuous.sign} (House ${prof.annual_continuous.house})`, prof.annual_continuous.lord, `${prof.annual_continuous.lon_str} (30°/yr)`],
+      ["Monthly Profection (30.4375d)", `${prof.monthly.sign} (House ${prof.monthly.house})`, prof.monthly.lord, `Step ${prof.monthly.step_index + 1}/12`],
+      ["Daily Profection (2.5d)", `${prof.daily.sign} (House ${prof.daily.house})`, prof.daily.lord, `Day ${fnum(prof.days_into_year, 1)} of year`],
+      [`Firdāriyya (${fird.scheme})`, `${fa.major_lord}${fa.sub_lord ? ` / ${fa.sub_lord}` : " (Node)"}`, fa.major_lord, `Major ${fnum(fa.major_start_year, 0)}–${fnum(fa.major_end_year, 0)}y${fa.sub_start_year !== null ? ` · Sub ${fnum(fa.sub_start_year, 2)}–${fnum(fa.sub_end_year, 2)}y` : ""}`],
+      [`Valens Decennials (129m · ${basis})`, `${va.general_lord} / ${va.sub_lord} / ${va.sub_sub_lord}`, va.general_lord, `Starter ${val.starter} · Seq: ${val.zodiacal_sequence.join("→")}`],
+    ].map(([m, res, lord, span]) => `<tr><td><strong>${escHtml(m)}</strong></td><td class="mono">${escHtml(res)}</td><td><strong>${escHtml(lord)}</strong></td><td class="mono">${escHtml(span)}</td></tr>`).join("");
+    const fn = `${FOOTNOTE_TAG}, classical time-lords at age ${fnum(age, 2)} yr from ${fmtLon(prof.natal_lon_deg)}: annual profection ${prof.annual.sign} (House ${prof.annual.house}, lord ${prof.annual.lord}), monthly ${prof.monthly.sign} (${prof.monthly.lord}), daily ${prof.daily.sign} (${prof.daily.lord}); Persian firdāriyya (${fird.scheme}, 75-yr cycle) ${fa.major_lord}${fa.sub_lord ? ` / ${fa.sub_lord}` : ""}; Vettius Valens 129-month decennials (${basis}, starter ${val.starter}, sequence ${val.zodiacal_sequence.join("-")}) ${va.general_lord} / ${va.sub_lord} / ${va.sub_sub_lord}.`;
+    out.innerHTML = `<div class="callout ok"><strong>Age ${fnum(age, 2)}y:</strong> Profection <code>${escHtml(prof.annual.sign)}</code> (<strong>${escHtml(prof.annual.lord)}</strong>) · <strong>Firdāriyya:</strong> <code>${escHtml(fa.major_lord)}${fa.sub_lord ? ` / ${escHtml(fa.sub_lord)}` : ""}</code> · <strong>Valens 129m:</strong> <code>${escHtml(va.general_lord)} / ${escHtml(va.sub_lord)} / ${escHtml(va.sub_sub_lord)}</code></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Time-Lord System</th><th>Active Sign / Period</th><th>Primary Lord</th><th>Interval / Sequence</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function runPdBianchini() {
+  const out = document.getElementById("pd-bia-out");
+  if (!out) return;
+  try {
+    const lon = parseLon(document.getElementById("bia-lon").value);
+    const beta = parseStrictFloat(document.getElementById("bia-beta").value, "Planet latitude β (°)", -85, 85);
+    const asp = parseStrictFloat(document.getElementById("bia-aspect").value, "Aspect angle (°)", -180, 180);
+    const latRaw = String(document.getElementById("rev-lat") ? document.getElementById("rev-lat").value : "").trim();
+    const phi = latRaw === "" ? 45.0 : parseStrictFloat(latRaw, "Latitude φ (°)", -65, 65);
+    const r = bianchiniRayWithLatitudeJS(lon, beta, asp, { phiDeg: phi });
+    const gc = exactSphericalRayEclipticIntersectionJS(lon, beta, asp);
+    const aspects = [60, -60, 90, -90, 120, -120, 180];
+    const rows = aspects.map(a => {
+      const ra = bianchiniRayWithLatitudeJS(lon, beta, a, { phiDeg: phi });
+      const gca = exactSphericalRayEclipticIntersectionJS(lon, beta, a);
+      return `<tr${Math.abs(a - asp) < 1e-6 ? ' class="row-current"' : ""}>` +
+        `<td><strong>${escHtml(ra.aspect_label)}</strong> (${a > 0 ? "+" : ""}${a}°)</td>` +
+        `<td class="mono">${escHtml(fmtLon(ra.ray_lon_deg))}</td>` +
+        `<td class="mono">${fsgn(ra.ray_lat_bianchini_deg, 3)}°</td>` +
+        `<td class="mono">${fsgn(ra.ray_lat_great_circle_deg, 3)}° (${fsgn(ra.bianchini_vs_great_circle_lat_arcmin, 2)}′)</td>` +
+        `<td class="mono">${fsgn(ra.ecliptic_projection_shift_deg * 60, 2)}′</td>` +
+        `<td class="mono">${gca.great_circle_feasible ? `${escHtml(fmtLon(gca.ecliptic_hit_lon_deg))} (${fsgn(gca.longitude_shift_deg * 60, 2)}′)` : "infeasible (antipode −β)"}</td></tr>`;
+    }).join("");
+    const fn = `${FOOTNOTE_TAG}, Giovanni Bianchini (1495, Ferrara) planetary ray cum latitudine for planet at ${fmtLon(lon)}, β = ${fsgn(beta, 2)}°, ${r.aspect_label} (${asp}°), ε = 23°33′30″, φ = ${latLabel(phi)}: Bianchini cosine law β_ray = β cos θ = ${fsgn(r.ray_lat_bianchini_deg, 4)}° vs. inclined great circle ${fsgn(r.ray_lat_great_circle_deg, 4)}° (Δ = ${fsgn(r.bianchini_vs_great_circle_lat_arcmin, 2)}′); ray RA ${fnum(r.ray_ra_deg, 4)}° (ΔRA ${fsgn(r.ra_shift_deg, 4)}°), meridian projection shift ${fsgn(r.ecliptic_projection_shift_deg * 60, 2)}′, OA shift ${r.oa_shift_deg !== null ? `${fsgn(r.oa_shift_deg * 60, 2)}′` : "n/a"}; exact spherical ecliptic intersection ${gc.great_circle_feasible ? `${fmtLon(gc.ecliptic_hit_lon_deg)} (Δλ ${fsgn(gc.longitude_shift_deg * 60, 2)}′)` : "infeasible on ecliptic for opposition with β ≠ 0"}.`;
+    out.innerHTML = `<div class="callout ok"><strong>Bianchini (1495) ${escHtml(r.aspect_label)}:</strong> <code>β_ray = β cos θ = ${fsgn(r.ray_lat_bianchini_deg, 3)}°</code> (vs inclined GC <code>${fsgn(r.ray_lat_great_circle_deg, 3)}°</code>, Δ <code>${fsgn(r.bianchini_vs_great_circle_lat_arcmin, 2)}′</code>) · <strong>RA shift:</strong> <code>${fsgn(r.ra_shift_deg * 60, 2)}′</code> · <strong>OA shift (φ=${fnum(phi, 1)}°):</strong> <code>${fsgn(r.oa_shift_deg * 60, 2)}′</code></div>` +
+      `<div class="table-wrap"><table><thead><tr><th>Aspect Ray</th><th>Ray Lon.</th><th>β cos θ</th><th>Inclined GC (Δ)</th><th>Meridian Δλ</th><th>Exact Spherical Ecliptic Hit</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      footnoteHtml(fn);
+  } catch (e) { out.innerHTML = errorHtml(e); }
+}
+
+function loadWorkedExample(tabName, exampleKey) {
+  if (!exampleKey) return;
+  if (tabName === "abjad" && exampleKey === "abjad_17") { runAbjad(17); return; }
+  if (tabName === "conj" && exampleKey === "conj_disagree") {
+    const cf = document.getElementById("conj-filter");
+    if (cf) cf.value = "disagree";
+    renderConjTable(); runProfCalc(); return;
+  }
+  if (tabName === "phasis" && exampleKey === "regulus1530") { loadPhPreset("star", "regulus1530"); return; }
+  if (tabName === "sphaera" && exampleKey === "louvain_astrolabe") { loadAstPreset("louvain"); runSphMercator(); return; }
+  if (tabName === "courts" && exampleKey === "padua_stack") { loadMediceanPreset("padua_stack"); runCtBrunoTusi(); return; }
+  if (tabName === "directions" && exampleKey === "cromwell_sun_jupiter") {
+    loadDirPreset("cromwell_sun_jupiter"); loadRevPreset("alfonsine_10y"); runPdBianchini(); return;
+  }
+  if (tabName === "chain") { loadChainPreset(exampleKey); return; }
+  if (tabName === "houses") { loadHousePreset(exampleKey); return; }
+  if (tabName === "zij" && FORENSICS_PRESETS_JS[exampleKey]) { loadForensicsPreset(exampleKey); return; }
+  if (tabName === "almagest" && HOROSCOPE_PRESETS[exampleKey]) {
+    document.getElementById("ha-preset").value = exampleKey;
+    runHoroscopeAuditJS();
+    if (exampleKey === "hadrian_l76") {
+      document.getElementById("alm-year").value = "76";
+      document.getElementById("alm-month").value = "1";
+      document.getElementById("alm-day").value = "24";
+      document.getElementById("alm-hour").value = "6";
+      document.getElementById("alm-cal").value = "julian";
+      runAlmagestCalc();
+    }
+    return;
+  }
+  if (tabName === "geom" && exampleKey === "hadrian_l76") {
+    document.getElementById("geom-asc").value = "1° Aquarius 00'";
+    document.getElementById("geom-mc").value = "22° Scorpio 00'";
+    document.getElementById("geom-eps").value = "23.68";
+    runGeomSolver();
+    return;
+  }
+  if (typeof applyPresetParam === "function") applyPresetParam(exampleKey, null);
+}
+
 /* --- TAB SWITCHING & INIT --- */
-const VALID_TABS = new Set(["home", "chain", "geom", "abjad", "conj", "almagest", "houses", "zij", "directions", "phasis", "courts"]);
+const VALID_TABS = new Set(["home", "chain", "geom", "abjad", "conj", "almagest", "houses", "zij", "directions", "phasis", "courts", "sphaera"]);
 const VALID_LENSES = new Set(["all", "persian", "greek"]);
 let CURRENT_LENS = "all";
 let CURRENT_TAB = "home";
@@ -1394,8 +2366,14 @@ function applyPresetParam(preset, valParam) {
     document.getElementById("zij-hour").value = zh;
     document.getElementById("zij-cal").value = zc;
     runZijCompare();
+  } else if (CURRENT_TAB === "zij" && FORENSICS_PRESETS_JS[preset]) {
+    loadForensicsPreset(preset);
   } else if (CURRENT_TAB === "directions" && DIR_PRESETS_JS[preset]) {
     loadDirPreset(preset);
+  } else if (CURRENT_TAB === "sphaera") {
+    if (SPHAERA_PRESETS_JS.clime[preset]) loadSphClimePreset(preset);
+    else if (SPHAERA_PRESETS_JS.cities[preset]) loadSphCityPreset(preset);
+    else if (SPHAERA_PRESETS_JS.babylonian[preset]) loadBabPreset(preset);
   } else if (CURRENT_TAB === "geom") {
     const geomPresets = {
       hadrian_l76: ["1° Aquarius 00'", "22° Scorpio 00'", "23.68"],
@@ -1429,10 +2407,13 @@ document.querySelectorAll(".lens-btn").forEach(btn => {
 });
 document.querySelectorAll("[data-open-tool]").forEach(btn => {
   btn.addEventListener("click", () => {
-    activateTab(btn.dataset.openTool, {
+    const tab = btn.dataset.openTool;
+    const ex = btn.dataset.loadExample || "";
+    activateTab(tab, {
       lens: btn.dataset.openLens || CURRENT_LENS,
-      focus: btn.dataset.openFocus === "1",
+      focus: !ex && btn.dataset.openFocus === "1",
     });
+    if (ex) loadWorkedExample(tab, ex);
     window.scrollTo(0, 0);
   });
 });
@@ -1562,6 +2543,12 @@ document.querySelectorAll("[data-zij-eq-preset]").forEach(btn => {
   });
 });
 document.getElementById("btn-zij-sexag-run").addEventListener("click", runZijSexag);
+document.getElementById("btn-zij-for-run").addEventListener("click", runZijForensics);
+document.getElementById("zij-for-mode").addEventListener("change", runZijForensics);
+document.getElementById("zij-for-quantum").addEventListener("change", runZijForensics);
+document.querySelectorAll("[data-forensics-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadForensicsPreset(btn.dataset.forensicsPreset));
+});
 
 /* v0.4 instrument: primary directions */
 document.getElementById("btn-dir-run").addEventListener("click", runDirPair);
@@ -1614,6 +2601,69 @@ document.querySelectorAll("[data-ct-preset]").forEach(btn => {
   btn.addEventListener("click", () => loadCtPreset(btn.dataset.ctPreset));
 });
 
+/* v1.1 instrument: De Sphaera, Noteworthy Cities & Babylonian ZODIAC */
+document.getElementById("btn-sph-clime-run").addEventListener("click", runSphClime);
+document.getElementById("sph-gnomon").addEventListener("change", runSphClime);
+document.getElementById("btn-sph-par-run").addEventListener("click", runSphParallels);
+document.getElementById("btn-sph-city-run").addEventListener("click", runSphCity);
+document.getElementById("sph-city-a").addEventListener("change", runSphCity);
+document.getElementById("sph-city-b").addEventListener("change", runSphCity);
+document.getElementById("sph-city-mode").addEventListener("change", runSphCity);
+document.getElementById("btn-sph-stretch-run").addEventListener("click", runSphStretch);
+document.getElementById("btn-bab-sys-run").addEventListener("click", runBabSystem);
+document.getElementById("bab-model").addEventListener("change", runBabSystem);
+document.getElementById("btn-bab-anaph-run").addEventListener("click", runBabAnaphora);
+document.getElementById("bab-anaph-scheme").addEventListener("change", runBabAnaphora);
+document.getElementById("btn-bab-dod-run").addEventListener("click", runBabDodekatemoria);
+document.querySelectorAll("[data-sph-clime-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadSphClimePreset(btn.dataset.sphClimePreset));
+});
+document.querySelectorAll("[data-sph-city-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadSphCityPreset(btn.dataset.sphCityPreset));
+});
+document.querySelectorAll("[data-bab-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadBabPreset(btn.dataset.babPreset));
+});
+
+/* v1.2 instruments: Astrolabe Plate, Mercator Loxodrome, Magini/AlchemEast & 100-Chart Historical Sylloge */
+document.getElementById("btn-ast-run").addEventListener("click", () => runSphAstrolabe());
+document.getElementById("btn-mer-run").addEventListener("click", runSphMercator);
+document.querySelectorAll("[data-ast-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadAstPreset(btn.dataset.astPreset));
+});
+document.getElementById("btn-mag-run").addEventListener("click", runCtMagini);
+document.getElementById("btn-alk-run").addEventListener("click", runCtAlkindi);
+document.getElementById("btn-miz-run").addEventListener("click", runCtMizan);
+document.querySelectorAll("[data-mag-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadMagPreset(btn.dataset.magPreset));
+});
+document.querySelectorAll("[data-iatro-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadIatroPreset(btn.dataset.iatroPreset));
+});
+["cor-trad", "cor-house", "cor-ephem"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderCorpusList);
+});
+document.getElementById("cor-search").addEventListener("input", renderCorpusList);
+
+/* v1.3 instruments: Galileo 1610 Medicean Stars, Bruno/Tusi, Solar Revolutions, Firdaria/Decennials & Bianchini 1495 */
+document.getElementById("btn-med-run").addEventListener("click", runCtMedicean);
+document.getElementById("med-mode").addEventListener("change", runCtMedicean);
+document.querySelectorAll("[data-med-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadMediceanPreset(btn.dataset.medPreset));
+});
+document.getElementById("btn-bg-run").addEventListener("click", runCtBrunoTusi);
+document.getElementById("btn-rev-run").addEventListener("click", runPdRevolution);
+document.getElementById("rev-canon").addEventListener("change", runPdRevolution);
+document.querySelectorAll("[data-rev-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadRevPreset(btn.dataset.revPreset));
+});
+document.getElementById("btn-tl-run").addEventListener("click", runPdTimeLords);
+["rev-sect", "rev-valens-basis"].forEach(id => {
+  document.getElementById(id).addEventListener("change", runPdTimeLords);
+});
+document.getElementById("btn-bia-run").addEventListener("click", runPdBianchini);
+document.getElementById("bia-aspect").addEventListener("change", runPdBianchini);
+
 /* Scholarly footnotes and chart diagrams (delegated so re-rendered output stays wired) */
 function copyTextToClipboard(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1639,15 +2689,16 @@ function downloadChartSvg(box) {
   const view = box.querySelector(".chart-view:not([hidden]) svg") || box.querySelector("svg");
   if (!view) return;
   const style = box.querySelector(".chart-view:not([hidden])");
-  const kind = style && style.dataset.style ? style.dataset.style : "wheel";
+  const kind = style && style.dataset.style ? style.dataset.style : (box.dataset.svgKind || "wheel");
+  const css = kind === "residuals" ? RESID_STANDALONE_CSS : (kind === "astrolabe" ? ASTROLABE_STANDALONE_CSS : (kind === "medicean" ? MEDICEAN_STANDALONE_CSS : CHART_STANDALONE_CSS));
   const ns = "http:" + "//www.w3.org/2000/svg";
   const markup = view.outerHTML
     .replace("<svg ", `<svg xmlns="${ns}" style="background:#fff;color:#111" `)
-    .replace(/(<svg[^>]*>)/, `$1<style>${CHART_STANDALONE_CSS}</style>`);
+    .replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`);
   const blob = new Blob([markup], { type: "image/svg+xml" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `sidera_chart_${kind}.svg`;
+  a.download = `sidera_${kind}.svg`;
   a.click();
 }
 
@@ -1669,13 +2720,28 @@ document.addEventListener("click", ev => {
     const box = latexBtn.closest(".footnote-box");
     const fb = box && box.querySelector(".copy-feedback");
     const textEl = box && box.querySelector(".footnote-text");
+    const say = (msg, ms) => { if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ""; }, ms); } };
+    if (latexBtn.dataset.forensicsLatex === "1" && LAST_FORENSICS_LATEX) {
+      copyTextToClipboard(LAST_FORENSICS_LATEX).then(() => say("Critical-apparatus LaTeX (†) copied.", 2000))
+        .catch(() => say("Clipboard unavailable. LaTeX could not be copied.", 3200));
+      return;
+    }
     const scope = box && box.parentElement;
     const tables = scope ? Array.from(scope.querySelectorAll("table")) : [];
     const grids = tables.map(t => Array.from(t.rows).map(tr => Array.from(tr.cells).map(td => td.textContent.trim())));
     const latex = resultLatexJS(grids, textEl ? textEl.textContent : "");
-    const say = (msg, ms) => { if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ""; }, ms); } };
     copyTextToClipboard(latex).then(() => say(grids.length ? `LaTeX copied (${grids.length} table${grids.length > 1 ? "s" : ""}).` : "LaTeX footnote copied.", 2000))
       .catch(() => say("Clipboard unavailable. LaTeX could not be copied.", 3200));
+    return;
+  }
+  const dishasBtn = target.closest("[data-copy-dishas]");
+  if (dishasBtn) {
+    const box = dishasBtn.closest(".footnote-box");
+    const fb = box && box.querySelector(".copy-feedback");
+    const say = (msg, ms) => { if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ""; }, ms); } };
+    if (!LAST_FORENSICS_DISHAS) { say("Nothing to export.", 1800); return; }
+    copyTextToClipboard(LAST_FORENSICS_DISHAS).then(() => say("DISHAS JSON copied.", 2000))
+      .catch(() => say("Clipboard unavailable. DISHAS JSON could not be copied.", 3200));
     return;
   }
   const aspBtn = target.closest("[data-chart-aspects]");
@@ -1701,6 +2767,26 @@ document.addEventListener("click", ev => {
     box.querySelectorAll(".chart-view").forEach(v => { v.hidden = v.dataset.style !== want; });
     return;
   }
+  const corItem = target.closest("[data-cor-id]");
+  if (corItem) {
+    selectCorpusChart(corItem.dataset.corId);
+    return;
+  }
+  const corLoad = target.closest("[data-cor-load]");
+  if (corLoad) {
+    loadCorpusChartIntoAuditor(corLoad.dataset.corLoad);
+    return;
+  }
+  const corDishas = target.closest("[data-cor-dishas]");
+  if (corDishas) {
+    const box = corDishas.closest(".footnote-box");
+    const fb = box && box.querySelector(".copy-feedback");
+    const say = (msg, ms) => { if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ""; }, ms); } };
+    if (!LAST_CORPUS_DISHAS) { say("Nothing to export.", 1800); return; }
+    copyTextToClipboard(LAST_CORPUS_DISHAS).then(() => say("DISHAS JSON copied.", 2000))
+      .catch(() => say("Clipboard unavailable. DISHAS JSON could not be copied.", 3200));
+    return;
+  }
   const dl = target.closest("[data-download-svg]");
   if (dl) {
     const box = dl.closest("[data-chart-box]");
@@ -1718,6 +2804,7 @@ renderConjTable();
 runProfCalc();
 runAlmagestCalc();
 runHoroscopeAuditJS();
+renderCorpusList();
 runPalExplorer();
 document.getElementById("zij-dec-input").value = zijDemoDeclinationTable(ZIJ_MODELS_JS.ptolemy_almagest.obliquity, 9, 20);
 document.getElementById("zij-eq-input").value = zijDemoEquationTable("ptolemy_almagest", false);
@@ -1725,6 +2812,7 @@ renderZijGlossary();
 runHousesCompute();
 runHouseInverter();
 runZijCompare();
+loadForensicsPreset("almagest_declination");
 runZijCrack();
 runZijEquationCrack();
 runZijSexag();
@@ -1732,6 +2820,9 @@ runDirPair();
 runDirScan();
 runDirRapt();
 runDirInverse();
+runPdRevolution();
+runPdTimeLords();
+runPdBianchini();
 populateStarSelects();
 runPhStar();
 runPhHeliacal();
@@ -1739,7 +2830,19 @@ runPhParans();
 runPhGoal();
 runCtHours();
 runCtDecumbiture();
+runCtMagini();
+runCtMizan();
 runCtCosmology();
+runCtMedicean();
+runCtBrunoTusi();
+populateCitySelects();
+runSphClime();
+runSphCity();
+runSphAstrolabe("Rhodes");
+runSphMercator();
+runBabSystem();
+runBabAnaphora();
+runBabDodekatemoria();
 
 (function initFromQuery() {
   const qs = new URLSearchParams(window.location.search || "");

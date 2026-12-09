@@ -1,0 +1,47 @@
+{
+  "title": "Sidera: Computational Verification and Forensic Tools for Pre-Modern Horoscopes, Historical Planetary Tables, and Classical Astronomical Procedures",
+  "version": "1.3.0",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "AGPL-3.0-or-later",
+  "language": "eng",
+  "publication_date": "2026-12-05",
+  "creators": [
+    {
+      "name": "Kraft, Jonathan",
+      "affiliation": "Independent Researcher (Barbaric Spheres)"
+    }
+  ],
+  "description": "Sidera is an open-source (AGPL-3.0-or-later), deterministic Python library, command-line interface, and offline zero-bundler browser workbench for computational verification and forensic analysis of pre-modern horoscopes, historical ephemerides, classical spherical procedures, and scribal paleography. Version 1.3.0 provides 27 library modules, an 8-engine historical ephemeris suite and forensic tradition classifier (Almagest, Handy Tables, al-Battani Zij al-Sabi, Toledan Tables, Ratdolt 1483 Parisian Alfonsine Tables, Reinhold 1551 Prutenic Tables, Kepler 1627 Tabulae Rudolphinae, and Swiss Ephemeris), Giovanni Bianchini's 1495 radiatio cum latitudine and 2-D double-entry table forensics, Tusi-couple libration, Giordano Bruno's De immenso optical analysis, Galileo's 1610 Sidereus Nuncius lunar mountains and Medicean satellites, historical solar revolutions (fadl al-dawr), profections, firdariyya, and Vettius Valens 129-month decennials, together with a 125-chart JSON Schema Draft 2020-12 Open Historical Horoscope Sylloge spanning 754 BCE to AD 1661.",
+  "keywords": [
+    "historical astronomy",
+    "digital humanities",
+    "pre-modern horoscopes",
+    "ephemeris forensics",
+    "Almagest",
+    "Handy Tables",
+    "Zij al-Sabi",
+    "Toledan Tables",
+    "Alfonsine Tables",
+    "Prutenic Tables",
+    "Tabulae Rudolphinae",
+    "Babylonian astronomy",
+    "spherical astronomy",
+    "primary directions",
+    "planispheric astrolabe",
+    "paleography"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/barbaricspheres/sidera",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://barbaricspheres.github.io/sidera/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    }
+  ],
+  "notes": "Open-source scholarly software archive by Jonathan Kraft (Barbaric Spheres). Includes machine-readable citation metadata (CITATION.cff), JOSS manuscript package (joss/paper.md and joss/paper.bib), and 7 standalone reproducible benchmark scripts."
+}

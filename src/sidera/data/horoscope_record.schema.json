@@ -26,8 +26,8 @@
   "properties": {
     "id": {"type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 3},
     "title": {"type": "string", "minLength": 3},
-    "tradition": {"enum": ["hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin"]},
-    "category": {"enum": ["nativity", "mundane_ingress", "conjunction", "foundation", "ephemeris_reference"]},
+    "tradition": {"enum": ["babylonian", "hellenistic_greek", "byzantine", "perso_arabic", "medieval_latin", "renaissance_latin"]},
+    "category": {"enum": ["nativity", "mundane_ingress", "conjunction", "foundation", "ephemeris_reference", "decumbiture"]},
     "julian_day_ut": {"type": ["number", "null"], "minimum": 1000000.0, "maximum": 2500000.0},
     "date_precision": {"enum": ["minute", "hour", "day", "month", "year", "undated"]},
     "time_basis": {"type": "string"},
@@ -44,7 +44,7 @@
         "note": {"type": "string"}
       }
     },
-    "numeral_script": {"enum": ["greek", "latin", "arabic"]},
+    "numeral_script": {"enum": ["cuneiform", "greek", "latin", "arabic"]},
     "zodiac_frame": {"enum": ["tropical", "sidereal_babylonian", "sidereal_sasanian", "unknown"]},
     "obliquity_deg": {"type": "number", "minimum": 22.0, "maximum": 25.0},
     "ramc_deg": {"type": "number", "minimum": 0.0, "maximum": 360.0},

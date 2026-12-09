@@ -171,3 +171,108 @@ const COURTS_PRESETS_JS = {
   // A Milanese court election at noon, 1490 May 1
   sforza1490: { year: 1490, month: 5, day: 1, hour: 12.0, lat: 45.4642, lon: 9.19, cal: "historical" },
 };
+
+/* --- v1.1 MANUSCRIPT TABLE FORENSICS LAB PRESETS --- */
+const FORENSICS_PRESETS_JS = {
+  almagest_declination: {
+    label: "Almagest I.14 Declination Table with 2 Scribal Corruptions",
+    mode: "declination",
+    quantum: "1",
+    argName: "longitude",
+    entryName: "declination",
+    note: "Ptolemy's Almagest obliquity (23;51,20) at 6° steps with two classic minuscule scribal slips injected at 30° (11;40 → 11;50, μ↔ν +10′) and 66° (21;40,58 → 21;20,58, μ↔κ −20′).",
+    text: [
+      "6, 2;25,22", "12, 4;49,25", "18, 7;10,46", "24, 9;28,05",
+      "30, 11;50,00", "36, 13;45,07", "42, 15;42,04", "48, 17;29,27",
+      "54, 19;05,54", "60, 20;30,09", "66, 21;20,58", "72, 22;37,17",
+      "78, 23;18,11", "84, 23;43,01", "90, 23;51,20",
+    ].join("\n"),
+  },
+  babylonian_zigzag: {
+    label: "Babylonian System B Daylight/Lunar Zigzag Fragment",
+    mode: "zigzag",
+    quantum: "1",
+    argName: "step",
+    entryName: "lunar_velocity_deg_per_day",
+    note: "Babylonian System B lunar velocity zigzag (ACT Col. F: m = 11;05,05, M = 15;16,05, d = 0;36,00, exact period P = 251/18 = 13;56,40) with one cuneiform 10-wedge slip injected at row 8 (13;00,10 → 12;50,10, −10′).",
+    text: [
+      "1, 13;20,00", "2, 13;56,00", "3, 14;32,00", "4, 15;08,00",
+      "5, 14;48,10", "6, 14;12,10", "7, 13;36,10", "8, 12;50,10",
+      "9, 12;24,10", "10, 11;48,10", "11, 11;12,10", "12, 11;34,00",
+      "13, 12;10,00", "14, 12;46,00", "15, 13;22,00", "16, 13;58,00",
+      "17, 14;34,00", "18, 15;10,00",
+    ].join("\n"),
+  },
+  paradosis_equation: {
+    label: "Displaced Paradosis Equation Fragment",
+    mode: "equation",
+    quantum: "1",
+    argName: "anomaly",
+    entryName: "displaced_solar_equation",
+    note: "Byzantine Paradosis / Zīj-i Ilkhānī positive-displaced solar equation (max 2;00,30, displacement +2;01,00) at 20° steps with one scribal slip injected at 140° (0;41,27 → 0;51,27, +10′).",
+    text: [
+      "20, 1;21,07", "40, 0;45,36", "60, 0;18,30", "80, 0;03,08",
+      "100, 0;01,41", "120, 0;14,51", "140, 0;51,27", "160, 1;18,24",
+      "180, 2;01,00", "200, 2;43,36", "220, 3;20,33", "240, 3;47,09",
+      "260, 4;00,19", "280, 3;58,52", "300, 3;43,30", "320, 3;16,24",
+      "340, 2;40,53",
+    ].join("\n"),
+  },
+};
+
+/* --- v1.1 DE SPHAERA, NOTEWORTHY CITIES & BABYLONIAN ZODIAC PRESETS --- */
+const SPHAERA_PRESETS_JS = {
+  clime: {
+    rhodes: { lat: "36", hours: "", eps: "23;51,20", alt: "54", gnomon: "60" },
+    alexandria: { lat: "31", hours: "", eps: "23;51,20", alt: "59", gnomon: "60" },
+    rome: { lat: "41.6667", hours: "", eps: "23.56", alt: "45", gnomon: "12" },
+    wittenberg: { lat: "51.9", hours: "", eps: "23.56", alt: "38.1", gnomon: "12" },
+  },
+  cities: {
+    alex_babylon: { a: "Alexandria", b: "Babylon", mode: "historical" },
+    toledo_venice: { a: "Toledo", b: "Venice", mode: "historical" },
+    toledo_wittenberg: { a: "Toledo", b: "Wittenberg", mode: "historical" },
+    alex_rome: { a: "Alexandria", b: "Rome", mode: "historical" },
+  },
+  babylonian: {
+    solar_a: { model: "solar_column_b", start: "10", steps: "12" },
+    lunar_b: { model: "lunar_b_velocity", start: "13;20", steps: "14" },
+    anaph_bab: { scheme: "babylon_system_a", sun: "15° Aries", hrs: "4" },
+    anaph_alex: { scheme: "alexandria_system_a", sun: "15° Aries", hrs: "4" },
+    dod_x13: { base: "15° Taurus", target: "15° Scorpio", orb: "2" },
+  },
+  astrolabe: {
+    alexandria: { lat: "31", eps: "23.5", label: "Alexandria (31° N, Clime III)" },
+    rhodes: { lat: "36", eps: "23.5", label: "Rhodes (36° N, Clime IV)" },
+    bologna: { lat: "44.5", eps: "23.5", label: "Bologna (44.5° N)" },
+    louvain: { lat: "50.9", eps: "23.5", label: "Louvain (50.9° N, Mercator)" },
+  },
+};
+
+/* --- v1.2 MAGINI (1607) & ALCHEMEAST IATRO PRESETS --- */
+const IATRO_PRESETS_JS = {
+  magini: {
+    perigee_1607: { year: 1606, month: 1, day: 1, hour: 11.244, cal: "gregorian", label: "Magini 1607 f. 34v · Perigee Fast Moon (1 Jan 1606)" },
+    apogee_1607: { year: 1553, month: 5, day: 10, hour: 19.3873, cal: "julian", label: "Magini 1607 f. 34r · Campionibus Apogee Slow Moon (10 May 1553)" },
+  },
+  mizan: {
+    dhahab: { word: "ذهب", hot: "4", cold: "1", lon: "15° Leo", label: "Gold (dhahab)" },
+    fidda: { word: "فضة", hot: "1", cold: "2", lon: "15° Cancer", label: "Silver (fiḍḍa)" },
+    hadid: { word: "حديد", hot: "8", cold: "1", lon: "15° Aries", label: "Iron (ḥadīd)" },
+    rasas: { word: "رصاص", hot: "1", cold: "8", lon: "15° Capricorn", label: "Lead (raṣāṣ)" },
+  },
+};
+
+/* --- v1.3 GALILEO 1610 MEDICEAN STARS, BRUNO DE IMMENSO, TUSI COUPLE & REVOLUTIONS PRESETS --- */
+const MEDICEAN_PRESETS_JS = {
+  padua_stack: { mode: "stack", year: 1610, month: 1, day: 7, hour: 17, label: "Galileo's Padua Log: 7–15 Jan 1610 (8 nights)" },
+  jan7_1610:   { mode: "single", year: 1610, month: 1, day: 7, hour: 17, label: "7 Jan 1610 17h UT · First Discovery (2E, 1W)" },
+  jan13_1610:  { mode: "single", year: 1610, month: 1, day: 13, hour: 18, label: "13 Jan 1610 18h UT · First All-Four Sighting (1E, 3W)" },
+  jan15_1610:  { mode: "single", year: 1610, month: 1, day: 15, hour: 19, label: "15 Jan 1610 19h UT · Four All West (0E, 4W)" },
+};
+
+const REV_PRESETS_JS = {
+  alfonsine_10y: { ramc: "82;10", years: 10, retRamc: "235;20", canon: "alfonsine_1483", lat: "48", lon: "15° Scorpio", age: "28.5", sect: "diurnal" },
+  tajika_10y:    { ramc: "82;10", years: 10, retRamc: "293;40", canon: "suryasiddhanta_tajika", lat: "23.18", lon: "15° Aries", age: "34.25", sect: "nocturnal_deferred_nodes" },
+  battani_25y:   { ramc: "120;00", years: 25, retRamc: "125;00", canon: "al_battani", lat: "35.95", lon: "1° Aquarius", age: "42.0", sect: "nocturnal_embedded_nodes" },
+};
