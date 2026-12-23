@@ -1,29 +1,44 @@
 cff-version: 1.2.0
-message: "If you use Sidera in scholarly research, editions, or historical verifications, please cite it using this metadata."
-title: "Sidera: Computational Verification and Forensic Tools for Historical Horoscopes and Conjunctional Tables"
-version: 0.2.1
-date-released: 2026-12-04
-license: AGPL-3.0-or-later
+message: "If you use Sidera in scholarly research, please cite it using the metadata from this file."
+type: software
+title: "Sidera: Computational Verification and Forensic Tools for Pre-Modern Horoscopes, Historical Planetary Tables, and Classical Astronomical Procedures"
+abstract: >-
+  Sidera is an open-source, deterministic Python library, command-line interface,
+  and zero-bundler offline browser workbench for the computational verification and
+  forensic analysis of pre-modern horoscopes, historical planetary tables, spherical
+  geodesy, astrolabes, and scribal numeral paleography. Version 1.3.0 spans 27
+  library modules, an 8-engine historical ephemeris suite and forensic classifier
+  (Almagest, Handy Tables, al-Battani Zij al-Sabi, Toledan Tables, Parisian
+  Alfonsine Tables 1483, Reinhold Prutenic Tables 1551, Kepler Tabulae Rudolphinae
+  1627, and Swiss Ephemeris), Bianchini 1495 double-entry latitude-ray tables,
+  Copernican-Tusi-Bruno-Galileo cosmological and Medicean-satellite mechanics,
+  classical solar revolutions and time-lord systems, and a 125-chart
+  schema-validated Open Historical Horoscope Sylloge (754 BCE to AD 1661).
+version: "1.3.0"
+date-released: "2026-12-05"
+license: "AGPL-3.0-or-later"
 repository-code: "https://github.com/barbaricspheres/sidera"
 url: "https://barbaricspheres.github.io/sidera/"
 authors:
-  - family-names: Kraft
-    given-names: Jonathan
+  - given-names: "Jonathan"
+    family-names: "Kraft"
     orcid: "https://orcid.org/0009-0002-8211-7853"
+    affiliation: "Independent Researcher (Barbaric Spheres)"
+    website: "https://github.com/barbaricspheres/sidera"
 keywords:
-  - historical astronomy
-  - digital humanities
-  - pre-modern horoscopes
-  - Ptolemy Almagest
-  - Greek and Latin paleography
-  - Islamic astral sciences
-  - conjunctional astrology
-  - spherical astronomy
-  - abjad numerals
-abstract: >-
-  Sidera is an open-source, deterministic Python library, CLI, and zero-install
-  browser workbench for reconstructing, auditing, and verifying pre-modern
-  Greek, Byzantine, Arabic, and Latin horoscopes, Ptolemy's Almagest planetary
-  models, historical eras, Saturn-Jupiter conjunction series, excess-of-revolution
-  Ascendant chains, Arabic abjad / Greek Milesian / Latin Roman scribal slips,
-  Hellenistic-medieval bound systems, and geographic ingress bands.
+  - historical-astronomy
+  - digital-humanities
+  - horoscopes
+  - zij
+  - spherical-astronomy
+  - babylonian-astronomy
+  - hellenistic-astronomy
+  - arabic-astronomy
+  - toledan-tables
+  - alfonsine-tables
+  - prutenic-tables
+  - rudolphine-tables
+  - astrolabe
+  - primary-directions
+  - paleography
+  - chronology
