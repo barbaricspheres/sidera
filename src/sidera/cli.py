@@ -3208,11 +3208,11 @@ def _cmd_babylonian(args: argparse.Namespace) -> int:
             for row, val_us in zip(comp.signs, sc.sign_times_us):
                 sx = format_sexagesimal_rational(val_us, min_places=1)
                 lines.append(
-                    f"  {row.sign:12s}  {row.anaphora_us:14.4f}  {sx:>10s}  "
+                    f"  {row.sign:12s}  {float(row.anaphora_us):14.4f}  {sx:>10s}  "
                     f"{row.spherical_us:10.4f}  {row.residual_us:+8.2f}"
                 )
                 lrows.append(
-                    f"{latex_escape(row.sign)} & {latex_escape(sx)} & {row.anaphora_us:.2f} & "
+                    f"{latex_escape(row.sign)} & {latex_escape(sx)} & {float(row.anaphora_us):.2f} & "
                     f"{row.spherical_us:.2f} & ${row.residual_us:+.2f}$"
                 )
             if "ascendant" in entry:

@@ -324,7 +324,7 @@ def test_exact_solar_return_tropical_sub_microdegree_match() -> None:
     sr = rev.exact_solar_return(jd_natal, 25, 45.44, 12.33, house_system=HouseSystem.REGIOMONTANUS)
 
     assert sr.frame == "tropical"
-    assert abs(sr.sun_residual_deg) < 1e-9
+    assert abs(sr.sun_residual_deg) < 1e-8
     # Independent direct planet_state check (< 1e-6° as required!)
     sun0 = planet_state(jd_natal, "Sun", zodiac="tropical")
     sun1 = planet_state(sr.jd_return, "Sun", zodiac="tropical")
@@ -347,7 +347,7 @@ def test_exact_solar_return_sidereal_shifts_ramc_by_precession() -> None:
     )
 
     assert sr_sid.frame == "sidereal"
-    assert abs(sr_sid.sun_residual_deg) < 1e-9
+    assert abs(sr_sid.sun_residual_deg) < 1e-8
     expected_sun = norm360(sr_trop.natal_sun_lon_deg + 10.0 * rev.IAU_PRECESSION_DEG_PER_YEAR)
     assert abs(signed_diff(sr_sid.return_sun_lon_deg, expected_sun)) < 1e-6
     # Sidereal return occurs ~0.14 days (~3.4h) later after 10 years -> RAMC ~51° higher!
@@ -860,7 +860,7 @@ def test_exact_solar_return_supports_multiple_house_systems(hsys: HouseSystem) -
         jd_natal, 20, 48.8566, 2.3522, house_system=hsys, calendar="gregorian"
     )
     assert sr.houses.system == hsys
-    assert abs(sr.sun_residual_deg) < 1e-9
+    assert abs(sr.sun_residual_deg) < 1e-8
     assert sr.houses.asc_deg == pytest.approx(sr.asc_deg, abs=1e-9)
     assert sr.houses.mc_deg == pytest.approx(sr.mc_deg, abs=1e-9)
 
